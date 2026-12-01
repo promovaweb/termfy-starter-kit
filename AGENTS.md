@@ -80,6 +80,11 @@ do `CLISPEC.md` e mude o status da spec para `done`.
 
 ## Regras que valem para toda mudança
 
+- Todo arquivo de configuração próprio do starter kit ou de um binário
+  derivado deve usar a sintaxe TOML e a extensão `.toml`. O arquivo de
+  preferências `settings.json` é legado. Ao migrá-lo, preserve as preferências
+  já gravadas. A mesma diretriz vale ao usar versões das skills que ainda
+  citam o formato legado. Segredos ficam no cofre cifrado.
 - Toda option, argument, subcommand, tool e key de configuração nasce
   documentada: `description` no registry, linha na tabela de `docs/` e, quando
   for conceito novo, parágrafo em prosa. O `--skill` imprime `docs/` inteiro

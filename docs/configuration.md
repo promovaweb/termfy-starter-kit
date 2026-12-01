@@ -1,6 +1,10 @@
 # Configuração e credenciais
 
-Tudo que o binário persiste fica em `~/.{{bin}}/`:
+Todo arquivo de configuração próprio do binário deve usar TOML e ter a
+extensão `.toml`. A versão atual ainda lê e grava as preferências no arquivo
+legado `settings.json`. Consulte o caminho em uso com `{{bin}} config path`.
+
+O binário guarda os arquivos abaixo em `~/.{{bin}}/`.
 
 | Arquivo | Conteúdo | Permissão |
 | --- | --- | --- |
