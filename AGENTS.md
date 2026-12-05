@@ -114,11 +114,18 @@ bun run validate
 ```
 
 Encadeia `typecheck`, `bun test`, `skills:check`, `opencli:check`,
-`docs:check` e `build`. `docs:check` exige que todo command,
+`agents:check`, `docs:check` e `build`. `docs:check` exige que todo command,
 screen, tool, resource, prompt, key e exit code do código apareça em `docs/`.
 Quando o registry de commands mudar, rode `bun run opencli` antes e revise o
 diff de `docs/opencli.json`. Confira `git status --short` ao final e preserve mudanças que já
 existiam.
+
+`agents:check` confere o YAML das skills, links em `.claude/skills/`,
+regras iguais em `CLAUDE.md` e `AGENTS.md`, limite de 24.000 bytes e
+paridade dos servidores entre `.mcp.json`, `.codex/config.toml` e plugins
+do Antigravity em `.agents/plugins/`. Configuração MCP é opcional; se
+existir, mantenha os três clientes alinhados. Os formatos de terceiros
+seguem seus schemas, inclusive JSON.
 
 ## Publicação
 

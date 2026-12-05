@@ -3,18 +3,66 @@
 `{{bin}} mcp` transforma o processo em um servidor Model Context Protocol
 sobre stdio. Nada mais é escrito em stdout; diagnósticos vão para stderr.
 
-## Configuração no cliente
+## Configuração nos clientes
+
+Substitua `/absolute/path/{{bin}}` pelo caminho completo do binário
+compilado. O template não grava configurações dos clientes automaticamente.
+Para desenvolvimento, use o caminho completo do Bun em `command` e
+`["run", "/absolute/path/project/src/main.ts", "mcp"]` em `args`.
+
+### Claude Code
+
+No projeto, use `.mcp.json`:
+
+```json
+{ "mcpServers": { "{{bin}}": { "command": "/absolute/path/{{bin}}", "args": ["mcp"] } } }
+```
+
+Também pode registrar com
+`claude mcp add --scope project {{bin}} -- /absolute/path/{{bin}} mcp`.
+
+### Codex
+
+No projeto confiável, use `.codex/config.toml`:
+
+```toml
+[mcp_servers.{{bin}}]
+command = "/absolute/path/{{bin}}"
+args = ["mcp"]
+```
+
+### Antigravity CLI
+
+No projeto, crie a pasta `.agents/plugins/{{bin}}/` com estes dois arquivos.
+O `plugin.json` identifica o plugin:
+
+```json
+{ "name": "{{bin}}" }
+```
+
+O `mcp_config.json` configura o servidor:
 
 ```json
 {
   "mcpServers": {
-    "{{bin}}": { "command": "{{bin}}", "args": ["mcp"] }
+    "{{bin}}": { "command": "/absolute/path/{{bin}}", "args": ["mcp"] }
   }
 }
 ```
 
-Para o Claude Code: `claude mcp add {{bin}} -- {{bin}} mcp`.
-Para desenvolvimento, sem compilar: `"command": "bun", "args": ["run", "src/main.ts", "mcp"]`.
+O agy descobre plugins em `.agents/plugins/`. Um `.mcp.json` solto na
+raiz não configura o agy. Confira se o plugin está habilitado no cliente.
+Como alternativa global, rode `agy mcp add {{bin}} /absolute/path/{{bin}} mcp`
+ou acrescente o mesmo objeto `mcpServers` em
+`~/.gemini/config/mcp_config.json`. Preserve as entradas existentes.
+Use o caminho completo do executável e escolha um escopo para evitar
+registrar o mesmo servidor duas vezes.
+
+Ao configurar o projeto para os três agentes, mantenha os mesmos nomes,
+commands, arguments e variáveis em `.mcp.json`, `.codex/config.toml`
+e no plugin. Rode `bun run agents:check` quando o projeto oferecer o
+script; ele faz parte de `bun run validate` no starter kit atualizado.
+Depois, confirme a conexão e chame a tool `skill` no cliente.
 
 ## Tools
 

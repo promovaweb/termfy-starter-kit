@@ -58,7 +58,7 @@ commands, options, keys e campos do `--json`. A documentação é em português.
    ╭────────────────────────────────────────────────────────────────────────────────────────────╮
    │                                                                                            │
    │  IN THE TERMINAL                               FOR AGENTS                                  │
-   │  → termfy --help                               { "command": "termfy",                      │
+   │  → termfy --help                               { "command": "/absolute/path/termfy",                      │
    │  → termfy credentials set <name>                 "args": ["mcp"] }                         │
    │  → termfy --skill                                                                          │
    │                                                                                            │
@@ -168,7 +168,9 @@ cifradas com AES-256-GCM; a master key vem de `TERMFY_MASTER_KEY` ou de
 Tools: `about`, `exit_codes`, `skill`, `config_list`, `config_get`,
 `credentials_status`. Resources: `termfy://about`, `termfy://exit-codes`,
 `termfy://skill`, `termfy://skill/{topic}`. Prompt: `operate`.
-Detalhes em [docs/mcp.md](docs/mcp.md).
+Configuração de Claude Code, Codex e Antigravity CLI em
+[docs/mcp.md](docs/mcp.md), incluindo plugin de projeto do agy e alternativa
+global. Substitua o caminho do exemplo pelo executável instalado.
 
 ## Estrutura
 
@@ -187,7 +189,7 @@ Arquitetura em [docs/architecture.md](docs/architecture.md).
 ## Validar, compilar e publicar
 
 ```bash
-bun run validate      # typecheck, testes, skills:check, opencli:check, docs:check, build
+bun run validate      # typecheck, testes, skills:check, agents:check, opencli:check, docs:check, build
 bun run build         # dist/termfy
 bun run build:all     # linux-x64, linux-arm64, darwin-x64, darwin-arm64, windows-x64
 ```

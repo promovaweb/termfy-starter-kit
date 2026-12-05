@@ -2,6 +2,18 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [Unreleased]
+
+### Adicionado
+
+- Checagem `agents:check` no `validate`, com testes de regras, links de skills,
+  frontmatter YAML e paridade das configurações MCP de Claude Code, Codex e Antigravity CLI.
+- Configuração documentada do MCP no plugin de projeto do Antigravity e no escopo global.
+
+### Alterado
+
+- Instalação de skills inclui o Antigravity CLI entre os agentes atendidos.
+
 ## [0.14.0] - 2026-11-25
 
 ### Alterado
