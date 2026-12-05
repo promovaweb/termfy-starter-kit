@@ -4,6 +4,8 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-05
+
 ### Adicionado
 
 - Checagem `agents:check` no `validate`, com testes de regras, links de skills,
