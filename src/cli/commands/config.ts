@@ -1,5 +1,5 @@
 /**
- * `config` command: reads and writes settings.json.
+ * `config` command: reads and writes settings.toml.
  *
  * Subcommands: `list`, `get`, `set`, `unset`, `path` and `schema`. Keys use
  * dot notation. Values are converted according to `SETTINGS_SCHEMA`.
@@ -62,7 +62,7 @@ const get: Command = {
 
 const set: Command = {
   name: "set",
-  description: "Write a value to settings.json, converting the type according to the schema.",
+  description: "Write a value to settings.toml, converting the type according to the schema.",
   arguments: [
     { name: "key", description: "Key in dot notation.", required: true },
     { name: "value", description: "Value as text. Booleans accept true/false, yes/no, 1/0, on/off.", required: true },
@@ -113,7 +113,7 @@ const path: Command = {
       text: () =>
         table([
           ["Directory", d.base],
-          ["settings.json", d.settings],
+          ["settings.toml", d.settings],
           ["credentials.json", d.credentials],
           ["master.key", d.masterKey],
         ]),
@@ -142,7 +142,7 @@ const schema: Command = {
 
 export const configCommand: Command = {
   name: "config",
-  description: `Read and write preferences in ~/.${manifest.bin}/settings.json.`,
+  description: `Read and write preferences in ~/.${manifest.bin}/settings.toml.`,
   longDescription:
     `Preferences are stored in plain text at ${paths.settings()}. Nested keys use dot\n` +
     `notation. Keys outside the schema are accepted as text to leave room for project\n` +

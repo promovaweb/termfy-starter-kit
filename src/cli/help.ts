@@ -104,7 +104,7 @@ export function renderHelp(root: Command, path: string[], command: Command): str
 
   const footer = isRoot
     ? color.dim(
-        `User data lives in ~/.${manifest.bin}/ (settings.json and credentials.json). ` +
+        `User data lives in ~/.${manifest.bin}/ (settings.toml and credentials.json). ` +
           `Use "${manifest.bin} --skill" for the full embedded documentation.`,
       )
     : color.dim(`See "${manifest.bin} --help" for the other commands.`);

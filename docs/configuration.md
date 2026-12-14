@@ -1,21 +1,26 @@
 # Configuração e credenciais
 
-Todo arquivo de configuração próprio do binário deve usar TOML e ter a
-extensão `.toml`. A versão atual ainda lê e grava as preferências no arquivo
-legado `settings.json`. Consulte o caminho em uso com `{{bin}} config path`.
+Todo arquivo de configuração próprio do binário usa TOML e tem a extensão
+`.toml`. As preferências ficam em `settings.toml`; consulte o caminho em uso
+com `{{bin}} config path`.
+
+Quem vem de uma versão anterior tem um `settings.json` legado. Na primeira
+leitura o binário migra o arquivo: todos os valores passam para
+`settings.toml` e o JSON vira `settings.json.bak`. Nada se perde e não há
+passo manual.
 
 O binário guarda os arquivos abaixo em `~/.{{bin}}/`.
 
 | Arquivo | Conteúdo | Permissão |
 | --- | --- | --- |
-| `settings.json` | preferências em texto claro | 0600 |
+| `settings.toml` | preferências em texto claro | 0600 |
 | `credentials.json` | envelope AES-256-GCM com os segredos | 0600 |
 | `master.key` | master key em hexadecimal, criada na primeira gravação | 0600 |
 
 A pasta é criada com 0700. A variável `{{BIN}}_HOME` troca a raiz, útil em
 testes e CI.
 
-## settings.json
+## settings.toml
 
 Keys em notação de ponto. O schema do esqueleto:
 
@@ -24,11 +29,27 @@ Keys em notação de ponto. O schema do esqueleto:
 | `output.format` | `text` ou `json` | `text` | formato padrão da saída do CLI |
 | `output.colors` | boolean | `true` | cores ANSI na saída de texto |
 | `tui.icons` | `auto`, `nerd`, `unicode` ou `ascii` | `auto` | conjunto de ícones da TUI; `auto` usa `nerd` no Ghostty, no Kitty, no WezTerm e no Omarchy, `ascii` no console Linux e `unicode` nos demais terminais |
-| `tui.initialTab` | `overview`, `settings`, `credentials`, `docs` ou `about` | `overview` | aba aberta ao iniciar a TUI |
+| `tui.initialTab` | `overview`, `settings`, `credentials`, `docs`, `about` ou `server` | `overview` | aba aberta ao iniciar a TUI |
 | `tui.motion` | boolean | `true` | animações curtas de diálogos e toasts; `false` deixa a interface estática |
 | `tui.mouse` | boolean | `true` | mouse na TUI: clique, hover e roda. `false` devolve a seleção de texto ao terminal |
 | `tui.theme` | `terminal` | `terminal` | paleta da TUI |
 | `telemetry.enabled` | boolean | `false` | reservado para projetos derivados |
+| `server.host` | texto | `127.0.0.1` | endereço de escuta do modo web; `0.0.0.0` aceita a rede ou a tailnet |
+| `server.port` | número | derivada do nome (40000 a 49999) | porta do modo web |
+| `server.public_url` | URL | vazio | URL pública com HTTPS usada no OAuth e nas instruções de conexão; vazio usa `http://<host>:<port>` |
+| `server.allowed_origins` | lista separada por vírgula | vazio | origens extras aceitas pelo CORS; a URL pública sempre entra |
+| `server.trust_proxy` | boolean | `false` | confia em `X-Forwarded-For` e `X-Forwarded-Proto` de um proxy ou túnel |
+
+No arquivo, as keys viram tabelas TOML:
+
+```toml
+[output]
+format = "json"
+
+[server]
+port = 4321
+public_url = "https://tools.exemplo.com"
+```
 
 Commands:
 

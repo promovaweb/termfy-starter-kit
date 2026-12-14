@@ -313,11 +313,15 @@ export async function mountTui(renderer: CliRenderer, options: TuiOptions = {}, 
     }
   };
 
+  // Tab icons are dropped when the labels with icons do not fit with at
+  // least one cell between them (narrow terminals or many tabs).
+  let tabIcons = true;
+
   const paintTabs = () => {
     for (const { item, label, screen, index } of tabItems) {
       const selected = index === activeIndex;
       // Keep every destination readable on narrow terminals.
-      const title = currentLayout === "compact" ? screen.title : withIcon(icons, screen.icon ?? "list", screen.title);
+      const title = !tabIcons ? screen.title : withIcon(icons, screen.icon ?? "list", screen.title);
       label.content = index < 9 ? t`${badge(String(index + 1))} ${title}` : title;
       label.fg = selected ? theme.keyText : index === hovered ? theme.accent : theme.text;
       label.attributes = selected ? TextAttributes.BOLD : TextAttributes.NONE;
@@ -510,11 +514,18 @@ export async function mountTui(renderer: CliRenderer, options: TuiOptions = {}, 
     tabBar.marginRight = space.pageX;
     tabBar.paddingLeft = 1;
     tabBar.paddingRight = 1;
-    const labelsWidth = screens.reduce((sum, screen, index) => {
-      const title = renderer.width < 80 ? screen.title : withIcon(icons, screen.icon ?? "list", screen.title);
-      return sum + Bun.stringWidth(title) + (index < 9 ? 2 : 0);
-    }, 0);
-    const available = renderer.width - 4 - 2 * space.pageX - labelsWidth;
+    const labelsWidth = (withIcons: boolean) =>
+      screens.reduce((sum, screen, index) => {
+        const title = withIcons ? withIcon(icons, screen.icon ?? "list", screen.title) : screen.title;
+        return sum + Bun.stringWidth(title) + (index < 9 ? 2 : 0);
+      }, 0);
+    const room = renderer.width - 4 - 2 * space.pageX;
+    const nextIcons = renderer.width >= 80 && room - labelsWidth(true) >= screens.length - 1;
+    if (nextIcons !== tabIcons) {
+      tabIcons = nextIcons;
+      paintTabs();
+    }
+    const available = room - labelsWidth(tabIcons);
     tabBar.gap = Math.max(0, Math.min(3, Math.floor(available / Math.max(1, screens.length - 1))));
     bar.flexShrink = 0;
     for (const gap of [tabGap, contentGap]) gap.height = space.pageY;

@@ -16,6 +16,7 @@ import { registerConfigTools } from "./tools/config.ts";
 import { registerResources } from "./resources/base.ts";
 import { registerPrompts } from "./prompts.ts";
 import { registerDoctorTools } from "./tools/doctor.ts";
+import { registerServerTools } from "./tools/server.ts";
 
 /** Metadata collected during registration, for `mcp --list`. */
 export interface Catalog {
@@ -32,7 +33,12 @@ export interface Registrar {
   catalog: Catalog;
 }
 
-function createServer(): Registrar {
+/**
+ * Builds a new MCP server with every tool, resource and prompt registered.
+ * Used by the stdio transport, by `mcp --list` and by the HTTP transport of
+ * the web mode (`src/server/mcp-http.ts`), which creates one per request.
+ */
+export function createServer(): Registrar {
   const server = new McpServer(
     { name: manifest.bin, version: manifest.version },
     {
@@ -52,6 +58,7 @@ function registerAll(r: Registrar): void {
   registerBaseTools(r);
   registerConfigTools(r);
   registerDoctorTools(r);
+  registerServerTools(r);
   registerResources(r);
   registerPrompts(r);
 }

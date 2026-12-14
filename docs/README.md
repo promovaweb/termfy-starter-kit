@@ -1,15 +1,16 @@
 # Documentação do {{title}}
 
-`{{bin}}` é um executável único com três modos de uso:
+`{{bin}}` é um executável único com quatro modos de uso:
 
 | Modo | Como entrar | Para quem |
 | --- | --- | --- |
 | TUI | `{{bin}}` sem argumentos em um terminal interativo | pessoas |
 | CLI | `{{bin}} <command> [options]`, com saída em texto ou `--json` | pessoas, scripts e agentes |
 | MCP | `{{bin}} mcp`, servidor Model Context Protocol via stdio | agentes de IA |
+| Web | `{{bin}} serve`: app no navegador, API HTTP, MCP por HTTP e OAuth | pessoas, automações, ChatGPT e claude.ai |
 
-Os três modos compartilham a mesma identidade (`src/app/manifest.ts`), a
-mesma configuração (`~/.{{bin}}/settings.json`), o mesmo cofre de credenciais
+Os quatro modos compartilham a mesma identidade (`src/app/manifest.ts`), a
+mesma configuração (`~/.{{bin}}/settings.toml`), o mesmo cofre de credenciais
 (`~/.{{bin}}/credentials.json`, cifrado) e a mesma tabela de exit codes.
 
 ## Mapa
@@ -17,7 +18,8 @@ mesma configuração (`~/.{{bin}}/settings.json`), o mesmo cofre de credenciais
 - [cli.md](cli.md): commands, opções globais, convenções de saída e a referência gerada do registry.
 - [tui.md](tui.md): abas, teclas, tema e como criar uma screen.
 - [mcp.md](mcp.md): tools, resources, prompts e configuração nos clientes.
-- [configuration.md](configuration.md): settings.json, credentials.json, master key e variáveis de ambiente.
+- [web.md](web.md): modo web, usuários, tokens de API, OAuth para o ChatGPT e o claude.ai, API HTTP e app.
+- [configuration.md](configuration.md): settings.toml, credentials.json, master key e variáveis de ambiente.
 - [exit-codes.md](exit-codes.md): tabela de exit codes e como tratá-los.
 - [architecture.md](architecture.md): pastas, camadas e fluxo de execução.
 - [customize-template.md](customize-template.md): usar este repositório como ponto de partida de um novo binário.
@@ -35,7 +37,7 @@ repositório:
 {{bin}} --skill mcp --json
 ```
 
-Os tópicos aceitos são `cli`, `tui`, `mcp`, `config`, `exit-codes` e
+Os tópicos aceitos são `cli`, `tui`, `mcp`, `web`, `config`, `exit-codes` e
 `reference`. O topic `reference` contém somente a referência gerada do
 registry, com commands, options e exit codes.
 

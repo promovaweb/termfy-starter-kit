@@ -7,6 +7,7 @@ import { overviewScreen } from "./overview.ts";
 import { settingsScreen } from "./settings.ts";
 import { credentialsScreen } from "./credentials.ts";
 import { docsScreen } from "./docs.ts";
+import { serverScreen } from "./server.ts";
 import type { Screen } from "../screen.ts";
 
-export const screens: readonly Screen[] = [overviewScreen, settingsScreen, credentialsScreen, docsScreen, aboutScreen];
+export const screens: readonly Screen[] = [overviewScreen, settingsScreen, credentialsScreen, docsScreen, aboutScreen, serverScreen];

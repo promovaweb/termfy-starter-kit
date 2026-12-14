@@ -44,6 +44,8 @@ export const error = {
     new AppError(ExitCode.PERMISSION, message, details),
   noTty: (message: string) => new AppError(ExitCode.NO_TTY, message),
   mcp: (message: string, details?: Record<string, unknown>) => new AppError(ExitCode.MCP, message, details),
+  server: (message: string, details?: Record<string, unknown>) => new AppError(ExitCode.SERVER, message, details),
+  auth: (message: string, details?: Record<string, unknown>) => new AppError(ExitCode.AUTH, message, details),
   interrupted: (message = "Operation interrupted.") => new AppError(ExitCode.INTERRUPTED, message),
 };
 

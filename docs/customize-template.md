@@ -10,7 +10,7 @@ A skill confirma os campos que faltarem, instala as dependências, aplica a
 identidade, confere as skills e chama `termfy-clispec` para descrever o
 binário e `termfy-spec` para a primeira spec.
 O agente executa os comandos internos, regenera o OpenCLI e verifica os
-três modos do binário. A publicação fica com `termfy-release`, quando
+quatro modos do binário. A publicação fica com `termfy-release`, quando
 você solicitar.
 
 O setup troca a identidade do binário em `package.json`, `README.md`,

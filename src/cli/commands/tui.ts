@@ -15,7 +15,7 @@ export const tuiCommand: Command = {
     {
       name: "--tab",
       argument: { name: "tab", values: ["overview", "about"] },
-      description: "Initial tab. Overrides tui.initialTab from settings.json.",
+      description: "Initial tab. Overrides tui.initialTab from settings.toml.",
     },
   ],
   exitCodes: [ExitCode.NO_TTY],

@@ -45,7 +45,7 @@ describe("cli", () => {
     // Derived projects add commands; the template itself ships only these.
     if (manifest.bin !== "termfy") return;
     const names = (root.subcommands ?? []).map((c) => c.name).sort();
-    expect(names).toEqual(["about", "completion", "config", "credentials", "doctor", "mcp", "skill", "tui"]);
+    expect(names).toEqual(["about", "completion", "config", "credentials", "doctor", "mcp", "serve", "server", "skill", "tui"]);
   });
 
   test("no arguments and no TTY prints help and exits with 2", async () => {

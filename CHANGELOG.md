@@ -4,6 +4,22 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
+### Adicionado
+
+- Modo web, o quarto modo do binário: `serve` sobe no mesmo processo o app React embutido, a API HTTP em `/api/v1` com OpenAPI, o MCP por Streamable HTTP em `/mcp` e um servidor OAuth 2.1 que conecta o ChatGPT e o claude.ai com login e consentimento.
+- Usuários, sessões, tokens de API e concessões OAuth guardados no cofre cifrado, em entradas `@auth/`. Primeiro acesso por código de setup impresso no terminal.
+- Command `server` (`status`, `user`, `token`, `oauth`, `reset-auth`), tool MCP `server_status` e aba Server na TUI.
+- Escopos `read`, `write` e `admin`; tools sem `readOnlyHint` exigem `write`.
+- Keys `server.host`, `server.port`, `server.public_url`, `server.allowed_origins` e `server.trust_proxy`; exit codes `SERVER` (10) e `AUTH` (11); tópico `web` no `--skill`.
+
+### Alterado
+
+- As preferências passam para `settings.toml`. Um `settings.json` legado migra sozinho na primeira leitura e fica como `settings.json.bak`.
+- `bun run build` compila o app web antes do binário.
+- As abas da TUI escondem os ícones quando os rótulos não cabem.
+
 ## [0.15.0] - 2026-12-05
 
 ### Adicionado

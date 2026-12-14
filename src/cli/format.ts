@@ -3,7 +3,7 @@
  *
  * Centralizes ANSI colors, two-column tables and section titles. Colors
  * honor, in this order: `--no-color`, `NO_COLOR`, absence of a TTY and the
- * `output.colors` preference in settings.json. JSON never goes through here.
+ * `output.colors` preference in settings.toml. JSON never goes through here.
  */
 import { readSettings, getPath } from "../config/settings.ts";
 

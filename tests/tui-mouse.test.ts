@@ -15,10 +15,10 @@ test("clicking tab 5 opens About and the tab wheel moves in both directions", as
     expect(setup.captureCharFrame()).toContain("CREDITS");
     await setup.mockMouse.scroll(...framePoint(setup, "5 ℹ About"), "down");
     await setup.renderOnce();
-    expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
+    expect(setup.captureCharFrame()).toContain("ACCESS");
     await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
     await setup.renderOnce();
-    expect(setup.captureCharFrame()).toContain("SETTING DETAILS");
+    expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
   });
 });
 test("clicking quit in the key bar destroys the renderer", async () => {

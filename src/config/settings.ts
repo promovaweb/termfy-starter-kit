@@ -1,13 +1,18 @@
 /**
- * Reading and writing settings.json.
+ * Reading and writing settings.toml.
  *
- * The file keeps preferences in plain text. Nested keys use dot notation
+ * The file keeps preferences in plain text, in TOML. A legacy
+ * `settings.json` is migrated on the first read: its values are kept, the
+ * TOML file is written and the JSON file is renamed to `settings.json.bak`.
+ * Nested keys use dot notation
  * (`output.format`). The schema below lists the keys the skeleton knows;
  * derived projects extend `SETTINGS_SCHEMA` and get validation, defaults and
  * automatic documentation in the `config` command help.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { paths, exists, ensureBaseDir } from "./paths.ts";
+import { parseToml, stringifyToml } from "./toml.ts";
+import { manifest } from "../app/manifest.ts";
 import { classifyFsError, error } from "../app/errors.ts";
 import { ExitCode } from "../app/exit-codes.ts";
 
@@ -22,6 +27,19 @@ export interface SettingDefinition {
   description: string;
   /** Accepted values when `type` is `enum`. */
   values?: readonly string[];
+}
+
+/**
+ * Default port of the web server: a stable hash of the binary name mapped to
+ * 40000-49999, so two Termfy binaries on the same machine do not collide.
+ */
+export function defaultServerPort(bin: string = manifest.bin): number {
+  let hash = 2166136261;
+  for (const char of bin) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return 40000 + (hash % 10000);
 }
 
 /** Schema of the keys the skeleton recognizes. */
@@ -43,7 +61,7 @@ export const SETTINGS_SCHEMA: readonly SettingDefinition[] = Object.freeze([
     key: "tui.initialTab",
     type: "enum",
     default: "overview",
-    values: ["overview", "settings", "credentials", "docs", "about"],
+    values: ["overview", "settings", "credentials", "docs", "about", "server"],
     description: "Tab opened when the TUI starts.",
   },
   {
@@ -73,6 +91,36 @@ export const SETTINGS_SCHEMA: readonly SettingDefinition[] = Object.freeze([
     description: "Mouse support in the TUI: click tabs, key bar items, help rows and list rows; wheel scrolls. Turn off to let the terminal select text.",
   },
   {
+    key: "server.host",
+    type: "string",
+    default: "127.0.0.1",
+    description: "Address the web server listens on. Use 0.0.0.0 to reach it from the network or the tailnet.",
+  },
+  {
+    key: "server.port",
+    type: "number",
+    default: defaultServerPort(),
+    description: "Port of the web server. The default is derived from the binary name (40000-49999).",
+  },
+  {
+    key: "server.public_url",
+    type: "string",
+    default: "",
+    description: "Public base URL (https) used in OAuth metadata and connection instructions. Empty means http://<host>:<port>.",
+  },
+  {
+    key: "server.allowed_origins",
+    type: "string",
+    default: "",
+    description: "Comma-separated extra origins allowed by CORS on /mcp and /.well-known. The public URL is always allowed.",
+  },
+  {
+    key: "server.trust_proxy",
+    type: "boolean",
+    default: false,
+    description: "Trust X-Forwarded-For and X-Forwarded-Proto from a reverse proxy or tunnel in front of the server.",
+  },
+  {
     key: "telemetry.enabled",
     type: "boolean",
     default: false,
@@ -89,36 +137,69 @@ export function defaultSettings(): Settings {
   return result;
 }
 
-/** Reads settings.json. A missing file yields the defaults. */
-export function readSettings(): Settings {
-  const path = paths.settings();
-  if (!exists(path)) return defaultSettings();
-  let raw: string;
+/** Parses and validates the content of a settings file. */
+function parseSettingsText(raw: string, path: string, format: "toml" | "json"): Settings {
+  let data: unknown;
   try {
-    raw = readFileSync(path, "utf8");
+    data = format === "toml" ? parseToml(raw) : JSON.parse(raw);
+  } catch {
+    throw error.config(`${path} does not contain valid ${format.toUpperCase()}.`, { path });
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw error.config(`${path} must contain a ${format === "toml" ? "TOML document" : "JSON object"}.`, { path });
+  }
+  return data as Settings;
+}
+
+function readText(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
   } catch (e) {
     throw classifyFsError(e, ExitCode.CONFIG, `Failed to read ${path}`);
   }
-  let data: unknown;
+}
+
+/**
+ * Migrates a legacy settings.json to settings.toml, keeping every value.
+ * Returns the migrated preferences, or null when there is nothing to migrate.
+ */
+export function migrateLegacySettings(): Settings | null {
+  const legacy = paths.legacySettings();
+  if (exists(paths.settings()) || !exists(legacy)) return null;
+  const data = parseSettingsText(readText(legacy), legacy, "json");
+  writeSettings(merge(defaultSettings(), data));
   try {
-    data = JSON.parse(raw);
-  } catch {
-    throw error.config(`${path} does not contain valid JSON.`, { path });
+    renameSync(legacy, `${legacy}.bak`);
+  } catch (e) {
+    throw classifyFsError(e, ExitCode.CONFIG, `Failed to rename ${legacy}`);
   }
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
-    throw error.config(`${path} must contain a JSON object.`, { path });
-  }
-  const settings = merge(defaultSettings(), data as Settings);
+  return data;
+}
+
+/** Reads settings.toml (migrating a legacy settings.json). A missing file yields the defaults. */
+export function readSettings(): Settings {
+  migrateLegacySettings();
+  const path = paths.settings();
+  if (!exists(path)) return defaultSettings();
+  const settings = merge(defaultSettings(), parseSettingsText(readText(path), path, "toml"));
   setPath(settings, "tui.theme", "terminal");
   return settings;
 }
 
-/** Writes settings.json with two-space indentation. */
+/** Writes settings.toml atomically (temporary file and rename, mode 0600). */
 export function writeSettings(settings: Settings): string {
   ensureBaseDir();
   const path = paths.settings();
+  let text: string;
   try {
-    writeFileSync(path, `${JSON.stringify(settings, null, 2)}\n`, { mode: 0o600 });
+    text = stringifyToml(settings);
+  } catch (e) {
+    throw error.config(e instanceof Error ? e.message : String(e), { path });
+  }
+  const temporary = `${path}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, text, { mode: 0o600 });
+    renameSync(temporary, path);
   } catch (e) {
     throw classifyFsError(e, ExitCode.CONFIG, `Failed to write ${path}`);
   }

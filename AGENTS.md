@@ -1,9 +1,12 @@
 # Instruções para agentes
 
-Este repositório é o starter kit do Termfy: um binário em Bun com três modos
-no mesmo executável. Sem argumentos abre a TUI; com argumentos roda como CLI
-com saída em texto ou `--json`; `<bin> mcp` vira servidor Model Context
-Protocol via stdio. Ele é um template do GitHub; projetos derivados herdam
+Este repositório é o starter kit do Termfy: um binário em Bun com quatro
+modos no mesmo executável. Sem argumentos abre a TUI; com argumentos roda como
+CLI com saída em texto ou `--json`; `<bin> mcp` vira servidor Model Context
+Protocol via stdio; `<bin> serve` sobe o modo web, com app React embutido, API
+HTTP, MCP por HTTP e OAuth 2.1 para o ChatGPT e o claude.ai. Usuários, tokens
+e concessões OAuth ficam no cofre cifrado, em entradas `@auth/`; o guia está
+em `docs/web.md`. Ele é um template do GitHub; projetos derivados herdam
 esta estrutura.
 
 As skills que ensinam a evoluir este projeto vêm do framework
@@ -70,7 +73,7 @@ do `CLISPEC.md` e mude o status da spec para `done`.
    - `termfy-command-set`: família `recurso verbo` com tools e screen;
    - `termfy-mcp`: tools, resources e prompts;
    - `termfy-tui`: screens, tema e interação por teclado;
-   - `termfy-test`: testes nos três modos;
+   - `termfy-test`: testes em todos os modos;
    - `termfy-review`: auditoria da entrega, sem editar;
    - `termfy-docs`: melhorar a documentação embutida em `docs/`;
    - `termfy-release`: versão, changelog, tag e release;
@@ -82,7 +85,7 @@ do `CLISPEC.md` e mude o status da spec para `done`.
 
 - Todo arquivo de configuração próprio do starter kit ou de um binário
   derivado deve usar a sintaxe TOML e a extensão `.toml`. O arquivo de
-  preferências `settings.json` é legado. Ao migrá-lo, preserve as preferências
+  preferências `settings.json` é legado e migra sozinho para `settings.toml`, preservando as preferências
   já gravadas. A mesma diretriz vale ao usar versões das skills que ainda
   citam o formato legado. Segredos ficam no cofre cifrado.
 - Toda option, argument, subcommand, tool e key de configuração nasce

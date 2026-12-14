@@ -16,7 +16,7 @@ export const ExitCode = {
   GENERIC_ERROR: 1,
   /** Invalid arguments, options or subcommand. */
   USAGE: 2,
-  /** settings.json missing, invalid or unknown key. */
+  /** settings.toml missing, invalid or unknown key. */
   CONFIG: 3,
   /** credentials.json unreadable, master key missing or credential not found. */
   CREDENTIALS: 4,
@@ -30,6 +30,10 @@ export const ExitCode = {
   NO_TTY: 8,
   /** The MCP server failed to start or lost the stdio transport. */
   MCP: 9,
+  /** The web server failed to start (port in use, invalid host or public URL). */
+  SERVER: 10,
+  /** Authentication or authorization failed, or the server still needs its first user. */
+  AUTH: 11,
   /** User input cancelled or process interrupted (Ctrl+C). */
   INTERRUPTED: 130,
 } as const;
@@ -42,13 +46,15 @@ export const exitCodeDescriptions: ReadonlyArray<{ code: ExitCode; name: string;
     { code: ExitCode.SUCCESS, name: "SUCCESS", description: "Operation completed." },
     { code: ExitCode.GENERIC_ERROR, name: "GENERIC_ERROR", description: "Unexpected failure without a specific classification." },
     { code: ExitCode.USAGE, name: "USAGE", description: "Invalid arguments, options or subcommand." },
-    { code: ExitCode.CONFIG, name: "CONFIG", description: "settings.json missing, invalid or unknown key." },
+    { code: ExitCode.CONFIG, name: "CONFIG", description: "settings.toml missing, invalid or unknown key." },
     { code: ExitCode.CREDENTIALS, name: "CREDENTIALS", description: "credentials.json unreadable, master key missing or credential not found." },
     { code: ExitCode.NETWORK_OR_API, name: "NETWORK_OR_API", description: "Network failure or unexpected API response." },
     { code: ExitCode.NOT_FOUND, name: "NOT_FOUND", description: "Requested resource does not exist." },
     { code: ExitCode.PERMISSION, name: "PERMISSION", description: "Permission denied on the file system." },
     { code: ExitCode.NO_TTY, name: "NO_TTY", description: "The TUI requires an interactive terminal (TTY)." },
     { code: ExitCode.MCP, name: "MCP", description: "The MCP server failed to start or lost the stdio transport." },
+    { code: ExitCode.SERVER, name: "SERVER", description: "The web server failed to start (port in use, invalid host or public URL)." },
+    { code: ExitCode.AUTH, name: "AUTH", description: "Authentication or authorization failed, or the server still needs its first user." },
     { code: ExitCode.INTERRUPTED, name: "INTERRUPTED", description: "Input cancelled or process interrupted." },
   ]);
 

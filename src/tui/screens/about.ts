@@ -150,7 +150,7 @@ export const aboutScreen: Screen = {
       standards.add(list(renderer, theme, ["OpenCLI 0.1 for the CLI description", "MCP 2025-11-25 over stdio", "Fixed exit codes (0 success)"]));
       standards.add(spacer(renderer, space.gapY));
       standards.add(heading(renderer, theme, "Data"));
-      standards.add(list(renderer, theme, ["settings.json in plain text", "credentials.json with AES-256-GCM", "master.key with mode 0600"]));
+      standards.add(list(renderer, theme, ["settings.toml in plain text (TOML)", "credentials.json with AES-256-GCM", "master.key with mode 0600"]));
     }
     return root;
   },

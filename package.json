@@ -1,7 +1,7 @@
 {
   "name": "termfy-starter-kit",
-  "version": "0.15.0",
-  "description": "CLI, TUI and MCP stdio server skeleton in Bun, with the Termfy framework skills installed.",
+  "version": "1.0.0",
+  "description": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed.",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -21,8 +21,11 @@
     "start": "bun run src/main.ts",
     "tui": "bun run src/main.ts",
     "mcp": "bun run src/main.ts mcp",
-    "build": "bun run scripts/build.ts",
-    "build:all": "bun run scripts/build.ts --all",
+    "serve": "bun run src/main.ts serve",
+    "build": "bun run web:build && bun run scripts/build.ts",
+    "build:all": "bun run web:build && bun run scripts/build.ts --all",
+    "web:build": "bun run scripts/web-build.ts",
+    "web:dev": "WEB_DEV=1 bun run src/main.ts serve",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit",
     "opencli": "bun run src/main.ts --opencli > docs/opencli.json",
@@ -45,10 +48,22 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@opentui/core": "^0.8.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "bun-plugin-tailwind": "^0.1.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   }
 }

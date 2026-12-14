@@ -3,9 +3,9 @@
   "opencli": "0.1",
   "info": {
     "title": "Termfy",
-    "version": "0.15.0",
-    "summary": "CLI, TUI and MCP stdio server skeleton in Bun, with the Termfy framework skills installed.",
-    "description": "CLI, TUI and MCP stdio server skeleton in Bun, with the Termfy framework skills installed. Without arguments it opens the TUI; \"termfy mcp\" starts the MCP server over stdio; any other command runs as a CLI with text or --json output.",
+    "version": "1.0.0",
+    "summary": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed.",
+    "description": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed. Without arguments it opens the TUI; \"termfy mcp\" starts the MCP server over stdio; any other command runs as a CLI with text or --json output.",
     "contact": {
       "name": "Promovaweb",
       "url": "https://promovaweb.com"
@@ -20,7 +20,7 @@
   },
   "command": {
     "name": "termfy",
-    "description": "CLI, TUI and MCP stdio server skeleton in Bun, with the Termfy framework skills installed.",
+    "description": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed.",
     "options": [
       {
         "name": "--help",
@@ -59,6 +59,7 @@
               "cli",
               "tui",
               "mcp",
+              "web",
               "config",
               "exit-codes",
               "reference"
@@ -84,7 +85,7 @@
         "options": [
           {
             "name": "--tab",
-            "description": "Initial tab. Overrides tui.initialTab from settings.json.",
+            "description": "Initial tab. Overrides tui.initialTab from settings.toml.",
             "arguments": [
               {
                 "name": "tab",
@@ -149,7 +150,7 @@
       },
       {
         "name": "config",
-        "description": "Read and write preferences in ~/.termfy/settings.json.",
+        "description": "Read and write preferences in ~/.termfy/settings.toml.",
         "commands": [
           {
             "name": "list",
@@ -176,7 +177,7 @@
               },
               {
                 "code": 3,
-                "description": "CONFIG: settings.json missing, invalid or unknown key."
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
               },
               {
                 "code": 6,
@@ -216,7 +217,7 @@
               },
               {
                 "code": 3,
-                "description": "CONFIG: settings.json missing, invalid or unknown key."
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
               },
               {
                 "code": 6,
@@ -230,7 +231,7 @@
           },
           {
             "name": "set",
-            "description": "Write a value to settings.json, converting the type according to the schema.",
+            "description": "Write a value to settings.toml, converting the type according to the schema.",
             "arguments": [
               {
                 "name": "key",
@@ -262,7 +263,7 @@
               },
               {
                 "code": 3,
-                "description": "CONFIG: settings.json missing, invalid or unknown key."
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
               },
               {
                 "code": 6,
@@ -305,7 +306,7 @@
               },
               {
                 "code": 3,
-                "description": "CONFIG: settings.json missing, invalid or unknown key."
+                "description": "CONFIG: settings.toml missing, invalid or unknown key."
               },
               {
                 "code": 6,
@@ -375,7 +376,7 @@
           },
           {
             "code": 3,
-            "description": "CONFIG: settings.json missing, invalid or unknown key."
+            "description": "CONFIG: settings.toml missing, invalid or unknown key."
           },
           {
             "code": 6,
@@ -729,6 +730,587 @@
         ]
       },
       {
+        "name": "serve",
+        "description": "Start the web mode: web app, HTTP API, MCP over HTTP and OAuth for ChatGPT and claude.ai.",
+        "options": [
+          {
+            "name": "--host",
+            "description": "Address to listen on (default server.host, 127.0.0.1). Use 0.0.0.0 to accept other machines.",
+            "arguments": [
+              {
+                "name": "address",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "--port",
+            "description": "TCP port (default server.port, derived from the binary name). 0 picks a free port.",
+            "arguments": [
+              {
+                "name": "number",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "--public-url",
+            "description": "Public base URL used in OAuth metadata and links (default server.public_url).",
+            "arguments": [
+              {
+                "name": "url",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "--open",
+            "description": "Open the web app in the default browser after starting."
+          }
+        ],
+        "examples": [
+          "termfy serve",
+          "termfy serve --port 4321 --open",
+          "termfy serve --host 0.0.0.0 --public-url https://tools.example.com"
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          },
+          {
+            "code": 3,
+            "description": "CONFIG: settings.toml missing, invalid or unknown key."
+          },
+          {
+            "code": 10,
+            "description": "SERVER: The web server failed to start (port in use, invalid host or public URL)."
+          }
+        ]
+      },
+      {
+        "name": "server",
+        "description": "Status, users, API tokens and OAuth clients of the web mode.",
+        "commands": [
+          {
+            "name": "status",
+            "description": "Show the configured address, whether the server answers and the authentication counts.",
+            "examples": [
+              "termfy server status",
+              "termfy server status --json"
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 10,
+                "description": "SERVER: The web server failed to start (port in use, invalid host or public URL)."
+              }
+            ]
+          },
+          {
+            "name": "user",
+            "description": "Manage the users of the web app.",
+            "commands": [
+              {
+                "name": "set",
+                "description": "Create a web user or change its password. The password is typed without echo or read from stdin.",
+                "arguments": [
+                  {
+                    "name": "username",
+                    "description": "Lower-case login: letters, digits, dot, hyphen and underscore (2 to 32).",
+                    "required": true
+                  }
+                ],
+                "options": [
+                  {
+                    "name": "--stdin",
+                    "description": "Read the password from the first stdin line."
+                  }
+                ],
+                "examples": [
+                  "termfy server user set admin",
+                  "printf '%s' \"$PASSWORD\" | termfy server user set admin --stdin"
+                ],
+                "interactive": true,
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              },
+              {
+                "name": "list",
+                "description": "List web users with creation and last login dates.",
+                "examples": [
+                  "termfy server user list"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              },
+              {
+                "name": "remove",
+                "description": "Remove a web user. Its browser sessions stop working at once.",
+                "arguments": [
+                  {
+                    "name": "username",
+                    "description": "Login to remove.",
+                    "required": true
+                  }
+                ],
+                "examples": [
+                  "termfy server user remove alice"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ]
+          },
+          {
+            "name": "token",
+            "description": "Manage API tokens for /api/v1 and /mcp.",
+            "commands": [
+              {
+                "name": "create",
+                "description": "Create an API token. The value is shown once; store it in the client that uses it.",
+                "arguments": [
+                  {
+                    "name": "name",
+                    "description": "Label that identifies where the token is used (e.g. n8n, ci).",
+                    "required": true
+                  }
+                ],
+                "options": [
+                  {
+                    "name": "--scope",
+                    "description": "Comma-separated scopes: read, write, admin (default read,write).",
+                    "arguments": [
+                      {
+                        "name": "scopes",
+                        "required": true,
+                        "arity": {
+                          "minimum": 1,
+                          "maximum": 1
+                        }
+                      }
+                    ],
+                    "metadata": [
+                      {
+                        "name": "x-default",
+                        "value": "read,write"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "--expires",
+                    "description": "Days until the token expires. Without it the token does not expire.",
+                    "arguments": [
+                      {
+                        "name": "days",
+                        "required": true,
+                        "arity": {
+                          "minimum": 1,
+                          "maximum": 1
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "examples": [
+                  "termfy server token create n8n",
+                  "termfy server token create ci --scope read --expires 90"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              },
+              {
+                "name": "list",
+                "description": "List API tokens without their values.",
+                "examples": [
+                  "termfy server token list --json"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              },
+              {
+                "name": "revoke",
+                "description": "Revoke an API token by id.",
+                "arguments": [
+                  {
+                    "name": "id",
+                    "description": "Token id shown by `server token list` (tok_...).",
+                    "required": true
+                  }
+                ],
+                "examples": [
+                  "termfy server token revoke tok_0123456789"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ]
+          },
+          {
+            "name": "oauth",
+            "description": "Manage OAuth clients connected to /mcp.",
+            "commands": [
+              {
+                "name": "list",
+                "description": "List OAuth clients (ChatGPT, claude.ai and others) and whether they are connected.",
+                "examples": [
+                  "termfy server oauth list"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              },
+              {
+                "name": "revoke",
+                "description": "Disconnect an OAuth client and revoke its tokens.",
+                "arguments": [
+                  {
+                    "name": "client-id",
+                    "description": "Client id shown by `server oauth list`.",
+                    "required": true
+                  }
+                ],
+                "examples": [
+                  "termfy server oauth revoke client_abc123"
+                ],
+                "exitCodes": [
+                  {
+                    "code": 0,
+                    "description": "SUCCESS: Operation completed."
+                  },
+                  {
+                    "code": 1,
+                    "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+                  },
+                  {
+                    "code": 2,
+                    "description": "USAGE: Invalid arguments, options or subcommand."
+                  },
+                  {
+                    "code": 4,
+                    "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+                  },
+                  {
+                    "code": 6,
+                    "description": "NOT_FOUND: Requested resource does not exist."
+                  },
+                  {
+                    "code": 11,
+                    "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+                  }
+                ]
+              }
+            ],
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              }
+            ]
+          },
+          {
+            "name": "reset-auth",
+            "description": "Remove every user, API token and OAuth connection. Credentials are kept.",
+            "options": [
+              {
+                "name": "--yes",
+                "description": "Skip the confirmation.",
+                "aliases": [
+                  "-y"
+                ]
+              }
+            ],
+            "examples": [
+              "termfy server reset-auth --yes"
+            ],
+            "interactive": true,
+            "exitCodes": [
+              {
+                "code": 0,
+                "description": "SUCCESS: Operation completed."
+              },
+              {
+                "code": 1,
+                "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+              },
+              {
+                "code": 2,
+                "description": "USAGE: Invalid arguments, options or subcommand."
+              },
+              {
+                "code": 4,
+                "description": "CREDENTIALS: credentials.json unreadable, master key missing or credential not found."
+              },
+              {
+                "code": 6,
+                "description": "NOT_FOUND: Requested resource does not exist."
+              },
+              {
+                "code": 11,
+                "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
+              },
+              {
+                "code": 130,
+                "description": "INTERRUPTED: Input cancelled or process interrupted."
+              }
+            ]
+          }
+        ],
+        "examples": [
+          "termfy server status",
+          "termfy server user set admin",
+          "termfy server token create n8n --scope read"
+        ],
+        "exitCodes": [
+          {
+            "code": 0,
+            "description": "SUCCESS: Operation completed."
+          },
+          {
+            "code": 1,
+            "description": "GENERIC_ERROR: Unexpected failure without a specific classification."
+          },
+          {
+            "code": 2,
+            "description": "USAGE: Invalid arguments, options or subcommand."
+          }
+        ]
+      },
+      {
         "name": "skill",
         "description": "Print the embedded documentation, whole or by topic. Same effect as --skill.",
         "arguments": [
@@ -740,6 +1322,7 @@
               "cli",
               "tui",
               "mcp",
+              "web",
               "config",
               "exit-codes",
               "reference"
@@ -784,7 +1367,7 @@
           },
           {
             "code": 3,
-            "description": "CONFIG: settings.json missing, invalid or unknown key."
+            "description": "CONFIG: settings.toml missing, invalid or unknown key."
           }
         ]
       },
@@ -825,6 +1408,7 @@
       "termfy config set output.format json",
       "termfy credentials set openai.api_key",
       "termfy mcp",
+      "termfy serve",
       "termfy --skill"
     ],
     "exitCodes": [
@@ -842,7 +1426,7 @@
       },
       {
         "code": 3,
-        "description": "CONFIG: settings.json missing, invalid or unknown key."
+        "description": "CONFIG: settings.toml missing, invalid or unknown key."
       },
       {
         "code": 4,
@@ -867,6 +1451,14 @@
       {
         "code": 9,
         "description": "MCP: The MCP server failed to start or lost the stdio transport."
+      },
+      {
+        "code": 10,
+        "description": "SERVER: The web server failed to start (port in use, invalid host or public URL)."
+      },
+      {
+        "code": 11,
+        "description": "AUTH: Authentication or authorization failed, or the server still needs its first user."
       },
       {
         "code": 130,

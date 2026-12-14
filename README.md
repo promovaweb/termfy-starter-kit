@@ -19,7 +19,7 @@
 <p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
 
 Esqueleto de binário em [Bun](https://bun.sh) para construir ferramentas de
-terminal com três modos no mesmo executável. É o template do GitHub do
+terminal com quatro modos no mesmo executável. É o template do GitHub do
 framework [Termfy](https://github.com/promovaweb/termfy), e já vem com as
 skills do framework instaladas em `.agents/skills/`.
 
@@ -28,8 +28,9 @@ skills do framework instaladas em `.agents/skills/`.
 | TUI | `termfy` sem argumentos, em terminal interativo | pessoas |
 | CLI | `termfy <command> [options]`, saída em texto ou `--json` | pessoas, scripts e agentes |
 | MCP | `termfy mcp`, servidor Model Context Protocol via stdio | agentes de IA |
+| Web | `termfy serve`: app no navegador, API HTTP, MCP por HTTP e OAuth | pessoas, automações, ChatGPT e claude.ai |
 
-Os três modos compartilham identidade, configuração (`~/.termfy/settings.json`),
+Os quatro modos compartilham identidade, configuração (`~/.termfy/settings.toml`),
 cofre de credenciais cifrado (`~/.termfy/credentials.json`) e a tabela de
 exit codes. A TUI usa o [OpenTUI](https://opentui.com); o CLI publica sua
 interface no formato [OpenCLI](https://opencli.org); o MCP usa o
@@ -109,7 +110,7 @@ bun run dev -- mcp --list
 | `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs e About |
 | `termfy tui [--tab overview\|settings\|credentials\|docs\|about]` | abre a TUI em uma aba |
 | `termfy about` | version, executable, runtime, platform e credits |
-| `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.json` |
+| `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.toml` |
 | `termfy credentials set\|get\|list\|remove\|status\|clear` | segredos cifrados em `credentials.json` |
 | `termfy mcp [--list]` | servidor MCP via stdio |
 | `termfy skill [topic]` | documentação embutida |

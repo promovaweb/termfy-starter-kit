@@ -13,13 +13,14 @@ encerra com exit code 8.
 | Credentials | `vault` | Nomes das credenciais do cofre, origem da master key e total de credenciais. Valores não aparecem. |
 | Docs | `docs` | Índice dos tópicos da documentação embutida e o documento em Markdown. |
 | About | `about` | Binary, project, license, credits, standards seguidos e links. |
+| Server | `link` | Modo web: estado do servidor, URL do MCP, contagens de acesso, tokens de API, clientes OAuth e como conectar o ChatGPT e o claude.ai. `t` cria um token e o copia sem mostrá-lo; `x` revoga um token e `o` desconecta um cliente (na ajuda e na paleta). |
 
 Acima do Menu, uma linha reúne o nome, a versão do aplicativo e a distribuição Linux ou o nome do sistema operacional.
 
 Cada aba mostra a tecla numérica em tamanho normal junto ao ícone. Exemplos: ` 1 ⌂ Overview ` e
 ` 2 ⚙ Settings `. No layout compacto, cada aba mantém o número e o nome. O clique abre a aba. A roda do mouse sobre a barra de abas troca de
-aba. A aba inicial vem de `tui.initialTab` em settings.json ou de `--tab`,
-com os valores `overview`, `settings`, `credentials`, `docs` e `about`.
+aba. A aba inicial vem de `tui.initialTab` em settings.toml ou de `--tab`,
+com os valores `overview`, `settings`, `credentials`, `docs`, `about` e `server`.
 
 ## Teclas
 
@@ -128,7 +129,7 @@ o terminal crescer. Não repita essa mensagem na screen.
 O shell, as abas e a barra alinham o conteúdo na mesma margem. A aba ativa
 aparece em negrito sobre um fundo de destaque dentro da borda do Menu. Em `medium` e `wide`, as margens
 laterais têm três colunas. Os cartões têm padding de duas colunas e uma
-linha. As abas usam até três colunas de intervalo. A borda do Menu acompanha a margem dos painéis. Uma linha vazia separa
+linha. As abas usam até três colunas de intervalo. Quando os rótulos com ícone não cabem com pelo menos uma coluna entre eles, as abas mostram só o número e o nome. A borda do Menu acompanha a margem dos painéis. Uma linha vazia separa
 o menu do conteúdo e o conteúdo da barra. Em `compact`, as margens e o padding
 lateral têm uma coluna, sem padding vertical nem linhas de separação.
 As screens acessam os tokens por `ctx.space`; componentes usam
@@ -141,7 +142,7 @@ Diálogos e toasts têm padding de duas colunas e uma linha.
 
 `Screen.watch()` devolve os arquivos que a tela lê. Quando outro processo
 muda um deles, o shell recarrega a tela e mostra o toast "Updated from disk".
-Overview, Settings e Credentials já observam settings.json,
+Overview, Settings e Credentials já observam settings.toml,
 credentials.json e master.key.
 
 Quando a janela do terminal perde o foco, o shell chama `onPause`; ao

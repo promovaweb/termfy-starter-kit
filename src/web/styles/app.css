@@ -1,0 +1,219 @@
+
+/**
+ * Stylesheet entry of the embedded web app (spec 1.0.0-web-mode, adapted from Mcpfy): Tailwind 4, the
+ * design tokens, the theme bridge that turns tokens into utilities
+ * (bg-card, text-muted-foreground, border-input...) and the base layer.
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Dark utilities follow the data-theme attribute set on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-contrast: var(--danger-contrast);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+
+  /* App type scale: values live in tokens.css (--type-*), one role per utility. */
+  --text-label: var(--type-label);
+  --text-label--line-height: var(--type-label-lh);
+  --text-meta: var(--type-meta);
+  --text-meta--line-height: var(--type-meta-lh);
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--type-body-lh);
+  --text-lead: var(--type-lead);
+  --text-lead--line-height: var(--type-lead-lh);
+  --text-section: var(--type-section);
+  --text-section--line-height: var(--type-section-lh);
+  --text-section--letter-spacing: var(--track-section);
+  --text-title: var(--type-title);
+  --text-title--line-height: var(--type-title-lh);
+  --text-title--letter-spacing: var(--track-title);
+  --text-page: var(--type-page);
+  --text-page--line-height: var(--type-page-lh);
+  --text-page--letter-spacing: var(--track-page);
+  --text-figure: var(--type-figure);
+  --text-figure--line-height: var(--type-figure-lh);
+  --text-figure--letter-spacing: var(--track-figure);
+  --text-code: var(--type-code);
+  --text-code--line-height: var(--type-code-lh);
+
+  --spacing-gutter: var(--gutter);
+  --container-measure: var(--measure);
+
+  --ease-out: var(--ease-out);
+  --ease-in: var(--ease-in);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--input) transparent;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--weight-strong);
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .tabular,
+  td,
+  th,
+  time,
+  kbd {
+    font-variant-numeric: tabular-nums;
+  }
+  html {
+    font-synthesis: none;
+  }
+}
+
+/* Reduced motion: keep fades, drop movement (component rules below and MotionConfig in main.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Radix overlays: short fade and lift, motion-safe only. */
+@keyframes tf-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tf-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tf-sheet-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes tf-sheet-in-right {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes tf-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.anim-fade { animation: tf-fade-in var(--dur-short) var(--ease-out); }
+.anim-pop { animation: tf-pop-in var(--dur-short) var(--ease-out); }
+.anim-sheet-left { animation: tf-sheet-in var(--dur-panel) var(--ease-out); }
+.anim-sheet-right { animation: tf-sheet-in-right var(--dur-panel) var(--ease-out); }
+.anim-pulse { animation: tf-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop,
+  .anim-sheet-left,
+  .anim-sheet-right { animation-name: tf-fade-in; }
+  .anim-pulse { animation: none; }
+}
+
+/*
+ * Motion of the redesign: interactive surfaces lift a little on hover, the
+ * skeleton shimmers, saved and copied feedback pops once. Transforms and
+ * shadow only (never layout properties); reduced motion keeps colour.
+ */
+@keyframes tf-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@keyframes tf-confirm {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.lift {
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-overlay);
+}
+.lift:active {
+  transform: translateY(0);
+}
+.anim-confirm { animation: tf-confirm var(--dur-panel) var(--ease-out); }
+.shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--card) 70%, transparent) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: tf-shimmer 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover { transform: none; }
+  .anim-confirm { animation: none; }
+  .shimmer { animation: none; background-image: none; }
+}

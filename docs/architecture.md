@@ -19,9 +19,27 @@ src/
     commands/             um arquivo por command
   config/
     paths.ts              ~/.<bin>/ e variáveis de ambiente
-    settings.ts           settings.json e SETTINGS_SCHEMA
+    settings.ts           settings.toml, SETTINGS_SCHEMA e migração do JSON legado
+    toml.ts               leitura e escrita de TOML
     crypto.ts             AES-256-GCM e master key
     credentials.ts        cofre cifrado
+  auth/
+    store.ts              entradas @auth/ no cofre, com trava de escrita
+    users.ts              usuários (argon2id) e sessões assinadas
+    tokens.ts             tokens de API, guardados como SHA-256
+    limiter.ts            limitador de tentativas em memória
+    oauth/                servidor OAuth 2.1: metadados, registro, PKCE, tokens
+  server/
+    index.ts              startServer: roteia app, API, MCP, OAuth e /healthz
+    http.ts               respostas, erros, cookies, CORS e CSRF
+    principal.ts          quem chama: sessão, token de API ou OAuth, e escopo
+    api.ts                rotas de /api/v1
+    openapi.ts            descrição OpenAPI gerada das rotas e das tools
+    mcp-http.ts           /mcp por Streamable HTTP sem sessão
+    tool-bridge.ts        chama as tools MCP em memória para a API
+    web.ts, web-embed.ts  app compilado embutido no binário
+    status.ts             estado do servidor para server status e server_status
+  web/                    app React (Tailwind, Radix, motion) servido por serve
   mcp/
     server.ts             McpServer, stdio e catalog para `mcp --list`
     tools/                uma função de registro por grupo de tools
@@ -37,7 +55,7 @@ src/
     screen.ts             contrato Screen e ScreenContext
     components.ts         panel, table, listPanel, stateView, spinner, link
     screens/              uma aba por arquivo: overview, settings,
-                          credentials, docs e about
+                          credentials, docs, about e server
   skill/
     index.ts              docs/ embutida + referência gerada do registry
 docs/                     documentação do binário; entra no --skill
@@ -59,8 +77,8 @@ tests/                    bun test
    envelope JSON e devolve o exit code.
 5. `main.ts` encerra o processo com esse code.
 
-`mcp` e `tui` são commands como os demais; eles só não devolvem antes de o
-transporte ou o renderer fechar.
+`mcp`, `serve` e `tui` são commands como os demais; eles só não devolvem
+antes de o transporte, o servidor ou o renderer fechar.
 
 ## Regras de dependência
 
@@ -70,6 +88,10 @@ transporte ou o renderer fechar.
   podem reutilizar funções de `cli/commands/*` que coletam dados (como
   `aboutData`). Fora do command `tui`, `cli/` não importa de `tui/`.
 - `skill/` importa de `cli/registry.ts` para gerar a referência.
+- `auth/` importa só de `app/` e `config/`. `server/` importa de `auth/`,
+  `mcp/` (o mesmo `createServer()` atende stdio, HTTP e a API) e das funções
+  de coleta de `cli/commands/*`. `web/` não importa nada de `src/`: fala com o
+  binário só pela API HTTP, com os tipos de `server/api-types.ts`.
 
 ## Idioma do código
 
@@ -84,3 +106,6 @@ português do Brasil com os termos técnicos em inglês.
 com `bun build --compile`. `bun run build:all` gera linux-x64, linux-arm64,
 darwin-x64, darwin-arm64 e windows-x64. O OpenTUI embute a biblioteca nativa
 no executável; o `docs/` entra como texto; o `package.json` entra como JSON.
+`bun run build` roda antes `bun run web:build`, que gera `dist/web`; uma macro
+embute esse build no executável. Sem `dist/web`, o binário serve as fontes de
+`src/web/` pelo bundler do Bun, como em `bun run web:dev`.

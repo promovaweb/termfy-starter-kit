@@ -18,6 +18,7 @@ export function registerBaseTools({ server, catalog }: Registrar): void {
       title: "About the binary",
       description: "Returns version, executable path, runtime, platform, data directory and credits.",
       inputSchema: {},
+      annotations: { readOnlyHint: true },
     },
     async () => {
       const d = aboutData();
@@ -32,6 +33,7 @@ export function registerBaseTools({ server, catalog }: Registrar): void {
       title: "Exit codes",
       description: "Lists the CLI exit codes with symbolic name and description. 0 is success.",
       inputSchema: {},
+      annotations: { readOnlyHint: true },
     },
     async () => {
       const d = { codes: exitCodeDescriptions.map((x) => ({ ...x })) };
@@ -48,6 +50,7 @@ export function registerBaseTools({ server, catalog }: Registrar): void {
         "Returns the binary documentation in Markdown. Without a topic, returns everything. " +
         `Topics: ${SKILL_TOPICS.join(", ")}. Read "cli" before suggesting commands to the user.`,
       inputSchema: { topic: z.enum(SKILL_TOPICS).optional().describe("Desired section. Omit for everything.") },
+      annotations: { readOnlyHint: true },
     },
     async ({ topic }) => ({ content: [{ type: "text", text: skillText(root, topic) }] }),
   );

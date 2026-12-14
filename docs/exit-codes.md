@@ -8,13 +8,15 @@ devem tratar o code antes de interpretar a mensagem.
 | 0 | `SUCCESS` | operação concluída |
 | 1 | `GENERIC_ERROR` | falha inesperada sem classificação |
 | 2 | `USAGE` | arguments, options ou subcommand inválidos; também quando o binário roda sem argumentos fora de um TTY |
-| 3 | `CONFIG` | settings.json ausente, inválido ou key desconhecida |
+| 3 | `CONFIG` | settings.toml ausente, inválido ou key desconhecida |
 | 4 | `CREDENTIALS` | credentials.json ilegível, master key ausente ou credencial não encontrada |
 | 5 | `NETWORK_OR_API` | falha de rede ou resposta de API fora do esperado |
 | 6 | `NOT_FOUND` | recurso solicitado não existe |
 | 7 | `PERMISSION` | permissão negada no sistema de arquivos |
 | 8 | `NO_TTY` | a TUI exige um terminal interativo |
 | 9 | `MCP` | o servidor MCP falhou ao iniciar ou perdeu o transporte |
+| 10 | `SERVER` | o servidor web não subiu: porta ocupada, endereço ou URL pública inválidos |
+| 11 | `AUTH` | usuário, senha, token ou código de setup inválidos no modo web |
 | 130 | `INTERRUPTED` | entrada cancelada ou processo interrompido com Ctrl+C |
 
 A fonte única é `src/app/exit-codes.ts`. A mesma tabela aparece em `--help`,

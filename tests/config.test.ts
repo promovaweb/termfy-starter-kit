@@ -1,4 +1,4 @@
-/** settings.json and credentials.json in a temporary directory. */
+/** settings.toml and credentials.json in a temporary directory. */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,7 +36,7 @@ describe("settings", () => {
     setPath(s, "output.format", "json");
     writeSettings(s);
     expect(getPath(readSettings(), "output.format")).toBe("json");
-    expect(paths.settings()).toBe(join(dir, "settings.json"));
+    expect(paths.settings()).toBe(join(dir, "settings.toml"));
   });
 
   test("converts types and rejects invalid enum values", () => {

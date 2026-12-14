@@ -3,6 +3,13 @@
 `{{bin}} mcp` transforma o processo em um servidor Model Context Protocol
 sobre stdio. Nada mais é escrito em stdout; diagnósticos vão para stderr.
 
+## MCP por HTTP
+
+Além do stdio, `{{bin}} serve` expõe as mesmas tools, resources e prompts
+em `/mcp`, por Streamable HTTP, com token de API ou OAuth. É assim que o
+ChatGPT e o claude.ai se conectam. Tools sem `readOnlyHint: true` exigem o
+escopo `write`. O tópico `web` descreve a conexão e o OAuth.
+
 ## Configuração nos clientes
 
 Substitua `/absolute/path/{{bin}}` pelo caminho completo do binário
@@ -71,10 +78,11 @@ Depois, confirme a conexão e chame a tool `skill` no cliente.
 | `doctor` | nenhuma | `{ checks, ok }`; `isError: true` se houver `fail` |
 | `about` | nenhuma | identity, runtime, platform, data directory e credits |
 | `exit_codes` | nenhuma | tabela de exit codes |
-| `skill` | `topic?` (`cli`, `tui`, `mcp`, `config`, `exit-codes`, `reference`) | documentação em Markdown |
-| `config_list` | nenhuma | keys de settings.json em vigor e o schema |
+| `skill` | `topic?` (`cli`, `tui`, `mcp`, `web`, `config`, `exit-codes`, `reference`) | documentação em Markdown |
+| `config_list` | nenhuma | keys de settings.toml em vigor e o schema |
 | `config_get` | `key` | valor da key; `isError` quando não existe |
 | `credentials_status` | nenhuma | file, master key source, count e names |
+| `server_status` | nenhuma | host, port, URL pública, URL do MCP, se o modo web responde e contagens de usuários, tokens e clientes OAuth |
 
 Nenhuma tool devolve o valor de uma credencial, e nenhuma tool grava. Escrita
 continua no CLI, onde há confirmação humana.

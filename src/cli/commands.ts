@@ -12,6 +12,8 @@ import { credentialsCommand } from "./commands/credentials.ts";
 import { mcpCommand } from "./commands/mcp.ts";
 import { createSkillCommand } from "./commands/skill.ts";
 import { tuiCommand } from "./commands/tui.ts";
+import { serveCommand } from "./commands/serve.ts";
+import { serverCommand } from "./commands/server-auth.ts";
 import { doctorCommand } from "./commands/doctor.ts";
 import { createCompletionCommand } from "./commands/completion.ts";
 import type { Command } from "./registry.ts";
@@ -19,13 +21,14 @@ import type { Command } from "./registry.ts";
 export const root: Command = {
   name: manifest.bin,
   description: manifest.description,
-  subcommands: [tuiCommand, aboutCommand, configCommand, credentialsCommand, mcpCommand, createSkillCommand(() => root), doctorCommand, createCompletionCommand(() => root)],
+  subcommands: [tuiCommand, aboutCommand, configCommand, credentialsCommand, mcpCommand, serveCommand, serverCommand, createSkillCommand(() => root), doctorCommand, createCompletionCommand(() => root)],
   examples: [
     `${manifest.bin}`,
     `${manifest.bin} about --json`,
     `${manifest.bin} config set output.format json`,
     `${manifest.bin} credentials set openai.api_key`,
     `${manifest.bin} mcp`,
+    `${manifest.bin} serve`,
     `${manifest.bin} --skill`,
   ],
 };

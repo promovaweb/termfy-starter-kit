@@ -3,3 +3,8 @@
 [test]
 root = "./tests"
 coverage = false
+
+# Web mode (spec 1.0.0-web-mode): Tailwind 4 for the HTML import of
+# src/web/index.html served by Bun.serve in development.
+[serve.static]
+plugins = ["bun-plugin-tailwind"]

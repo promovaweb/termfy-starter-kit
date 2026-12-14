@@ -3,6 +3,7 @@ import { statSync, readFileSync } from "node:fs";
 import { manifest } from "../../app/manifest.ts";
 import { ExitCode } from "../../app/exit-codes.ts";
 import { paths } from "../../config/paths.ts";
+import { parseToml } from "../../config/toml.ts";
 import { getMasterKey, masterKeySource } from "../../config/crypto.ts";
 import { readVault } from "../../config/credentials.ts";
 import type { Command } from "../registry.ts";
@@ -34,9 +35,9 @@ export function collectDoctorChecks(runtime = { version: Bun.version, stdin: Boo
     if (!stat.isDirectory() || (stat.mode & 0o777) !== 0o700) throw new Error("Invalid directory mode");
   }, "Directory exists; mode 0700");
   inspect("settings", paths.settings(), () => {
-    const data: unknown = JSON.parse(readFileSync(paths.settings(), "utf8"));
-    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Expected object");
-  }, "Readable JSON object");
+    const data: unknown = parseToml(readFileSync(paths.settings(), "utf8"));
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Expected table");
+  }, "Readable TOML document");
   const source = masterKeySource();
   try {
     if (source !== "none") getMasterKey(false);

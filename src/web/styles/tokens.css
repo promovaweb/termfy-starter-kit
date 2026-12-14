@@ -1,0 +1,145 @@
+/**
+ * Design tokens of the embedded web app (spec 1.0.0-web-mode). Derived projects change the palette here (skill termfy-brand).
+ *
+ * Semantic roles follow shadcn/ui so every component reads the theme, never
+ * a literal. Keep text on its background at WCAG AA contrast in both themes.
+ * The theme is the data-theme attribute on <html>, resolved before first
+ * paint from the saved choice or the system preference (index.html).
+ */
+
+:root {
+  color-scheme: light;
+  /* tokens:light */
+  --background: #F7F8FA;
+  --foreground: #14181F;
+  --card: #FFFFFF;
+  --card-foreground: #14181F;
+  --popover: #FFFFFF;
+  --popover-foreground: #14181F;
+  --muted: #F3F5F8;
+  --muted-foreground: #5E6878;
+  --subtle: #EEF1F5;
+  --border: #E4E8EE;
+  --input: #868F9E;
+  --primary: #0E7C86;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #0C646C;
+  --accent: #EAF8F9;
+  --accent-foreground: #0C646C;
+  --ring: #0E7C86;
+  --success: #2F9E6B;
+  --success-foreground: #237D54;
+  --success-soft: #EAF6F0;
+  --warning: #C98A1B;
+  --warning-foreground: #8F5F0C;
+  --warning-soft: #FBF3E4;
+  --danger: #C8473D;
+  --danger-foreground: #A5352C;
+  --danger-soft: #FBECEA;
+  --danger-contrast: #FFFFFF;
+  --sidebar: #EEF1F5;
+  --sidebar-foreground: #14181F;
+  /* end:light */
+
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-raised: 0 1px 2px rgb(20 24 31 / 0.06), 0 1px 1px rgb(20 24 31 / 0.04);
+  --shadow-overlay: 0 12px 32px -8px rgb(20 24 31 / 0.18), 0 2px 6px rgb(20 24 31 / 0.08);
+  --overlay: rgb(20 24 31 / 0.45);
+
+  /*
+   * Type scale of the app (redesign 1.1). Body 14 px with a 1.2 ratio
+   * upward; every role has size, line height, weight and tracking, and the
+   * page title grows with the viewport between 24 and 32 px. Figures in
+   * tables and counters use tabular numerals (.tabular, --numeric-*).
+   */
+  --type-label: 12px;
+  --type-label-lh: 16px;
+  --type-meta: 13px;
+  --type-meta-lh: 18px;
+  --type-body: 14px;
+  --type-body-lh: 22px;
+  --type-lead: 15px;
+  --type-lead-lh: 24px;
+  --type-section: 17px;
+  --type-section-lh: 24px;
+  --type-title: 20px;
+  --type-title-lh: 28px;
+  --type-page: clamp(24px, 0.9vw + 15px, 32px);
+  --type-page-lh: 1.15;
+  --type-figure: clamp(26px, 0.8vw + 18px, 34px);
+  --type-figure-lh: 1.1;
+  --type-code: 13px;
+  --type-code-lh: 20px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --track-page: -0.022em;
+  --track-title: -0.015em;
+  --track-section: -0.01em;
+  --track-figure: -0.02em;
+  --measure: 68ch;
+
+  /* Page gutters: one value per breakpoint, shared by the shell and sticky bars. */
+  --gutter: 16px;
+
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --dur-panel: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+@media (min-width: 640px) {
+  :root { --gutter: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 32px; }
+}
+@media (min-width: 1920px) {
+  :root { --gutter: 48px; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* tokens:dark */
+  --background: #14181F;
+  --foreground: #F3F5F8;
+  --card: #1B2029;
+  --card-foreground: #F3F5F8;
+  --popover: #1B2029;
+  --popover-foreground: #F3F5F8;
+  --muted: #232A35;
+  --muted-foreground: #9AA3B2;
+  --subtle: #1F2530;
+  --border: #2A313D;
+  --input: #626C7D;
+  --primary: #14A3AE;
+  --primary-foreground: #04262A;
+  --primary-hover: #34AEB7;
+  --accent: #123236;
+  --accent-foreground: #67C9CF;
+  --ring: #34AEB7;
+  --success: #2F9E6B;
+  --success-foreground: #4CC38A;
+  --success-soft: #16302A;
+  --warning: #C98A1B;
+  --warning-foreground: #E0A93A;
+  --warning-soft: #33291A;
+  --danger: #C8473D;
+  --danger-foreground: #F07A6F;
+  --danger-soft: #3A2020;
+  --danger-contrast: #FFFFFF;
+  --sidebar: #171C24;
+  --sidebar-foreground: #F3F5F8;
+  /* end:dark */
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  --overlay: rgb(0 0 0 / 0.6);
+}

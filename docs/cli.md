@@ -21,13 +21,13 @@
 | `-h`, `--help` | Help do command atual. Exit code 0. |
 | `-V`, `--version` | Imprime `{{bin}} <version>`. Exit code 0. |
 | `--json` | Saída em JSON com envelope estável. Erros também saem em JSON, em stdout. |
-| `--skill [topic]` | Documentação embutida. Topics: `cli`, `tui`, `mcp`, `config`, `exit-codes`, `reference`. |
+| `--skill [topic]` | Documentação embutida. Topics: `cli`, `tui`, `mcp`, `web`, `config`, `exit-codes`, `reference`. |
 | `--opencli` | Descrição OpenCLI 0.1 da árvore de commands em JSON. |
 | `--no-color` | Desliga cores ANSI. `NO_COLOR=1` tem o mesmo efeito. |
 
 ## Saída em texto e em JSON
 
-Texto é o padrão quando `output.format` em settings.json é `text`. Com
+Texto é o padrão quando `output.format` em settings.toml é `text`. Com
 `--json`, ou com `output.format = json`, a saída segue este envelope:
 
 ```json
@@ -53,12 +53,36 @@ os dois: o envelope para a mensagem, o code para a classe da falha.
 | --- | --- |
 | `tui [--tab <tab>]` | Abre a TUI. Exige TTY. |
 | `about` | Version, executable, runtime, platform e credits. |
-| `config list\|get\|set\|unset\|path\|schema` | Preferências em settings.json. |
+| `config list\|get\|set\|unset\|path\|schema` | Preferências em settings.toml. |
 | `credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | Cofre cifrado em credentials.json. |
 | `mcp [--list]` | Servidor MCP via stdio, ou listagem do que ele registra. |
+| `serve [--host] [--port] [--public-url] [--open]` | Modo web: app, API HTTP, MCP por HTTP e OAuth. |
+| `server status\|user\|token\|oauth\|reset-auth` | Estado, usuários, tokens de API e clientes OAuth do modo web. |
 | `skill [topic]` | Mesmo efeito de `--skill`. |
 | `doctor` | Confere runtime, TTY, pasta, settings, chave e cofre. |
 | `completion <shell>` | Gera script para `bash`, `zsh` ou `fish`. |
+
+## Commands do modo web
+
+`serve` sobe o servidor e só retorna com Ctrl+C. Os commands de `server`
+leem e gravam o cofre e funcionam com o servidor parado. O guia completo
+está no tópico `web`.
+
+| Command | Função |
+| --- | --- |
+| `server status` | Endereço configurado, se o servidor responde e as contagens de acesso. |
+| `server user set <username>` | Cria o usuário ou troca a senha; a senha vem sem eco ou por `--stdin`. |
+| `server user list` | Usuários com criação e último login. |
+| `server user remove <username>` | Remove o usuário; as sessões dele param na hora. |
+| `server token create <name> [--scope] [--expires]` | Cria um token de API e mostra o valor uma vez. |
+| `server token list` | Tokens sem o valor. |
+| `server token revoke <id>` | Revoga um token. |
+| `server oauth list` | Clientes OAuth e se estão conectados. |
+| `server oauth revoke <client-id>` | Desconecta um cliente e revoga os tokens dele. |
+| `server reset-auth [--yes]` | Apaga usuários, tokens e conexões OAuth; mantém as credenciais. |
+
+Os grupos `server user`, `server token` e `server oauth` só agrupam os
+subcommands acima.
 
 ## Como adicionar um command
 
@@ -79,7 +103,7 @@ por `readSecret()`; grave com `setCredential()`; recupere com
 ## Diagnóstico e completion
 
 `{{bin}} doctor` confere Bun 1.4.4 ou superior, TTY de stdin/stdout,
-pasta de dados com 0700, leitura de settings.json, origem da master key,
+pasta de dados com 0700, leitura de settings.toml, origem da master key,
 decifragem do cofre, versão e plataforma. Cada linha usa ✓, ! ou ✗.
 Em JSON, `data` contém `{ checks, ok }`; cada check tem `name`, `status`
 e `detail`. Ausência de TTY ou de arquivos ainda não criados gera `warn`.

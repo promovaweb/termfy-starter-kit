@@ -3,7 +3,7 @@
  * Wide and medium layouts put details on the right; compact stacks them below.
  * Enter/e edits, x/Delete restores the default, r reloads, and Up/k or Down/j
  * changes selection. Enum values use choose, booleans toggle, and other types
- * use a validated prompt. Watches settings.json for changes made outside the TUI.
+ * use a validated prompt. Watches settings.toml for changes made outside the TUI.
  */
 import { BoxRenderable, TextRenderable } from "@opentui/core";
 import {

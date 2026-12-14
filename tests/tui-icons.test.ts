@@ -49,11 +49,11 @@ test("iconMode defaults invalid settings to auto and honors explicit sets", () =
   try {
     expect(iconMode()).toBe("auto");
     for (const mode of ["invalid", 42, "nerd", "unicode", "ascii", "auto"] as const) {
-      writeFileSync(join(dir, "settings.json"), JSON.stringify({ tui: { icons: mode } }));
+      writeFileSync(join(dir, "settings.toml"), `[tui]\nicons = ${JSON.stringify(mode)}\n`);
       expect(iconMode()).toBe(typeof mode === "string" && mode !== "invalid" ? mode : "auto");
       if (mode === "ascii") expect(currentIcons()).toBe(iconSets.ascii);
     }
-    writeFileSync(join(dir, "settings.json"), "{");
+    writeFileSync(join(dir, "settings.toml"), "[tui");
     expect(iconMode()).toBe("auto");
   } finally {
     for (const [key, value] of previous) {

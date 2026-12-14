@@ -3,8 +3,8 @@
  *
  * The files in `docs/` enter the executable as text at build time. An AI
  * agent can run `<bin> --skill` and receive the whole documentation without
- * access to the repository: overview, CLI, TUI, MCP, configuration and exit
- * codes. The CLI section ends with the reference generated from the command
+ * access to the repository: overview, CLI, TUI, MCP, web mode,
+ * configuration and exit codes. The CLI section ends with the reference generated from the command
  * registry, so it never drifts from what the parser accepts.
  */
 import overview from "../../docs/README.md" with { type: "text" };
@@ -13,12 +13,13 @@ import tuiDoc from "../../docs/tui.md" with { type: "text" };
 import mcpDoc from "../../docs/mcp.md" with { type: "text" };
 import configDoc from "../../docs/configuration.md" with { type: "text" };
 import exitCodesDoc from "../../docs/exit-codes.md" with { type: "text" };
+import webDoc from "../../docs/web.md" with { type: "text" };
 import { manifest } from "../app/manifest.ts";
 import { exitCodeDescriptions } from "../app/exit-codes.ts";
 import { GLOBAL_OPTIONS, type Command, type OptionDefinition } from "../cli/registry.ts";
 
 /** Topics accepted by `--skill <topic>` and by the MCP tool/resource `skill`. */
-export const SKILL_TOPICS = ["cli", "tui", "mcp", "config", "exit-codes", "reference"] as const;
+export const SKILL_TOPICS = ["cli", "tui", "mcp", "web", "config", "exit-codes", "reference"] as const;
 export type SkillTopic = (typeof SKILL_TOPICS)[number];
 
 function substitute(text: string): string {
@@ -84,6 +85,7 @@ export function skillText(root: Command, topic?: string): string {
     cli: () => `${substitute(cliDoc)}\n\n${commandReference(root)}`,
     tui: () => substitute(tuiDoc),
     mcp: () => substitute(mcpDoc),
+    web: () => substitute(webDoc),
     config: () => substitute(configDoc),
     "exit-codes": () => substitute(exitCodesDoc),
   };

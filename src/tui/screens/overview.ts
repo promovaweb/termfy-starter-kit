@@ -7,7 +7,7 @@
  *
  * Wide and medium use proportional columns and content-sized row limits.
  * Compact retains the same cards with smaller padding and gaps.
- * Watches settings.json, credentials.json and master.key for external updates.
+ * Watches settings.toml, credentials.json and master.key for external updates.
  *
  * Actions: `r` reloads the panels from disk; `c` copies the MCP client
  * configuration to the clipboard (OSC 52). Both also run from the key bar

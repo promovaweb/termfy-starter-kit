@@ -5,11 +5,23 @@
  * `{ name: value }` object. Names match `[a-z0-9_.-]`, lower case, and
  * identify the API or service (`openai.api_key`, `github.token`).
  *
+ * Entries whose name starts with `@` are reserved for the binary itself:
+ * the web mode keeps its authentication under `@auth/` (users, API
+ * tokens, OAuth clients and grants, signing keys). User-facing functions
+ * (`listCredentials`, `getCredential`, `setCredential`,
+ * `removeCredential`, `vaultStatus`) never see them, and `clearVault`
+ * keeps them. Only `src/auth/` reads and writes them, through
+ * `updateVault`.
+ *
+ * Writes are atomic (temporary file and rename, mode 0600) and serialized
+ * across processes by a lock file, because `serve` and a CLI command may
+ * write the vault at the same time.
+ *
  * None of these functions writes a value to logs or error messages. The
  * `credentials get` command masks by default and only reveals with
  * `--reveal`. The MCP server exposes names and metadata only.
  */
-import { readFileSync, writeFileSync, unlinkSync, mkdtempSync, renameSync, rmSync, chmodSync } from "node:fs";
+import { readFileSync, writeFileSync, unlinkSync, mkdtempSync, renameSync, rmSync, chmodSync, openSync, closeSync, statSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { paths, exists, ensureBaseDir, MASTER_KEY_VARIABLE } from "./paths.ts";
@@ -21,6 +33,67 @@ import { manifest } from "../app/manifest.ts";
 export type Vault = Record<string, string>;
 
 const NAME_PATTERN = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+
+/** Prefix of the reserved entries; never shown as user credentials. */
+export const RESERVED_PREFIX = "@";
+
+/** Tells whether a vault entry is reserved for the binary itself. */
+export function isReserved(name: string): boolean {
+  return name.startsWith(RESERVED_PREFIX);
+}
+
+const LOCK_TIMEOUT_MS = 5000;
+const LOCK_STALE_MS = 15000;
+const sleeper = new Int32Array(new SharedArrayBuffer(4));
+
+/**
+ * Runs `fn` holding the vault lock (`credentials.json.lock`, created
+ * exclusively). Waits up to 5 s for another process; a lock older than 15 s
+ * is considered abandoned and removed.
+ */
+export function withVaultLock<T>(fn: () => T): T {
+  ensureBaseDir();
+  const lock = `${paths.credentials()}.lock`;
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  let fd: number | undefined;
+  while (fd === undefined) {
+    try {
+      fd = openSync(lock, "wx", 0o600);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw classifyFsError(e, ExitCode.CREDENTIALS, `Failed to lock ${lock}`);
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS) unlinkSync(lock);
+      } catch {
+        // The other process released the lock in the meantime.
+      }
+      if (Date.now() > deadline) throw error.credentials(`The vault is locked by another process (${lock}).`);
+      Atomics.wait(sleeper, 0, 0, 10);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    closeSync(fd);
+    try {
+      unlinkSync(lock);
+    } catch {
+      // Already removed as stale by another process.
+    }
+  }
+}
+
+/**
+ * Reads, changes and writes the vault under the lock. The mutator receives
+ * the whole vault, reserved entries included, and returns `false` to skip
+ * the write. Used by `src/auth/` for the `@auth/` entries.
+ */
+export function updateVault(mutator: (vault: Vault) => boolean | void): void {
+  withVaultLock(() => {
+    const vault = exists(paths.credentials()) ? readVault() : {};
+    if (mutator(vault) === false) return;
+    writeVault(vault);
+  });
+}
 
 /** Validates a credential name and returns it normalized. */
 export function validateName(name: string): string {
@@ -67,14 +140,19 @@ export function readVault(keyOverride?: Buffer): Vault {
   return vault as Vault;
 }
 
-/** Encrypts and writes the whole vault, creating the master key if needed. */
+/**
+ * Encrypts and writes the whole vault atomically, creating the master key if
+ * needed. Callers that read and then write must hold `withVaultLock`.
+ */
 export function writeVault(vault: Vault): string {
   ensureBaseDir();
   const key = getMasterKey(true);
   const envelope = encrypt(JSON.stringify(vault), key);
   const path = paths.credentials();
+  const temporary = `${path}.${process.pid}.tmp`;
   try {
-    writeFileSync(path, `${JSON.stringify(envelope, null, 2)}\n`, { mode: 0o600 });
+    writeFileSync(temporary, `${JSON.stringify(envelope, null, 2)}\n`, { mode: 0o600 });
+    renameSync(temporary, path);
   } catch (e) {
     throw classifyFsError(e, ExitCode.CREDENTIALS, `Failed to write ${path}`);
   }
@@ -85,9 +163,9 @@ export function writeVault(vault: Vault): string {
 export function setCredential(name: string, value: string): void {
   const key = validateName(name);
   if (value.length === 0) throw error.usage("The credential value cannot be empty.", { name: key });
-  const vault = exists(paths.credentials()) ? readVault() : {};
-  vault[key] = value;
-  writeVault(vault);
+  updateVault((vault) => {
+    vault[key] = value;
+  });
 }
 
 /**
@@ -107,22 +185,42 @@ export function getCredential(name: string): string {
 /** Removes a credential. Returns `false` when it did not exist. */
 export function removeCredential(name: string): boolean {
   const key = validateName(name);
-  const vault = readVault();
-  if (!(key in vault)) return false;
-  delete vault[key];
-  writeVault(vault);
-  return true;
+  let removed = false;
+  updateVault((vault) => {
+    if (!(key in vault)) return false;
+    delete vault[key];
+    removed = true;
+  });
+  return removed;
 }
 
 /** Lists saved names in alphabetical order. */
 export function listCredentials(): string[] {
-  return Object.keys(readVault()).sort();
+  return Object.keys(readVault()).filter((name) => !isReserved(name)).sort();
 }
 
-/** Deletes credentials.json entirely. Keeps master.key. */
+/**
+ * Removes every user credential. Reserved entries (the web mode
+ * authentication) are kept; without any, credentials.json is deleted.
+ * Keeps master.key. `server reset-auth` is what removes `@auth/`.
+ */
 export function clearVault(): boolean {
   const path = paths.credentials();
   if (!exists(path)) return false;
+  let kept = false;
+  try {
+    withVaultLock(() => {
+      const vault = readVault();
+      const reserved = Object.fromEntries(Object.entries(vault).filter(([name]) => isReserved(name)));
+      if (Object.keys(reserved).length > 0) {
+        writeVault(reserved);
+        kept = true;
+      }
+    });
+  } catch {
+    // An unreadable vault cannot keep anything: it is removed as before.
+  }
+  if (kept) return true;
   try {
     unlinkSync(path);
   } catch (e) {

@@ -1,7 +1,7 @@
 /**
  * TUI icons.
  *
- * Three sets with the same names, chosen by `tui.icons` in settings.json:
+ * Three sets with the same names, chosen by `tui.icons` in settings.toml:
  *
  * - `nerd`: Nerd Font glyphs. Ghostty, Kitty and WezTerm ship them as a
  *   fallback font; Omarchy configures a Nerd Font in its terminals.

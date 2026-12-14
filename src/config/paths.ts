@@ -3,8 +3,10 @@
  *
  * Everything the binary persists lives in `~/.<bin>/`:
  *
- * - `settings.json`     preferences in plain text;
- * - `credentials.json`  secrets encrypted with AES-256-GCM;
+ * - `settings.toml`     preferences in plain text (TOML); a legacy
+ *                        `settings.json` is migrated on first read;
+ * - `credentials.json`  secrets encrypted with AES-256-GCM, including the
+ *                        reserved `@auth/` entries of the web mode;
  * - `master.key`        master key created on first write (mode 0600).
  *
  * The `<BIN>_HOME` variable overrides the root, useful in tests and CI.
@@ -29,9 +31,12 @@ export function baseDir(): string {
   return join(homedir(), `.${manifest.bin}`);
 }
 
+/** Files of the data directory. */
 export const paths = {
   base: baseDir,
-  settings: () => join(baseDir(), "settings.json"),
+  settings: () => join(baseDir(), "settings.toml"),
+  /** Legacy JSON preferences, migrated to `settings.toml` on first read. */
+  legacySettings: () => join(baseDir(), "settings.json"),
   credentials: () => join(baseDir(), "credentials.json"),
   masterKey: () => join(baseDir(), "master.key"),
 };
