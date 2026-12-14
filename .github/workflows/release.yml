@@ -36,7 +36,8 @@ jobs:
         run: bun run build:all
 
       - name: Gerar checksums
-        run: cd dist && sha256sum * > SHA256SUMS
+        # dist/web is the app build, already embedded in every binary.
+        run: rm -rf dist/web && cd dist && sha256sum * > SHA256SUMS
 
       - name: Extrair notas do changelog
         run: |

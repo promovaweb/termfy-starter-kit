@@ -4,6 +4,12 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
+### Corrigido
+
+- O workflow de release remove `dist/web` (o app já vai embutido em cada binário) antes de gerar o `SHA256SUMS`. A tag v1.0.0 não chegou a gerar GitHub Release; a 1.0.1 é a primeira release da linha 1.0.
+
 ## [1.0.0] - 2026-12-14
 
 ### Adicionado
