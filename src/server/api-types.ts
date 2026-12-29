@@ -30,6 +30,12 @@ export interface LoginRequest {
   password: string;
 }
 
+/** External link exposed by `/api/v1/about`. */
+export interface AboutLink {
+  label: string;
+  url: string;
+}
+
 /** GET /api/v1/about */
 export interface AboutResponse {
   bin: string;
@@ -39,6 +45,7 @@ export interface AboutResponse {
   author: string;
   site: string;
   repository: string;
+  links: AboutLink[];
   license: string;
 }
 
@@ -51,6 +58,8 @@ export interface OverviewResponse {
     host: string;
     port: number;
     startedAt: string;
+    /** True when `--public-url` was passed to `serve` and overrides `settings.toml`. */
+    publicUrlLocked: boolean;
   };
   auth: AuthSummary;
   doctor: { ok: boolean; checks: Array<{ name: string; status: "ok" | "warn" | "fail"; detail: string }> };

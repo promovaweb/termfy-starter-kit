@@ -9,12 +9,14 @@
  * log goes to stderr with method, path, status and time, never query
  * strings, cookies or tokens.
  */
+import { statSync } from "node:fs";
 import { manifest } from "../app/manifest.ts";
 import { error } from "../app/errors.ts";
-import { normalizeBase, oauthRoutes } from "../auth/index.ts";
-import { defaultServerPort, getPath, readSettings } from "../config/settings.ts";
+import { oauthRoutes } from "../auth/index.ts";
+import { paths } from "../config/paths.ts";
+import { defaultServerPort, getPath, normalizePublicUrl, readSettings } from "../config/settings.ts";
 import { handleApi } from "./api.ts";
-import { clientAddress, corsHeaders, errorResponse, getAuthFailure, json, secure, type ServerContext } from "./http.ts";
+import { applyPublicUrl, clientAddress, corsHeaders, errorResponse, getAuthFailure, json, localBaseUrl, secure, type ServerContext } from "./http.ts";
 import { handleMcp } from "./mcp-http.ts";
 import { sessionUser } from "./principal.ts";
 import { isEmbeddedWeb, serveEmbeddedAsset, serveEmbeddedIndex, type EmbeddedWeb } from "./web.ts";
@@ -43,16 +45,16 @@ export function serverContext(options: ServerOptions = {}): ServerContext {
   const host = options.host ?? String(getPath(settings, "server.host") ?? "127.0.0.1");
   const port = options.port ?? Number(getPath(settings, "server.port") ?? defaultServerPort());
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw error.server(`Invalid port: ${port}.`);
-  const configured = options.publicUrl ?? String(getPath(settings, "server.public_url") ?? "");
-  const shownHost = host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host;
-  let publicUrl = normalizeBase(configured || `http://${shownHost.includes(":") ? `[${shownHost}]` : shownHost}:${port}`);
+  const hasFlag = options.publicUrl !== undefined;
+  const configured = hasFlag ? options.publicUrl! : String(getPath(settings, "server.public_url") ?? "");
+  let normalized: string;
   try {
-    const parsed = new URL(publicUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("protocol");
-    publicUrl = normalizeBase(`${parsed.origin}${parsed.pathname}`);
-  } catch {
-    throw error.server(`Invalid public URL: ${configured}. Use http(s)://host[:port].`);
+    normalized = normalizePublicUrl(configured);
+  } catch (e) {
+    throw error.server(e instanceof Error ? e.message : `Invalid public URL: ${configured}.`);
   }
+  const publicUrlLocked = hasFlag && normalized !== "";
+  const publicUrl = normalized || localBaseUrl(host, port);
   const origins = String(getPath(settings, "server.allowed_origins") ?? "")
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
@@ -62,6 +64,7 @@ export function serverContext(options: ServerOptions = {}): ServerContext {
     port,
     publicUrl,
     mcpUrl: `${publicUrl}/mcp`,
+    publicUrlLocked,
     allowedOrigins: new Set(origins),
     trustProxy: getPath(settings, "server.trust_proxy") === true,
     startedAt: new Date().toISOString(),
@@ -76,9 +79,32 @@ function isBackendPath(path: string): boolean {
   return path === "/healthz" || path === "/mcp" || path.startsWith("/mcp/") || path.startsWith("/api/") || path === "/api" || (path.startsWith("/oauth/") && path !== CONSENT_PATH) || path.startsWith("/.well-known/");
 }
 
+function settingsSignature(): string {
+  try {
+    const stat = statSync(paths.settings());
+    return `${stat.ino}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}`;
+  } catch {
+    return "missing";
+  }
+}
+
 /** Builds the request handler of the backend routes. */
 export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: boolean | ((line: string) => void)) {
-  // A getter, so the routes see the final URL when port 0 picks the port.
+  let lastSettingsSig = settingsSignature();
+  const syncPublicUrl = () => {
+    if (ctx.publicUrlLocked) return;
+    const sig = settingsSignature();
+    if (sig === lastSettingsSig) return;
+    lastSettingsSig = sig;
+    try {
+      const configured = String(getPath(readSettings(), "server.public_url") ?? "");
+      applyPublicUrl(ctx, configured);
+    } catch {
+      // Keep the last valid public URL if the file has an invalid edit.
+    }
+  };
+
+  // A getter, so the routes see live updates and the final port when port 0 picks one.
   const oauth = oauthRoutes({
     get publicUrl() {
       return ctx.publicUrl;
@@ -86,6 +112,7 @@ export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: 
     sessionUser: async (request) => sessionUser(request),
   });
   return async (request: Request, server: Bun.Server<undefined>): Promise<Response> => {
+    syncPublicUrl();
     const started = performance.now();
     const url = new URL(request.url);
     const address = clientAddress(request, ctx, server.requestIP(request)?.address ?? null);
@@ -143,9 +170,8 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
   }
   if (ctx.port === 0) {
     ctx.port = server.port ?? 0;
-    if (!options.publicUrl && !String(getPath(readSettings(), "server.public_url") ?? "")) {
-      ctx.publicUrl = `http://${ctx.host === "0.0.0.0" ? "127.0.0.1" : ctx.host}:${ctx.port}`;
-      ctx.mcpUrl = `${ctx.publicUrl}/mcp`;
+    if (!ctx.publicUrlLocked && !String(getPath(readSettings(), "server.public_url") ?? "").trim()) {
+      applyPublicUrl(ctx, "");
     }
   }
   return { ctx, server, stop: async () => void (await server.stop(true)) };

@@ -246,6 +246,41 @@ export function definitionOf(key: string): SettingDefinition | undefined {
 }
 
 /**
+ * Validates and normalizes `server.public_url`.
+ *
+ * Accepts an empty string (meaning the local listen address) or an `http://`
+ * or `https://` URL with a host, no credentials, no query string and no
+ * fragment. Trailing slashes are removed.
+ */
+export function normalizePublicUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw error.config(`Invalid public URL "${trimmed}". Use http:// or https:// with a host.`, { key: "server.public_url", value: raw });
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw error.config(`Public URL must use http:// or https://; got "${parsed.protocol}".`, { key: "server.public_url", value: raw });
+  }
+  if (!parsed.hostname) {
+    throw error.config("Public URL must include a host.", { key: "server.public_url", value: raw });
+  }
+  const authority = trimmed.slice(trimmed.indexOf("://") + 3).split(/[/?#]/, 1)[0] ?? "";
+  if (parsed.username || parsed.password || authority.includes("@")) {
+    throw error.config("Public URL must not include a username or password.", { key: "server.public_url", value: raw });
+  }
+  if (parsed.search || trimmed.includes("?")) {
+    throw error.config("Public URL must not include a query string.", { key: "server.public_url", value: raw });
+  }
+  if (parsed.hash || trimmed.includes("#")) {
+    throw error.config("Public URL must not include a fragment (#).", { key: "server.public_url", value: raw });
+  }
+  return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+}
+
+/**
  * Converts the text typed in the terminal to the type declared in the
  * schema. Keys outside the schema are accepted as strings, leaving room for
  * derived-project extensions; `--help` marks them as free keys.
@@ -253,6 +288,7 @@ export function definitionOf(key: string): SettingDefinition | undefined {
 export function convertValue(key: string, text: string): unknown {
   const def = definitionOf(key);
   if (!def) return text;
+  if (key === "server.public_url") return normalizePublicUrl(text);
   switch (def.type) {
     case "boolean": {
       const lower = text.toLowerCase();

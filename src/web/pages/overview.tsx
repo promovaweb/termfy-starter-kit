@@ -58,7 +58,11 @@ function Connect({ data }: { data: OverviewResponse }) {
         <TabsContent value="apps" className="pt-4">
           {!https ? (
             <p className="mb-3 rounded-md bg-warning-soft px-3 py-2 text-meta text-warning-foreground">
-              These apps reach the server over the internet with HTTPS. Put it behind a tunnel or proxy and run <code className="font-mono">{bin} config set server.public_url https://…</code>.
+              These apps reach the server over the internet with HTTPS. Put it behind a tunnel or proxy and set the{" "}
+              <Link href="/settings#public-address" className="font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring">
+                Public address
+              </Link>{" "}
+              in Settings (or run <code className="font-mono">{bin} config set server.public_url https://…</code>).
             </p>
           ) : null}
           <ol className="flex flex-col gap-2.5">

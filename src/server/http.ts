@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AppError } from "../app/errors.ts";
 import { ExitCode } from "../app/exit-codes.ts";
 import type { BearerFailureReason } from "../auth/index.ts";
+import { normalizePublicUrl } from "../config/settings.ts";
 import type { ApiErrorBody } from "./api-types.ts";
 
 /** Facts about the running server shared by every route. */
@@ -17,12 +18,29 @@ export interface ServerContext {
   publicUrl: string;
   /** `<publicUrl>/mcp`, the OAuth resource. */
   mcpUrl: string;
+  /** True when `--public-url` was passed to `serve` and overrides `settings.toml`. */
+  publicUrlLocked: boolean;
   /** Origins allowed by CORS besides the public URL. */
   allowedOrigins: Set<string>;
   trustProxy: boolean;
   startedAt: string;
   /** True when the public URL is https (cookies get `Secure`). */
   secure: boolean;
+}
+
+/** Computes the local fallback base URL for a host and port. */
+export function localBaseUrl(host: string, port: number): string {
+  const shownHost = host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host;
+  return `http://${shownHost.includes(":") ? `[${shownHost}]` : shownHost}:${port}`;
+}
+
+/** Updates `publicUrl`, `mcpUrl` and `secure` on a running server context. */
+export function applyPublicUrl(ctx: ServerContext, configured: string): void {
+  const normalized = normalizePublicUrl(configured);
+  const next = normalized || localBaseUrl(ctx.host, ctx.port);
+  ctx.publicUrl = next;
+  ctx.mcpUrl = `${next}/mcp`;
+  ctx.secure = next.startsWith("https://");
 }
 
 const authFailureReasons = new WeakMap<Request, BearerFailureReason>();

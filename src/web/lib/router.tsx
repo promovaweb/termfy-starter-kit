@@ -17,7 +17,17 @@ if (typeof window !== "undefined") window.addEventListener("popstate", notify);
 export function navigate(to: string, replace = false): void {
   if (replace) history.replaceState(null, "", to);
   else history.pushState(null, "", to);
-  window.scrollTo(0, 0);
+  const hashIndex = to.indexOf("#");
+  if (hashIndex !== -1) {
+    const id = to.slice(hashIndex + 1);
+    requestAnimationFrame(() => {
+      const target = id ? document.getElementById(id) : null;
+      if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+      else window.scrollTo(0, 0);
+    });
+  } else {
+    window.scrollTo(0, 0);
+  }
   notify();
 }
 

@@ -18,6 +18,16 @@
 
 <p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
 
+<!-- sponsor:start -->
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <a href="https://cart.staycloud.com/aff?aff=343&to=vps-cloud&utm_source=afiliado&utm_campaign=promovaweb" rel="sponsored noopener"><img alt="StayCloud, patrocinadora do Termfy: feche o notebook, seus agentes continuam no servidor. VPS em São Paulo, com acesso root e disco NVMe." src="brand/sponsors/staycloud.png" width="840"></a>
+  <br>
+  <sub>Patrocínio da StayCloud. O link é de afiliado: a Promovaweb recebe comissão pelas contratações.</sub>
+</p>
+<!-- markdownlint-enable MD033 -->
+<!-- sponsor:end -->
+
 Esqueleto de binário em [Bun](https://bun.sh) para construir ferramentas de
 terminal com quatro modos no mesmo executável. É o template do GitHub do
 framework [Termfy](https://github.com/promovaweb/termfy), e já vem com as

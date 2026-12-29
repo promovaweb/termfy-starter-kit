@@ -20,6 +20,13 @@ continuam com o nome Termfy: as skills `termfy-*`, os repositórios
 começa na versão `0.1.0`, com um `CHANGELOG.md` próprio, e não herda a URL
 do repositório do template quando ela não é informada.
 
+Os links do bloco `termfy.links` no `package.json` (lista de `{ "label", "url" }`
+apenas com `https://`) aparecem no rodapé do app web e no `about`. Eles são
+herdados como `site`; passe `--no-links` ao `bun run init` para gravar a lista
+vazia. Num projeto criado do template, o `init` também remove do `README.md` o
+bloco entre `<!-- sponsor:start -->` e `<!-- sponsor:end -->` e apaga
+`brand/sponsors/`.
+
 Para mudar a identidade depois do setup, use `termfy-brand`.
 
 A pasta `brand/` e o cabeçalho do `README.md` (logo e a linha "Um projeto

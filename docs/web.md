@@ -43,7 +43,9 @@ encerra. Porta ocupada ou endereço inválido saem com exit code `SERVER`.
 Enquanto não existe usuário, `serve` imprime em stderr um código de setup de
 dez caracteres, válido uma vez e só naquele processo. Abra `/setup` no
 navegador, digite o código e crie o primeiro usuário. O código prova que
-quem cria o usuário tem acesso ao terminal da máquina.
+quem cria o usuário tem acesso ao terminal da máquina. Depois de criar o
+usuário, a tela oferece confirmar o endereço público (já preenchido com o
+endereço do navegador) ou pular para configurar depois.
 
 Pelo terminal, sem o navegador:
 
@@ -205,11 +207,21 @@ só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
 ## O app web
 
-O app tem setup, login, **Overview** (contagens, bloco Conectar e saúde),
+O app tem setup, login, **Overview** (contagens, bloco Conectar com link
+direto para **Public address** quando falta HTTPS e saúde),
 **Tools** (filtro e execução com formulário gerado do schema), **API
 console**, **API tokens**, **Connected apps**, **Settings**, **Credentials**, **Docs** e a
 tela de consentimento do OAuth. Tema claro, escuro ou do sistema; movimento
-reduzido quando o sistema pede.
+reduzido quando o sistema pede. O rodapé do menu lateral e do menu no celular
+exibe os links configurados em `termfy.links` e a versão do binário.
+
+Em **Settings**, o cartão **Public address** mostra o endereço público em uso,
+permite preencher com o endereço aberto no navegador (**Use this address**) e
+aplica a troca sem reiniciar o servidor. O cartão avisa quando o endereço não
+usa HTTPS ou difere do endereço do navegador, e pede confirmação quando há
+apps conectados por OAuth (porque tokens antigos deixam de valer para a URL
+nova). Quando `serve` sobe com `--public-url`, a flag tem prioridade e o
+cartão fica somente leitura.
 
 O código fica em `src/web/` (React, Tailwind 4, Radix e motion). O
 favicon e o logo do menu e do login são os arquivos de `src/web/brand/`:
@@ -267,5 +279,6 @@ aba **Access** da TUI faz o mesmo sem sair do terminal: cria usuários com
 senha gerada ou digitada, troca senhas, cria, rotaciona e revoga tokens e
 desconecta clientes OAuth. Senha gerada e token novo aparecem uma única vez,
 escondidos até `v`, com `c` para copiar. A aba **Server** mostra endereço,
-estado, contagens e como conectar. A tool MCP `server_status` devolve o
+estado, contagens, como conectar e a tecla `u` para editar a URL pública com
+a mesma validação do CLI e da API. A tool MCP `server_status` devolve o
 estado sem segredos.

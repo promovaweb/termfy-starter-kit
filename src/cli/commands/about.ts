@@ -17,6 +17,7 @@ export function aboutData() {
     author: manifest.author,
     site: manifest.site,
     repository: manifest.repository,
+    links: manifest.links.map((l) => ({ ...l })),
     license: manifest.license,
     executable: process.execPath,
     runtime: `Bun ${Bun.version}`,
@@ -57,6 +58,7 @@ export const aboutCommand: Command = {
               ["Repository", d.repository || "-"],
             ]),
           ),
+          d.links.length > 0 ? blocks(section("Links"), table(d.links.map((l) => [l.label, color.dim(l.url)]))) : "",
           blocks(section("Credits"), table(d.credits.map((c) => [c.name, `${c.role} ${color.dim(c.url)}`]))),
         ),
     };

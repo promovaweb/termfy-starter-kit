@@ -4,6 +4,22 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+### Adicionado
+
+- Links no rodapé do menu lateral e do menu no celular, lidos de `termfy.links` no `package.json` (apenas `https://`), também expostos no `about` (CLI, tool MCP e API `/api/v1/about`).
+- Option `--no-links` no `scripts/init.ts` para gravar `termfy.links` vazio. Projetos criados do template também removem o bloco `sponsor` do `README.md` e apagam `brand/sponsors/`.
+- Cartão **Public address** no topo de **Settings** do app web, com endereço em uso, botão **Use this address**, avisos para HTTP e origem diferente do navegador, confirmação quando há apps OAuth conectados ou quando o endereço novo não é o que está aberto no navegador, e modo somente leitura quando `--public-url` está ativo.
+- Etapa opcional de confirmação do endereço público no setup inicial do app web, preenchida com o endereço do navegador.
+- Tecla `u` e botão na aba **Server** da TUI para editar `server.public_url` com validação.
+
+### Alterado
+
+- App web: a versão sai do topo, ao lado do logo, e passa para o rodapé do menu, também no celular. A navegação rola em telas baixas para manter o rodapé acessível.
+- Validação e normalização únicas de `server.public_url` compartilhadas entre servidor, `config set`, API e TUI. A troca passa a valer sem reiniciar, inclusive quando editada por CLI ou TUI, exceto quando `--public-url` foi passado ao `serve`.
+- Aviso de HTTPS no **Overview** passa a apontar para o cartão **Public address** em **Settings**, mantendo o comando como alternativa.
+
 ## [1.2.0] - 2026-12-29
 
 ### Adicionado

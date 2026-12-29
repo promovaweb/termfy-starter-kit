@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MASTER_KEY_VARIABLE, HOME_VARIABLE, paths } from "../src/config/paths.ts";
-import { convertValue, writeSettings, readSettings, getPath, setPath, removePath, flatten } from "../src/config/settings.ts";
+import { convertValue, writeSettings, readSettings, getPath, setPath, removePath, flatten, normalizePublicUrl } from "../src/config/settings.ts";
 import { setCredential, listCredentials, mask, getCredential, removeCredential, vaultStatus, validateName } from "../src/config/credentials.ts";
 import { encrypt, decrypt } from "../src/config/crypto.ts";
 import { AppError } from "../src/app/errors.ts";
@@ -51,6 +51,25 @@ describe("settings", () => {
     expect(removePath(s, "a.b")).toBe(true);
     expect(removePath(s, "a.b")).toBe(false);
     expect(flatten(s)).toEqual([["a.c", 2], ["d", true]]);
+  });
+
+  test("validates and normalizes server.public_url", () => {
+    expect(normalizePublicUrl("")).toBe("");
+    expect(normalizePublicUrl("   ")).toBe("");
+    expect(normalizePublicUrl("https://tools.example.com/")).toBe("https://tools.example.com");
+    expect(normalizePublicUrl("https://tools.example.com///")).toBe("https://tools.example.com");
+    expect(normalizePublicUrl("http://127.0.0.1:4321/app/")).toBe("http://127.0.0.1:4321/app");
+    expect(convertValue("server.public_url", "https://tools.example.com/")).toBe("https://tools.example.com");
+
+    expect(() => normalizePublicUrl("not-a-url")).toThrow(/Invalid public URL/);
+    expect(() => normalizePublicUrl("ftp://tools.example.com")).toThrow(/http:\/\/ or https:\/\//);
+    expect(() => normalizePublicUrl("https://user:pass@tools.example.com")).toThrow(/username or password/);
+    expect(() => normalizePublicUrl("https://user@tools.example.com")).toThrow(/username or password/);
+    expect(() => normalizePublicUrl("https://@tools.example.com")).toThrow(/username or password/);
+    expect(() => normalizePublicUrl("https://tools.example.com?a=1")).toThrow(/query string/);
+    expect(() => normalizePublicUrl("https://tools.example.com?")).toThrow(/query string/);
+    expect(() => normalizePublicUrl("https://tools.example.com#section")).toThrow(/fragment/);
+    expect(() => normalizePublicUrl("https://tools.example.com#")).toThrow(/fragment/);
   });
 });
 

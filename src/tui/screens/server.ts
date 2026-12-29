@@ -7,13 +7,14 @@
  * stopped. Users, API tokens and OAuth connections are managed in the
  * Access tab.
  *
- * Actions: `r` probes again; `c` copies the MCP URL; `a` opens the Access
- * tab. Each action also runs from the key bar, the palette and the buttons
- * of the panels.
+ * Actions: `u` edits the public URL; `r` probes again; `c` copies the MCP
+ * URL; `a` opens the Access tab. Each action also runs from the key bar,
+ * the palette and the buttons of the panels.
  */
 import { BoxRenderable } from "@opentui/core";
 import { manifest } from "../../app/manifest.ts";
 import { paths } from "../../config/paths.ts";
+import { getPath, normalizePublicUrl, readSettings, setPath, writeSettings } from "../../config/settings.ts";
 import { authSummary } from "../../auth/index.ts";
 import { serverStatus, type ServerStatus } from "../../server/status.ts";
 import { button, heading, keyValueTable, list, scrollPanel } from "../components.ts";
@@ -58,7 +59,37 @@ function openAccess(ctx: ScreenContext): void {
   ctx.goTo("access");
 }
 
+/** Edits `server.public_url` through `ctx.prompt` using the shared URL validator. */
+async function editPublicUrl(ctx: ScreenContext): Promise<void> {
+  try {
+    const settings = readSettings();
+    const initial = String(getPath(settings, "server.public_url") ?? "");
+    const text = await ctx.prompt({
+      title: "Public URL",
+      label: "URL (empty for local address)",
+      initial,
+      validate: (input) => {
+        try {
+          normalizePublicUrl(input);
+        } catch (e) {
+          return e instanceof Error ? e.message : "Invalid public URL";
+        }
+      },
+    });
+    if (text === undefined) return;
+    const normalized = normalizePublicUrl(text);
+    setPath(settings, "server.public_url", normalized);
+    writeSettings(settings);
+    ctx.notify(normalized ? "Public URL saved" : "Public URL cleared", "ok");
+    runProbe(ctx);
+    ctx.refresh();
+  } catch (e) {
+    ctx.notify(e instanceof Error ? e.message : "Could not save public URL", "error");
+  }
+}
+
 const actions: ScreenAction[] = [
+  { keys: ["u"], description: "public URL", icon: "link", run: editPublicUrl },
   { keys: ["r"], description: "check again", icon: "refresh", run: (ctx) => runProbe(ctx, true) },
   { keys: ["c"], description: "copy MCP URL", icon: "copy", run: (ctx) => void copy(ctx, probe?.mcpUrl ?? "", "MCP URL copied") },
   { keys: ["a"], description: "manage access", icon: "vault", run: openAccess },
@@ -114,6 +145,7 @@ export const serverScreen: Screen = {
       `add the MCP URL as a connector; the browser asks you to log in and allow`,
     ], glyphs.arrow));
     const controls = new BoxRenderable(renderer, { flexDirection: "row", gap: compact ? controlSpacing.gap : space.gapX, flexShrink: 0, height: 1 });
+    controls.add(button(renderer, theme, { key: "u", label: "public URL", onPress: () => void editPublicUrl(ctx) }));
     controls.add(button(renderer, theme, { key: "c", label: "copy MCP URL", onPress: () => void copy(ctx, probe?.mcpUrl ?? "", "MCP URL copied") }));
     controls.add(button(renderer, theme, { key: "a", label: "manage access", onPress: () => openAccess(ctx) }));
     controls.add(button(renderer, theme, { key: "r", label: "check again", onPress: () => runProbe(ctx, true) }));

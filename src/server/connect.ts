@@ -8,8 +8,8 @@
  * never prints secrets. `fetch` is injectable for offline tests.
  */
 import { manifest } from "../app/manifest.ts";
-import { mcpResource, normalizeBase } from "../auth/index.ts";
-import { defaultServerPort, getPath, readSettings } from "../config/settings.ts";
+import { mcpResource } from "../auth/index.ts";
+import { defaultServerPort, getPath, normalizePublicUrl, readSettings } from "../config/settings.ts";
 
 /** Outcome of a single connectivity check. */
 export type ConnectCheckStatus = "ok" | "warn" | "fail" | "skipped";
@@ -108,15 +108,16 @@ export async function checkServerConnect(options: ConnectOptions = {}): Promise<
     };
   }
 
+  let publicUrl: string;
   let parsed: URL;
   try {
-    parsed = new URL(configured);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("protocol");
-  } catch {
+    publicUrl = normalizePublicUrl(configured);
+    parsed = new URL(publicUrl);
+  } catch (e) {
     add(
       "public-url",
       "fail",
-      `Invalid public URL: ${configured}`,
+      e instanceof Error ? e.message : `Invalid public URL: ${configured}`,
       `Set a valid HTTPS URL with "${manifest.bin} config set server.public_url https://your-host.example".`,
     );
     skipRemaining("Skipped because server.public_url is invalid.");
@@ -132,7 +133,6 @@ export async function checkServerConnect(options: ConnectOptions = {}): Promise<
     };
   }
 
-  const publicUrl = normalizeBase(`${parsed.origin}${parsed.pathname}`);
   const mcpUrl = mcpResource(publicUrl);
   add("public-url", "ok", publicUrl);
 

@@ -3,7 +3,7 @@
  *
  * Usage:
  *   bun run init -- --name mycli [--title "My CLI"] [--description "..."]
- *                   [--author "Org"] [--repository URL] [--site URL]
+ *                   [--author "Org"] [--repository URL] [--site URL] [--no-links]
  *
  * Rewrites package.json (name, bin, description, termfy block), .env.example
  * and the literal mentions of the previous bin/title in README.md,
@@ -11,12 +11,13 @@
  * src/ or docs/, which read the identity from the manifest at runtime.
  *
  * When the previous identity is the template itself (`termfy`), the new
- * project starts at version 0.1.0 with a fresh CHANGELOG.md, and the
- * template repository URL is not inherited unless --repository is given.
+ * project starts at version 0.1.0 with a fresh CHANGELOG.md, the template
+ * repository URL is not inherited unless --repository is given, the sponsor
+ * block in README.md is removed and `brand/sponsors/` is deleted.
  *
  * Prints what changed and exits with 0; invalid arguments exit with 2.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const argv = process.argv.slice(2);
@@ -25,6 +26,9 @@ function option(name: string): string | undefined {
   if (i === -1) return undefined;
   const v = argv[i + 1];
   return v && !v.startsWith("--") ? v : undefined;
+}
+function hasFlag(name: string): boolean {
+  return argv.includes(`--${name}`);
 }
 
 const name = option("name");
@@ -36,6 +40,7 @@ const description = option("description");
 const author = option("author");
 const repository = option("repository");
 const site = option("site");
+const noLinks = hasFlag("no-links");
 
 const pkgPath = "package.json";
 const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
@@ -62,6 +67,7 @@ pkg.termfy = {
   site: site ?? pkg.termfy?.site ?? "",
   repository: repository ?? (fromTemplate ? "" : pkg.termfy?.repository ?? ""),
   framework: pkg.termfy?.framework ?? "https://github.com/promovaweb/termfy",
+  links: noLinks ? [] : (pkg.termfy?.links ?? []),
   // Starter kit version the project came from; skills:check compares it
   // with the minimum version each skill declares.
   starterKit: kitVersion,
@@ -116,7 +122,10 @@ for (const file of targets) {
     continue;
   }
   let next = renameIdentity(text, name, fromTemplate);
-  if (fromTemplate && file === "README.md") next = next.replace(/^# .*$/m, `# ${title}`);
+  if (fromTemplate && file === "README.md") {
+    next = next.replace(/^# .*$/m, `# ${title}`);
+    next = next.replace(/\n*<!--\s*sponsor:start\s*-->[\s\S]*?<!--\s*sponsor:end\s*-->\n*/g, "\n\n");
+  }
   if (fromTemplate && file === "AGENTS.md") {
     next = next.replace("Este repositório é o starter kit do Termfy:", `Este repositório é o binário \`${name}\`, criado com o starter kit do\nTermfy:`);
   }
@@ -126,6 +135,10 @@ for (const file of targets) {
   }
 }
 if (fromTemplate) {
+  if (existsSync("brand/sponsors")) {
+    rmSync("brand/sponsors", { recursive: true, force: true });
+    console.log("✓ brand/sponsors/: removed");
+  }
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync("CHANGELOG.md", `# Changelog\n\nFormato baseado em Keep a Changelog. Versões seguem SemVer.\n\n## [0.1.0] - ${today}\n\n### Adicionado\n\n- Projeto criado a partir do Termfy Starter Kit.\n`);
   console.log("✓ CHANGELOG.md: history started at 0.1.0");

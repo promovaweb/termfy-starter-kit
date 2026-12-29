@@ -185,4 +185,35 @@ describe("cli", () => {
     expect(parsed.data.checks[0].name).toBe("public-url");
     expect(parsed.data.checks[0].status).toBe("fail");
   });
+
+  test("about returns links in JSON and shows them in text output", async () => {
+    const asJson = await run(["about", "--json"]);
+    expect(asJson.code).toBe(0);
+    const data = JSON.parse(asJson.stdout).data;
+    expect(Array.isArray(data.links)).toBe(true);
+    expect(data.links.map((l: { label: string }) => l.label)).toEqual(["Promovaweb", "Discord", "WhatsApp"]);
+    expect(data.links.every((l: { url: string }) => l.url.startsWith("https://"))).toBe(true);
+
+    const asText = await run(["about"]);
+    expect(asText.code).toBe(0);
+    expect(asText.stdout).toContain("Promovaweb");
+    expect(asText.stdout).toContain("https://promovaweb.com/discord");
+  });
+
+  test("config set rejects invalid server.public_url and normalizes valid values", async () => {
+    const bad = await run(["config", "set", "server.public_url", "https://user:pass@example.com", "--json"]);
+    expect(bad.code).toBe(3);
+    expect(JSON.parse(bad.stdout).ok).toBe(false);
+
+    const queryBad = await run(["config", "set", "server.public_url", "https://example.com?x=1", "--json"]);
+    expect(queryBad.code).toBe(3);
+
+    const current = await run(["config", "get", "server.public_url", "--json"]);
+    expect(current.code).toBe(0);
+    expect(JSON.parse(current.stdout).data.value).toBe("");
+
+    const good = await run(["config", "set", "server.public_url", "https://tools.example.com/", "--json"]);
+    expect(good.code).toBe(0);
+    expect(JSON.parse(good.stdout).data.value).toBe("https://tools.example.com");
+  });
 });

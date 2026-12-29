@@ -13,6 +13,12 @@
  */
 import pkg from "../../package.json" with { type: "json" };
 
+/** External link declared in `package.json` under `termfy.links`. */
+export interface ManifestLink {
+  readonly label: string;
+  readonly url: string;
+}
+
 /** Static identity of the executable. */
 export interface Manifest {
   /** Executable name, used for `~/.<bin>/`, env prefix and MCP URIs. */
@@ -29,6 +35,8 @@ export interface Manifest {
   readonly site: string;
   /** Git repository URL. */
   readonly repository: string;
+  /** External links shown in the web footer and `about`. Only `https://` URLs are kept. */
+  readonly links: ReadonlyArray<ManifestLink>;
   /** License declared in package.json. */
   readonly license: string;
   /** Environment variable prefix, derived from `bin` in upper case. */
@@ -41,6 +49,27 @@ interface TermfyBlock {
   author?: string;
   site?: string;
   repository?: string;
+  links?: unknown;
+}
+
+/** Parses `termfy.links`, keeping only entries with a label and a valid `https://` URL. */
+export function parseManifestLinks(raw: unknown): ReadonlyArray<ManifestLink> {
+  if (!Array.isArray(raw)) return Object.freeze([]);
+  const out: ManifestLink[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const label = typeof (item as { label?: unknown }).label === "string" ? (item as { label: string }).label.trim() : "";
+    const url = typeof (item as { url?: unknown }).url === "string" ? (item as { url: string }).url.trim() : "";
+    if (!label || !url.startsWith("https://")) continue;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" || !parsed.hostname) continue;
+    } catch {
+      continue;
+    }
+    out.push(Object.freeze({ label, url }));
+  }
+  return Object.freeze(out);
 }
 
 const block: TermfyBlock = (pkg as { termfy?: TermfyBlock }).termfy ?? {};
@@ -54,6 +83,7 @@ export const manifest: Manifest = Object.freeze({
   author: block.author ?? "",
   site: block.site ?? "",
   repository: block.repository ?? "",
+  links: parseManifestLinks(block.links),
   license: pkg.license ?? "UNLICENSED",
   envPrefix: bin.replace(/[^a-z0-9]/gi, "_").toUpperCase(),
 });

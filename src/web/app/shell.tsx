@@ -4,7 +4,7 @@
  * a top bar with the theme switch and the account menu.
  */
 import { useState, type ReactNode } from "react";
-import { AppWindow, BookOpen, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, SquareTerminal, Wrench } from "lucide-react";
+import { AppWindow, BookOpen, ExternalLink, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, SquareTerminal, Wrench } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Dialog, SheetContent } from "../components/ui/dialog";
 import { Logo } from "../components/app/logo";
@@ -55,11 +55,38 @@ function Brand({ about }: { about: AboutResponse | null }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-ring">
       <Logo />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-body font-semibold">{about?.title ?? ""}</span>
-        <span className="text-meta text-muted-foreground">{about ? `v${about.version}` : ""}</span>
-      </span>
+      <span className="min-w-0 truncate text-body font-semibold">{about?.title ?? ""}</span>
     </Link>
+  );
+}
+
+/** External links (when configured) and binary version at the foot of the navigation. */
+function SidebarFooter({ about, mobile = false }: { about: AboutResponse | null; mobile?: boolean }) {
+  const links = about?.links ?? [];
+  return (
+    <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-border/60 pt-3">
+      {links.length > 0 ? (
+        <ul aria-label="Links" className="flex flex-col gap-0.5">
+          {links.map((link) => (
+            <li key={link.url}>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  "flex items-center justify-between gap-2 rounded-md px-2.5 text-meta text-muted-foreground transition-colors duration-(--dur-micro) hover:bg-muted hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                  mobile ? "min-h-11 py-2" : "py-1.5",
+                )}
+              >
+                <span className="min-w-0 truncate">{link.label}</span>
+                <ExternalLink className="size-3.5 shrink-0 opacity-70" aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="tabular px-2.5 text-meta text-muted-foreground">{about ? `v${about.version}` : ""}</p>
+    </div>
   );
 }
 
@@ -101,15 +128,25 @@ export function Shell({ username, about, children }: { username: string; about: 
   };
   return (
     <div className="flex min-h-dvh bg-background text-foreground">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r border-border bg-sidebar px-3 py-4 lg:flex">
-        <Brand about={about} />
-        <NavList />
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-r border-border bg-sidebar px-3 py-4 lg:flex">
+        <div className="shrink-0">
+          <Brand about={about} />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <NavList />
+        </div>
+        <SidebarFooter about={about} />
       </aside>
       <Dialog open={open} onOpenChange={setOpen}>
         <SheetContent side="left" title="Navigation" className="w-72">
-          <div className="flex flex-col gap-6">
-            <Brand about={about} />
-            <NavList onNavigate={() => setOpen(false)} />
+          <div className="flex min-h-0 flex-1 flex-col gap-4">
+            <div className="shrink-0">
+              <Brand about={about} />
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <NavList onNavigate={() => setOpen(false)} />
+            </div>
+            <SidebarFooter about={about} mobile />
           </div>
         </SheetContent>
       </Dialog>

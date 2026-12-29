@@ -6,7 +6,8 @@
  */
 import { manifest } from "../app/manifest.ts";
 import { authSummary, type AuthSummary } from "../auth/index.ts";
-import { defaultServerPort, getPath, readSettings } from "../config/settings.ts";
+import { defaultServerPort, getPath, normalizePublicUrl, readSettings } from "../config/settings.ts";
+import { localBaseUrl } from "./http.ts";
 
 /** Facts about the configured server and whether it answers. */
 export interface ServerStatus {
@@ -26,8 +27,13 @@ export async function serverStatus(timeoutMs = 800): Promise<ServerStatus> {
   const settings = readSettings();
   const host = String(getPath(settings, "server.host") ?? "127.0.0.1");
   const port = Number(getPath(settings, "server.port") ?? defaultServerPort());
-  const local = `http://${host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host}:${port}`;
-  const publicUrl = (String(getPath(settings, "server.public_url") ?? "") || local).replace(/\/+$/, "");
+  const local = localBaseUrl(host, port);
+  let publicUrl = local;
+  try {
+    publicUrl = normalizePublicUrl(String(getPath(settings, "server.public_url") ?? "")) || local;
+  } catch {
+    publicUrl = (String(getPath(settings, "server.public_url") ?? "") || local).replace(/\/+$/, "");
+  }
   let running = false;
   let runningVersion: string | null = null;
   try {

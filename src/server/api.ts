@@ -29,7 +29,7 @@ import { describeServer } from "../mcp/server.ts";
 import { skillText } from "../skill/index.ts";
 import { ConfigBody, CredentialBody, LoginBody, SetupBody, TokenBody } from "./bodies.ts";
 import type { AboutResponse, ConfigEntry, CredentialEntry, OverviewResponse, SessionResponse } from "./api-types.ts";
-import { assertSameOrigin, HttpError, json, noContent, readJson, serializeCookie, type ServerContext } from "./http.ts";
+import { applyPublicUrl, assertSameOrigin, HttpError, json, noContent, readJson, serializeCookie, type ServerContext } from "./http.ts";
 import { openApiDocument } from "./openapi.ts";
 import { requireScope, SESSION_COOKIE, sessionUser } from "./principal.ts";
 import { callTool, listTools } from "./tool-bridge.ts";
@@ -50,7 +50,17 @@ function serverDoctor(): ReturnType<typeof collectDoctorChecks> {
 
 /** Identity of the binary. */
 export function about(): AboutResponse {
-  return { bin: manifest.bin, title: manifest.title, version: manifest.version, description: manifest.description, author: manifest.author, site: manifest.site, repository: manifest.repository, license: manifest.license };
+  return {
+    bin: manifest.bin,
+    title: manifest.title,
+    version: manifest.version,
+    description: manifest.description,
+    author: manifest.author,
+    site: manifest.site,
+    repository: manifest.repository,
+    links: manifest.links.map((l) => ({ ...l })),
+    license: manifest.license,
+  };
 }
 
 function configEntries(): ConfigEntry[] {
@@ -130,7 +140,7 @@ export async function handleApi(request: Request, url: URL, ctx: ServerContext, 
     const catalog = describeServer();
     const overview: OverviewResponse = {
       about: about(),
-      server: { publicUrl: ctx.publicUrl, mcpUrl: ctx.mcpUrl, host: ctx.host, port: ctx.port, startedAt: ctx.startedAt },
+      server: { publicUrl: ctx.publicUrl, mcpUrl: ctx.mcpUrl, host: ctx.host, port: ctx.port, startedAt: ctx.startedAt, publicUrlLocked: ctx.publicUrlLocked },
       auth: authSummary(),
       doctor: serverDoctor(),
       counts: { tools: catalog.tools.length, resources: catalog.resources.length, prompts: catalog.prompts.length, settings: SETTINGS_SCHEMA.length, credentials: listCredentials().length },
@@ -178,9 +188,13 @@ export async function handleApi(request: Request, url: URL, ctx: ServerContext, 
     await requireScope(request, ctx, "admin");
     const body = await readJson(request, ConfigBody);
     if (!definitionOf(body.key)) throw new HttpError(400, "invalid", `Unknown key "${body.key}".`);
+    const value = convertValue(body.key, body.value);
     const settings = readSettings();
-    setPath(settings, body.key, convertValue(body.key, body.value));
+    setPath(settings, body.key, value);
     writeSettings(settings);
+    if (body.key === "server.public_url" && !ctx.publicUrlLocked) {
+      applyPublicUrl(ctx, String(value ?? ""));
+    }
     return json(configEntries().find((e) => e.key === body.key));
   }
   if (route === "GET /api/v1/credentials") {
