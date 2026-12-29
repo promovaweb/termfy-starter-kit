@@ -61,12 +61,13 @@ export function checkNewUser(username: string, password: string): void {
   checkPassword(password);
 }
 
-/** Creates a web user; fails when the username is taken. */
-export function createUser(username: string, password: string): UserInfo {
+/** Creates a web user; fails when the username is taken or, with `onlyFirst`, when any user exists. */
+export function createUser(username: string, password: string, options: { onlyFirst?: boolean } = {}): UserInfo {
   const name = username.trim().toLowerCase();
   checkNewUser(name, password);
   const passwordHash = Bun.password.hashSync(password, { algorithm: "argon2id" });
   return mutateAuth((state) => {
+    if (options.onlyFirst && state.users.length) throw error.usage("The server already has a user. Log in instead.");
     if (state.users.some((u) => u.username === name)) throw error.usage(`User "${name}" already exists. Change the password with: server user set ${name}`);
     const user: StoredUser = { username: name, passwordHash, createdAt: nowIso(), lastLoginAt: null };
     state.users.push(user);

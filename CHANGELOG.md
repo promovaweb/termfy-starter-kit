@@ -4,6 +4,15 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-29
+
+### Segurança
+
+- A busca do documento de um cliente OAuth recusa todo endereço IPv6 fora da internet pública, inclusive os que levam a um IPv4 interno (NAT64, 6to4 e Teredo).
+- `redirect_uri` com usuário e senha na URL ou com `#` no fim é recusada.
+- O limite de tentativas guarda no máximo 10.000 endereços em memória.
+- O primeiro acesso só cria o usuário se o cofre continuar sem nenhum na hora da gravação.
+
 ## [1.3.4] - 2026-12-29
 
 ### Segurança

@@ -130,7 +130,7 @@ export async function handleApi(request: Request, url: URL, ctx: ServerContext, 
     const body = await readJson(request, SetupBody);
     checkNewUser(body.username, body.password);
     if (!consumeSetupCode(body.setupCode)) throw new HttpError(401, "invalid_setup_code", `Wrong setup code. It is printed by "${manifest.bin} serve" in the terminal.`);
-    const user = createUser(body.username, body.password);
+    const user = createUser(body.username, body.password, { onlyFirst: true });
     return json({ authenticated: true, username: user.username, needsSetup: false } satisfies SessionResponse, 201, { "set-cookie": sessionCookie(createSession(user.username), ctx) });
   }
   if (route === "GET /api/v1/about") return json(about());

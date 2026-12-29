@@ -25,6 +25,7 @@ export function validRedirectUri(value: unknown): value is string {
     return false;
   }
   if (url.hash || value.includes("#")) return false;
+  if ((url.protocol === "https:" || url.protocol === "http:") && (url.username || url.password)) return false;
   if (url.protocol === "https:") return true;
   if (url.protocol === "http:") return LOOPBACK.has(url.hostname);
   return !FORBIDDEN_SCHEMES.has(url.protocol) && /^[a-z][a-z0-9+.-]*:$/.test(url.protocol);
@@ -46,6 +47,7 @@ export function isLoopbackRedirect(value: string): boolean {
  */
 export function matchRedirectUri(registered: string[], presented: string): boolean {
   if (registered.includes(presented)) return true;
+  if (presented.includes("#")) return false;
   let p: URL;
   try {
     p = new URL(presented);

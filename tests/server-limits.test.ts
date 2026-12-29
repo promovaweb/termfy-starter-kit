@@ -6,6 +6,10 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createUser, listUsers } from "../src/auth/index.ts";
+import { RateLimiter } from "../src/auth/limiter.ts";
+import { isInternalHost } from "../src/auth/oauth/cimd.ts";
+import { matchRedirectUri, validRedirectUri } from "../src/auth/oauth/redirect.ts";
 import { resetOAuthMemory } from "../src/auth/oauth/server.ts";
 import { HOME_VARIABLE } from "../src/config/paths.ts";
 import { clientAddress, type ServerContext } from "../src/server/http.ts";
@@ -81,4 +85,32 @@ test("the path opened after login stays in the app", () => {
   expect(safeNext("/tools?name=about#x")).toBe("/tools?name=about#x");
   expect(safeNext("/oauth/authorize?client_id=a&state=b%20c")).toBe("/oauth/authorize?client_id=a&state=b%20c");
   for (const next of [null, "", "//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", "tools"]) expect(safeNext(next)).toBe("/");
+});
+
+test("client documents are never fetched from inside the network", () => {
+  for (const host of ["[::1]", "[::]", "[::127.0.0.1]", "[::ffff:10.0.0.1]", "[::ffff:0:127.0.0.1]", "[64:ff9b::7f00:1]", "[64:ff9b:1::a00:1]", "[2002:7f00:1::]", "[2001:0:4136:e378:8000:63bf:3fff:fdd2]", "[2001::1]", "[2001:db8::1]", "[fd00::1]", "[fe80::1%eth0]", "[ff02::1]", "198.18.0.1", "192.0.0.8", "100.64.0.1"]) {
+    expect([host, isInternalHost(host)]).toEqual([host, true]);
+  }
+  for (const host of ["claude.ai", "[2606:4700::6810:85e5]", "[2001:4860:4860::8888]", "[2a00:1450:4001::200e]", "8.8.8.8", "192.0.78.9"]) expect([host, isInternalHost(host)]).toEqual([host, false]);
+});
+
+test("redirect URIs with credentials or an empty fragment are refused", () => {
+  expect(validRedirectUri("https://user:pass@example.com/cb")).toBe(false);
+  expect(validRedirectUri("http://user@localhost/cb")).toBe(false);
+  expect(validRedirectUri("https://example.com/cb")).toBe(true);
+  expect(matchRedirectUri(["http://127.0.0.1/cb"], "http://127.0.0.1:9999/cb#")).toBe(false);
+  expect(matchRedirectUri(["http://127.0.0.1/cb"], "http://127.0.0.1:9999/cb")).toBe(true);
+});
+
+test("a flood of addresses keeps the limiter bounded", () => {
+  const limiter = new RateLimiter(1, 60_000);
+  for (let i = 0; i < 10_050; i++) limiter.hit(`ip-${i}`, 1000);
+  expect(limiter.size).toBe(10_000);
+  expect(limiter.hit("ip-10049", 1000)).toBeGreaterThan(0);
+});
+
+test("the first access never adds a second user", () => {
+  createUser("alice", "valid-password-1", { onlyFirst: true });
+  expect(() => createUser("mallory", "valid-password-2", { onlyFirst: true })).toThrow("already has a user");
+  expect(listUsers().map((u) => u.username)).toEqual(["alice"]);
 });

@@ -75,7 +75,22 @@ function isPrivateIpv4(host: string): boolean {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
   if (!m) return false;
   const [a, b] = [Number(m[1]), Number(m[2])];
-  return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
+  return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && (b === 168 || (b === 0 && Number(m[3]) === 0))) || (a === 198 && (b === 18 || b === 19)) || a >= 224;
+}
+
+/**
+ * True for an IPv6 literal outside the public unicast range (2000::/3), or in
+ * a range that tunnels to IPv4 (Teredo 2001::/32, 6to4 2002::/16).
+ */
+function isInternalIpv6(literal: string): boolean {
+  let canonical: string;
+  try {
+    canonical = new URL(`http://[${literal.replace(/%.*$/, "")}]/`).hostname.slice(1, -1);
+  } catch {
+    return true;
+  }
+  if (!/^[23][0-9a-f]{3}:/.test(canonical)) return true;
+  return canonical.startsWith("2002:") || canonical.startsWith("2001:db8:") || /^2001:(:|0:)/.test(canonical);
 }
 
 /** True for host names and IP literals that point inside the network. */
@@ -84,15 +99,7 @@ export function isInternalHost(hostname: string): boolean {
   if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".lan") || host.endsWith(".home.arpa")) return true;
   if (/^\d+$/.test(host)) return true; // decimal IPv4 forms
   if (isPrivateIpv4(host)) return true;
-  if (host.startsWith("[")) {
-    const v6 = host.slice(1, -1);
-    if (v6 === "::" || v6 === "::1") return true;
-    if (/^f[cd]/.test(v6) || /^fe[89ab]/.test(v6)) return true;
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v6);
-    if (mapped && isPrivateIpv4(mapped[1]!)) return true;
-    if (/^::ffff:/.test(v6)) return true;
-  }
-  return false;
+  return host.startsWith("[") && isInternalIpv6(host.slice(1, -1));
 }
 
 /** True when `value` has the shape of a metadata document client id (HTTPS URL with a path). */
