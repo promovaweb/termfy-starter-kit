@@ -10,6 +10,14 @@ instalar, atualizar e reparar suas skills. Conduza o trabalho pelo agente.
 Execute os comandos necessários internamente; não transfira ao usuário uma
 sequência de comandos para realizar o setup ou a manutenção.
 
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+
 ## Escolha o modo
 
 - **Setup:** o repositório foi criado a partir do starter kit e ainda precisa
@@ -38,14 +46,11 @@ variáveis `<BIN>_HOME` e `<BIN>_MASTER_KEY` e o esquema das URIs MCP.
 ## Passos do setup
 
 1. Rode `git status --short` e preserve mudanças locais.
-2. Rode `bun install`.
-3. Rode o bootstrap com todos os campos conhecidos:
+2. Instale as dependências do kit.
+3. Rode o bootstrap do kit com todos os campos conhecidos: nome, título,
+   descrição, autor, repositório e site.
 
-   ```bash
-   bun run init -- --name <bin> --title "<Título>" --description "<frase>" --author "<Autor>" --repository <url> --site <url>
-   ```
-
-   O script não mexe em `CLISPEC.md` nem em `specs/`: o starter kit não
+   O bootstrap não mexe em `CLISPEC.md` nem em `specs/`: o starter kit não
    traz nenhum dos dois. O projeto novo começa sem specs, e a primeira
    criada pela `termfy-clispec` recebe o número 0001.
 
@@ -53,27 +58,22 @@ variáveis `<BIN>_HOME` e `<BIN>_MASTER_KEY` e o esquema das URIs MCP.
    que a instalação e a compatibilidade forem conferidas.
 
 5. O bootstrap não cria `CLISPEC.md` nem regenera `docs/opencli.json`.
-   Rode `bun run opencli` e passe para a skill `termfy-clispec`, que
+   Regenere o OpenCLI e passe para a skill `termfy-clispec`, que
    entrevista a pessoa, escreve o primeiro `CLISPEC.md` com a visão macro
-   do produto, alinha `bin` e `description` ao `package.json` e grava os
-   arquivos das specs iniciais em `specs/`. A `termfy-spec` detalha depois a primeira
-   spec. Sem `CLISPEC.md` e spec, as demais skills não têm o que
-   implementar.
-6. Confira a identidade nos três modos:
-
-   ```bash
-   bun run dev -- --version
-   bun run dev -- about --json
-   bun run dev -- mcp --list
-   ```
+   do produto, alinha `bin` e `description` aos metadados do binário e
+   grava os arquivos das specs iniciais em `specs/`. A `termfy-spec`
+   detalha depois a primeira spec. Sem `CLISPEC.md` e spec, as demais
+   skills não têm o que implementar.
+6. Confira a identidade nos três modos, no binário em desenvolvimento:
+   `--version`, `about --json` e `mcp --list`.
 
    A TUI só abre em terminal interativo. Se o ambiente não tiver TTY, use o
-   teste `tests/tui.test.ts`, que monta a interface no renderer de teste.
+   teste de frame da TUI, que monta a interface no renderer de teste.
 
-7. Rode `bun run validate`. O comando encadeia typecheck, testes, conferência
-   das skills instaladas, conferência de `docs/opencli.json`, cobertura da
-   documentação embutida e build. Ele não lê `CLISPEC.md` nem `specs/`; a
-   conferência desses arquivos com o código é manual, feita pela
+7. Rode a validação completa. Ela encadeia conferência de tipos, testes,
+   conferência das skills instaladas, conferência de `docs/opencli.json`,
+   cobertura da documentação embutida e build. Ela não lê `CLISPEC.md` nem
+   `specs/`; a conferência desses arquivos com o código é manual, feita pela
    `termfy-spec` e pela `termfy-review`.
 8. Reescreva a seção inicial de `README.md` com o propósito do produto e
    apague o trecho sobre o template. Mantenha as seções de instalação, modos,
@@ -84,18 +84,19 @@ variáveis `<BIN>_HOME` e `<BIN>_MASTER_KEY` e o esquema das URIs MCP.
 
 ## Manutenção das skills
 
-1. Confira o Git, a versão em `package.json`, `.agents/skills/` e
+1. Confira o Git, a versão nos metadados do binário, `.agents/skills/` e
    `skills-lock.json`. Preserve alterações locais nas skills e informe
    qualquer arquivo que seria sobrescrito antes de prosseguir.
-2. Leia os scripts `skills:install`, `skills:update` e `skills:check`
-   do projeto. Confirme que a origem do Termfy é
+2. Leia os comandos de instalação, atualização e conferência de skills do
+   projeto. Confirme que a origem do Termfy é
    `https://github.com/promovaweb/termfy` e que há acesso ao repositório.
-3. Antes da execução, confira se os scripts alcançam outras bibliotecas.
-   Nesse caso, restrinja a operação ao Termfy usando as opções documentadas
-   pela ferramenta instalada. Quando a instalação contiver somente Termfy,
-   use `bun run skills:update` para atualizar ou `bun run skills:install`
-   para instalar e reparar. Preserve as bibliotecas alheias à solicitação.
-4. Execute `bun run skills:check` e leia os avisos de compatibilidade.
+3. Antes da execução, confira se esses comandos alcançam outras
+   bibliotecas. Nesse caso, restrinja a operação ao Termfy usando as opções
+   documentadas pela ferramenta instalada. Quando a instalação contiver
+   somente Termfy, use o comando de atualização para atualizar ou o de
+   instalação para instalar e reparar. Preserve as bibliotecas alheias à
+   solicitação.
+4. Execute a conferência de skills e leia os avisos de compatibilidade.
    Confira os links dos agentes, as origens no lock e o diff resultante.
    Não declare compatibilidade se a faixa do starter kit divergir.
 5. Reabra os arquivos atualizados antes de continuar outra tarefa. Ao concluir
@@ -106,21 +107,20 @@ variáveis `<BIN>_HOME` e `<BIN>_MASTER_KEY` e o esquema das URIs MCP.
 ## Marcos de progresso
 
 Informe ao usuário quando: o bootstrap terminar, as skills estiverem
-atualizadas, a `termfy-clispec` gravar o `CLISPEC.md`, `bun run validate`
-passar e o README estiver reescrito. Em cada
-marco, liste os arquivos alterados.
+atualizadas, a `termfy-clispec` gravar o `CLISPEC.md`, a validação completa
+passar e o README estiver reescrito. Em cada marco, liste os arquivos
+alterados.
 
 ## Saída
 
 Relate nome do binário, caminhos de dados, origem das skills instaladas
 (`skills-lock.json` registra origem e hash, não uma versão SemVer), comandos
 conferidos, testes executados e o que ficou pendente. Se apenas a preparação
-terminou, informe isso; não declare o produto validado com
-`bun run validate` falhando.
+terminou, informe isso; não declare o produto validado com a validação
+completa falhando.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0: specs em Markdown puro, sem command
-`spec`, e o kit não traz `CLISPEC.md` nem `specs/`. Os caminhos citados
-(`scripts/init.ts`, `docs/customize-template.md`, `tests/tui.test.ts`)
-existem nessa faixa.
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Em todos os kits, o projeto novo não traz
+`CLISPEC.md` nem `specs/`, e `docs/customize-template.md` existe.

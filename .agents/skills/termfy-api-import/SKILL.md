@@ -107,5 +107,6 @@ em `## Notes` e as skills seguintes.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0 (specs em Markdown puro, sem command
-`spec`). Caminhos citados: `CLISPEC.md` e `specs/`.
+A versão mínima do kit de cada linguagem está em
+`../termfy/references/stacks.md`. Caminhos comuns citados: `CLISPEC.md` e
+`specs/`.

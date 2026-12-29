@@ -1,5 +1,7 @@
 # Testar o client com Bun.serve
 
+Implementa no kit Bun o que [client-tests.md](../client-tests.md) pede.
+
 Crie sob `tests/` o arquivo `api-<service>.test.ts`. Execute com `bun test`.
 O client deve falar com um servidor local real; não substitua `fetch` por
 um mock que esconda headers, serialização, abort e leitura da resposta.
@@ -71,21 +73,8 @@ isolado a subprocessos; não deixe a CLI herdar a pasta pessoal. Confira
 
 ## Casos que precisam passar
 
-| Caso | Comprovação |
-| --- | --- |
-| sucesso | função do client devolve dados tipados e envia query, método e payload corretos |
-| token ausente | código 4 e nenhuma request recebida |
-| URL inválida | código 3 e nenhuma request recebida |
-| 503 seguido de sucesso | número exato de chamadas e dados finais corretos |
-| falha de rede persistente | tentativas limitadas e código 5 |
-| timeout | chamada encerra dentro de margem curta e respeita o orçamento total |
-| 401, 403 ou 404 | uma chamada, código 5 e `details.status` correto |
-| 429 | espera respeita header válido e termina ao exceder o orçamento |
-| POST sem idempotência | nenhuma repetição, mesmo após 503 ou timeout |
-| paginação | cursor correto e parada ao terminar, repetir cursor ou atingir o teto |
-| resposta inválida | código 5, sem esconder erro como lista vazia |
-| corpo com segredo fictício | token e campos sensíveis ausentes de mensagem e `details` |
-| corpo longo | leitura limitada e resumo dentro do teto |
+A lista de casos é comum a todas as linguagens e está em
+[client-tests.md](../client-tests.md). Cada caso vira um teste neste arquivo.
 
 Nas asserções, use `AppError` e `ExitCode.NETWORK_OR_API` de
 `src/app/errors.ts` e `src/app/exit-codes.ts`. Confira `error.code` e

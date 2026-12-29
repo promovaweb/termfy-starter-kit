@@ -1,0 +1,3 @@
+# Language of this project. The Termfy skills read it to pick the right
+# guide: references/<stack>/guide.md.
+stack = "bun"

@@ -11,19 +11,19 @@ Aplicativos gráficos podem herdar outro `PATH`. Localize o executável com
 caminho absoluto no cliente e rode esse mesmo arquivo com `--version`.
 Confira permissão de execução, sistema operacional e arquitetura do asset.
 
-Em desenvolvimento, confira Bun e o caminho absoluto do entry point.
-Não use uma única string `bun run src/main.ts mcp` como `command`: o cliente
+Em desenvolvimento, confira o runtime e o caminho absoluto do entry point.
+Não use uma única string com o comando de desenvolvimento como `command`: o cliente
 precisa do executável e dos arguments separados, conforme sua configuração.
 Não instale outro binário só porque o cliente não encontra o já existente.
 
 ## Stdout com conteúdo fora do protocolo
 
-Em `mcp`, stdout recebe somente JSON-RPC. Banners, `console.log`, mensagens
+Em `mcp`, stdout recebe somente JSON-RPC. Banners, impressões de depuração em stdout, mensagens
 de wrappers e scripts de shell podem invalidar a conexão. Separe stdout de
 stderr ao reproduzir a chamada e remova o texto extra do wrapper ou mova
 os diagnósticos para stderr. Não redirecione stderr para stdout.
 
-Confira `src/mcp/server.ts` se a falha vier do servidor local. Uma linha de
+Confira o servidor MCP do código se a falha vier do servidor local. Uma linha de
 inicialização em stderr é normal. Não adicione `--json`, `--help` ou `--list`
 aos arguments persistentes. `mycli mcp --list` imprime o catálogo e termina;
 o cliente precisa de `mycli mcp`, que permanece conectado ao transporte.
@@ -52,8 +52,8 @@ sem imprimir resposta espontânea pode estar funcionando normalmente.
 
 ## Versão do protocolo
 
-Confira a versão do cliente, a versão do binário e a dependência
-`@modelcontextprotocol/sdk` em `package.json` no desenvolvimento. O SDK
+Confira a versão do cliente, a versão do binário e a dependência do SDK de
+MCP nas dependências do projeto, no desenvolvimento. O SDK
 negocia o protocolo durante `initialize`. Observe a resposta e o erro no
 Inspector; não fixe manualmente uma data de protocolo nos cinco arquivos
 de configuração para tentar contornar a negociação.

@@ -46,13 +46,16 @@ não gravar `master.key`.
 
 ## Regras de código
 
-- Nunca `console.log(value)`, nem em modo debug.
+- Nunca imprima o valor de uma credencial, nem em modo debug.
 - Mensagens de erro citam o nome da credencial, nunca o valor.
-- `mask()` para qualquer exibição sem `--reveal`.
+- Mascare o valor em qualquer exibição sem `--reveal`.
 - Em `--json`, `credentials get` sem `--reveal` devolve `masked` e
   `length`, não `value`.
-- `credentials_status` expõe `vaultStatus()`. `doctor` também testa se o
+- `credentials_status` expõe o status do cofre. `doctor` também testa se o
   cofre pode ser decifrado, sem devolver valores. O status do cofre sozinho
-  não comprova sua leitura: em falha, `vaultStatus()` pode devolver lista vazia.
+  não comprova sua leitura: em falha, ele pode devolver lista vazia.
+
+As funções do kit que fazem cada item estão em `bun/guide.md`, seção
+"Regras de código".
 - Testes usam `<BIN>_HOME` apontando para pasta temporária e nunca tocam em
   `~/.<bin>/` da máquina.

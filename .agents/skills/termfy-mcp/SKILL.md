@@ -8,6 +8,14 @@ description: Implementa tools, resources e prompts MCP no Termfy com schemas, pa
 Use esta skill para expor funcionalidades do binário a agentes de IA pelo
 Model Context Protocol, ou para revisar o que já está exposto.
 
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+
 ## Leia antes
 
 - A spec aberta em `specs/` (status `in_progress`): as entradas de tool,
@@ -17,11 +25,12 @@ Model Context Protocol, ou para revisar o que já está exposto.
   nenhuma spec aberta cobrir o pedido, rode a skill `termfy-spec` antes de
   continuar.
 - `docs/mcp.md`.
-- `src/mcp/server.ts`, `src/mcp/tools/base.ts`, `src/mcp/resources/base.ts`
-  e `src/mcp/prompts.ts`.
+- O servidor MCP, as tools, os resources e os prompts base do kit,
+  listados no guide da linguagem.
 - `references/tool-contract.md`: regras de nome, schema, descrição e
   resposta.
-- `references/mcp-sdk/server.md`: API do `McpServer` (v1.x do SDK).
+- A API do servidor do SDK da linguagem, copiada na pasta do SDK indicada
+  no guide.
 - `references/mcp-spec/server-concepts.md` e `references/mcp-spec/transports.md`
   para o modelo de tools, resources, prompts e stdio.
 - `references/mcp-spec/local-server-security.md` antes de expor qualquer
@@ -38,7 +47,7 @@ Model Context Protocol, ou para revisar o que já está exposto.
 | Limitar listas e respostas | [Paginação](references/pagination-and-results.md) |
 | Integrar transporte e cancelamento | [Stdio e ciclo de vida](references/stdio-and-lifecycle.md) |
 | Proteger credenciais e aplicar permissões | [Segredos e efeitos](references/security-and-effects.md) |
-| Adaptar código executável | [Receitas](references/examples/README.md) |
+| Adaptar código executável | Receitas da linguagem, listadas no guide |
 | Conferir comportamento | [Testes](references/mcp-tests.md) e [diagnóstico](references/troubleshooting.md) |
 
 ## Plano
@@ -51,9 +60,9 @@ setup e testes; o usuário descreve o comportamento desejado.
 ## Regras
 
 1. Stdout pertence ao JSON-RPC enquanto `mcp` roda. Qualquer log vai para
-   stderr. Não use `console.log` em código alcançado pelo servidor.
+   stderr. Não escreva em stdout em código alcançado pelo servidor.
 2. Toda tool tem `title`, `description` que diz quando usar e o que devolve,
-   `inputSchema` em Zod com `.describe()` em cada campo e nome em
+   `inputSchema` validado com descrição em cada campo e nome em
    `snake_case`.
 3. Resposta traz `content` em texto e, quando a saída for estruturada,
    `structuredContent` com o mesmo objeto e `outputSchema` correspondente.
@@ -61,11 +70,11 @@ setup e testes; o usuário descreve o comportamento desejado.
    `isError: true` com mensagem clara, sem lançar exceção.
 4. Nenhuma tool devolve o valor de uma credencial. `credentials_status`
    mostra `file`, `exists`, `masterKeySource`, `count` e `names`, sem
-   valores. Tools que consomem APIs leem o valor com
-   `getCredential(name)` internamente e devolvem o resultado da chamada.
+   valores. Tools que consomem APIs leem o valor do cofre internamente e
+   devolvem o resultado da chamada.
 5. Tools que gravam ou têm efeito externo dizem isso na descrição e, quando
    couber, aceitam `dryRun`.
-6. Toda tool entra em `catalog.tools` para que `mcp --list` a enxergue.
+6. Toda tool entra no catálogo para que `mcp --list` a enxergue.
 7. Anotações descrevem comportamento, mas não concedem permissão. Capture
    falhas do serviço com mensagens públicas: o SDK pode retornar a mensagem
    original de uma exceção em `isError`.
@@ -81,19 +90,19 @@ essas APIs. Cada capacidade requer integração e teste próprios.
 ## Passos
 
 1. Rode `git status --short`.
-2. Copie `template/tool/example.ts` para `src/mcp/tools/<grupo>.ts` e ajuste
-   os imports.
-3. Selecione uma receita em `references/examples/README.md`.
-   Implemente a tool reutilizando funções de `src/config/` e coletores do
+2. Copie o stub de tool de `template/tool/` para a pasta de tools, num
+   arquivo `<grupo>`, e ajuste os imports.
+3. Selecione uma receita da linguagem, listada no guide.
+   Implemente a tool reutilizando funções de configuração e coletores do
    CLI. Não duplique lógica de comando dentro da tool.
-4. Registre a função em `registerAll` (`src/mcp/server.ts`) e compare
+4. Registre a função no registro geral do servidor MCP e compare
    catálogo local com descoberta real. O SDK não mantém o catálogo Termfy.
-5. Teste com o `Client` do SDK em `tests/mcp.test.ts` (ver
-   `references/mcp-tests.md`) e, manualmente, com
-   `npx @modelcontextprotocol/inspector bun run src/main.ts mcp`.
-6. Rode `bun run validate`.
-7. Atualize a tabela de tools em `docs/mcp.md` e a `longDescription` do
-   comando `mcp` em `src/cli/commands/mcp.ts`.
+5. Teste com o client do SDK no teste de MCP do kit (ver
+   `references/mcp-tests.md`) e, manualmente, com o Inspector sobre o
+   comando de desenvolvimento com `mcp`.
+6. Rode a validação completa.
+7. Atualize a tabela de tools em `docs/mcp.md` e a descrição longa do
+   command `mcp`, quando ela citar tools pelo nome.
 
 ## Itens da spec
 
@@ -105,7 +114,7 @@ Behavior, Design e o texto do item com `termfy-spec` e registre a alteração
 em `## Notes` da spec. Não mexa na superfície do `CLISPEC.md` enquanto a
 spec está aberta: a tool nova fica só na Surface da spec. Relate
 separadamente as pendências de outras entregas. Ao concluir o escopo
-inteiro, rode `bun run validate` e exija saída 0. Com todos os itens
+inteiro, rode a validação completa e exija saída 0. Com todos os itens
 marcados, feche a spec pelo ciclo de `termfy-spec`: faça a conferência
 manual descrita em `references/spec-contract.md` daquela skill, aplique a
 Surface às tabelas do `CLISPEC.md` e troque o status para `done`.
@@ -125,9 +134,6 @@ apresente uma camada não executada como validada.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0 (specs em Markdown puro, sem command
-`spec`), SDK instalado 1.32.2 e Zod 4.6.7, conferidos em
-10/11/2026. O Hub executa receitas com Node.js; o produto usa Bun.
-Caminhos citados: `src/mcp/server.ts`, `src/mcp/tools/`,
-`src/mcp/resources/`, `src/mcp/prompts.ts`, `template/tool/example.ts`,
-`tests/mcp.test.ts`, `docs/mcp.md` e `src/cli/commands/mcp.ts`.
+A versão mínima do kit, as versões conferidas do SDK e os caminhos citados
+de cada linguagem estão em `references/<stack>/guide.md`. Caminhos comuns
+citados: `template/tool/` e `docs/mcp.md`.

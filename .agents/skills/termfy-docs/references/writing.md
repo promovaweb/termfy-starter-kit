@@ -41,6 +41,6 @@ referência gerada, apague a seção.
 
 ## Revisão final
 
-Leia `bun run dev -- --skill` inteiro, sem pular, como se fosse a primeira
+Leia o `--skill` do binário em desenvolvimento inteiro, sem pular, como se fosse a primeira
 vez. Anote cada ponto onde precisou de informação que não estava ali. Corrija
 esses pontos antes de qualquer polimento.

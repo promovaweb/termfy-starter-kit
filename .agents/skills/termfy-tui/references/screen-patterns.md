@@ -2,7 +2,7 @@
 
 Cinco composições cobrem quase toda aba de um binário Termfy. Cada padrão
 traz quando usar, componentes, teclas, composição nas três faixas de largura
-e como testar. Leia com `termfy-tui`, com o arquivo `src/tui/screen.ts` do
+e como testar. Leia com `termfy-tui`, com o arquivo do contrato de tela do
 projeto e com [a checklist de qualidade](quality-checklist.md).
 
 ## Faixas de largura
@@ -28,8 +28,9 @@ apaga com `ctx.confirm` e `danger: true`.
 
 **Composição:** em `wide`, tabela à esquerda com `flexGrow: 2` e detalhe à
 direita com 40% da largura. Em `medium`, tabela em cima e detalhe embaixo,
-com altura fixa para o detalhe. Em `compact`, uma visão por vez: a lista
-ocupa a tela e o detalhe substitui a lista. Ofereça uma ação de voltar.
+com altura fixa para o detalhe. Em `compact`, um detalhe curto cabe
+abaixo da lista, como na aba Settings. Quando o detalhe é longo, mostre uma
+visão por vez, com ação de voltar.
 
 **Como testar:** capture frames em 60×16, 80×24 e 120×32. Envie a tecla de
 mover e confira a linha destacada. Clique na linha e confira o mesmo efeito.

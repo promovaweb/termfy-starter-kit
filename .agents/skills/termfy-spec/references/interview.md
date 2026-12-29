@@ -67,13 +67,14 @@ de dados para o Design.
 
 Proponha o Design e peça a opinião da pessoa, com o recomendado primeiro:
 
-- Arquivos novos e alterados em `src/`, um por command, screen e grupo de
-  tools.
+- Arquivos novos e alterados no código do binário, um por command, screen
+  e grupo de tools.
 - Funções compartilhadas: onde fica a lógica que CLI, MCP e TUI chamam.
 - Client HTTP (`termfy-api`) ou repositório SQLite (`termfy-database`),
   quando houver.
 - Tabelas, colunas e a migration nova, quando houver banco.
-- Dependências novas e o motivo; prefira o que o Bun já oferece.
+- Dependências novas e o motivo; prefira o que o runtime da linguagem e o
+  kit já oferecem.
 - Tratamento de erro: que `AppError` e qual exit code em cada falha.
 
 Preenche: `## Design`.

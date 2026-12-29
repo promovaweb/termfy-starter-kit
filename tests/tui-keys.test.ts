@@ -20,9 +20,10 @@ test("Tab keeps the active tab and brackets switch through the new tab order", a
     setup.mockInput.pressTab({ shift: true });
     await setup.renderOnce();
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
+    // Wraps to the last tab, whichever a derived project registers there.
     setup.mockInput.pressKey("[");
     await setup.renderOnce();
-    expect(setup.captureCharFrame()).toContain("API TOKENS");
+    expect(setup.captureCharFrame()).not.toContain("ENVIRONMENT");
     setup.mockInput.pressKey("]");
     await setup.renderOnce();
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");

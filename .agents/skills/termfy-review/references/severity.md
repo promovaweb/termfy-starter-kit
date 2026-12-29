@@ -17,10 +17,11 @@ Testes que não puderam rodar são limitações; não são automaticamente defei
 ## Formato
 
 ```text
-1. [P1] src/mcp/tools/config.ts:42 | Um log do callback escreve texto em stdout e invalida a conversa JSON-RPC. | Remover o log ou enviar diagnóstico sem segredos para stderr.
+1. [P1] mcp/tools/config:42 | Um log do callback escreve texto em stdout e invalida a conversa JSON-RPC. | Remover o log ou enviar diagnóstico sem segredos para stderr.
 ```
 
-O exemplo ilustra o formato, não afirma uma falha existente. Use sempre a
+O exemplo ilustra o formato, não afirma uma falha existente. O caminho
+real segue a pasta e a extensão da linguagem do projeto. Use sempre a
 linha real da versão revisada. Acrescente o comando de reprodução e o exit
 code observado quando ajudarem a confirmar a falha. Não inclua valores reais
 de tokens, chaves ou senhas. Para cada achado, indique a correção sem editar.

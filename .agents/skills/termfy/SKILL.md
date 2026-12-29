@@ -26,6 +26,9 @@ Toda cor da TUI vem da paleta do terminal. Use os 16 slots ANSI ou as cores padr
   os checkpoints.
 - `references/first-prompt.md`: como transformar a frase da pessoa em
   respostas para as entrevistas da `termfy-clispec` e da `termfy-spec`.
+- `references/stacks.md`: a tabela de equivalências entre as linguagens,
+  com o comando de cada ação no kit do projeto. Leia `stack` em
+  `termfy.toml` para escolher a coluna.
 
 ## Regras
 
@@ -63,8 +66,9 @@ agente dentro da skill, sem exigir que o usuário os rode manualmente.
 
 ## Passos
 
-1. Diagnóstico: `git status --short`, `bun run dev -- --version`,
-   `bun run skills:check` e a leitura de `CLISPEC.md` e `specs/`. Escolha
+1. Diagnóstico: `git status --short`, o binário em desenvolvimento com
+   `--version`, a conferência de skills (os dois comandos estão em
+   `references/stacks.md`) e a leitura de `CLISPEC.md` e `specs/`. Escolha
    o estágio: esqueleto, visão macro sem specs, spec aberta sem código,
    spec em andamento ou todas fechadas.
 2. Se o projeto está no esqueleto: `termfy-init` (com a identidade
@@ -109,6 +113,7 @@ experimentar.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0: specs em Markdown puro, sem command
-`spec`. Caminhos citados: `CLISPEC.md`, `specs/`, `AGENTS.md` e os
-scripts `dev`, `skills:check`, `validate`.
+A versão mínima do kit de cada linguagem e os comandos citados (rodar em
+desenvolvimento, conferir skills e validação completa) estão em
+`references/stacks.md`. Caminhos comuns citados: `CLISPEC.md`, `specs/` e
+`AGENTS.md`.

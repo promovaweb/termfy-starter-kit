@@ -9,11 +9,20 @@ Use esta skill para instalar ou corrigir a configuração de um cliente MCP.
 O servidor já existe no binário; esta tarefa não cria tools nem altera o
 contrato do servidor.
 
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+
 ## Leia antes
 
-- `package.json`, `docs/mcp.md`, `docs/configuration.md` e `docs/cli.md` do
+- Os metadados, `docs/mcp.md`, `docs/configuration.md` e `docs/cli.md` do
   binário derivado para conferir identidade, tools e acesso ao cofre.
-- `src/main.ts` e `src/mcp/server.ts` se a conexão usar o modo de desenvolvimento.
+- O entry point e o servidor MCP do código, listados no guide da linguagem,
+  se a conexão usar o modo de desenvolvimento.
 - [references/clients.md](references/clients.md) para o cliente escolhido,
   seu arquivo de configuração e a diferença entre execução publicada e local.
 - [references/troubleshooting.md](references/troubleshooting.md) se houver
@@ -28,7 +37,7 @@ contrato do servidor.
 3. Passe `mcp` como argument. Não passe `--json` nem `--list` ao processo
    persistente; stdout pertence ao JSON-RPC e diagnósticos vão para stderr.
 4. Nunca coloque credenciais, tokens ou master key na configuração do cliente,
-   nem em `args` ou `env`. O binário lê seu cofre com `getCredential()`.
+   nem em `args` ou `env`. O binário lê seu próprio cofre.
    Cadastre segredos pelo CLI fora da configuração MCP.
 5. Use o mesmo usuário e diretório de dados da instalação que contém o cofre.
    Um cliente com outro ambiente pode precisar de configuração externa do
@@ -43,8 +52,8 @@ contrato do servidor.
 1. Identifique cliente, versão instalada e escopo desejado. Confira o arquivo
    existente antes de escrever e leia o bloco correspondente na referência.
 2. Localize o binário publicado e rode `<bin> --version`. Em desenvolvimento,
-   use `bun run src/main.ts --version` na raiz do projeto; confira Bun e o
-   caminho absoluto do entry point.
+   rode o entry point com `--version` na raiz do projeto; confira o runtime e
+   o caminho absoluto do entry point.
 3. Rode `<bin> mcp --list` e confira a presença de `skill`. Use também
    `<bin> doctor` para conferir configuração e acesso ao cofre. Avisos de
    stdin/stdout sem TTY são esperados em clientes MCP.
@@ -54,8 +63,8 @@ contrato do servidor.
 5. Valide JSON ou TOML, revise o diff e recarregue a conexão ou reinicie o
    cliente para carregar a entrada. Preserve as confirmações nativas do cliente.
 6. Rode `npx @modelcontextprotocol/inspector <bin> mcp`. Em desenvolvimento,
-   use `npx @modelcontextprotocol/inspector bun run src/main.ts mcp` na raiz
-   do projeto. Selecione stdio, conecte, liste tools e chame `skill` com
+   passe ao Inspector o comando de desenvolvimento com `mcp`, na raiz do
+   projeto. Selecione stdio, conecte, liste tools e chame `skill` com
    `{"topic":"cli"}`. Não basta abrir a interface do Inspector.
 7. No cliente configurado, envie o primeiro prompt descrito na referência e
    confira a resposta da tool. Use a seção de diagnóstico para qualquer falha.
@@ -74,8 +83,8 @@ chamada. Distinga teste executado de instrução pendente por falta do cliente.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0. Caminhos do binário citados:
-`package.json`, `docs/mcp.md`, `docs/configuration.md`, `docs/cli.md`,
-`src/main.ts` e `src/mcp/server.ts`. Os arquivos de clientes na referência
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Caminhos comuns citados: `docs/mcp.md`,
+`docs/configuration.md` e `docs/cli.md`. Os arquivos de clientes na referência
 pertencem às instalações dos clientes e são criados durante a configuração;
 não são arquivos do starter kit. Confirme o schema da versão de cada cliente.

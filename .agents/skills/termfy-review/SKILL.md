@@ -13,7 +13,15 @@ acontece aqui, pela leitura dos arquivos.
 
 A navegação com `Tab` é obrigatória em toda a interface. Percorra menu, controles do conteúdo e rodapé em ordem visual, com foco visível. `Shift+Tab` percorre a ordem inversa e `Enter` ativa o controle focado. Um diálogo aberto mantém o percurso dentro dele e devolve o foco ao fechar. Teste os dois sentidos e o retorno ao início.
 
-Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negrito e contraste invertido por `shortcutBadge(tecla, ctx.theme)`, inclusive nas abas, no rodapé, nos botões, na ajuda, na paleta e nos diálogos. Exemplos: `1 Overview`, `r reload` e `Esc Cancel`. A tecla registrada e os comandos para copiar continuam literais.
+Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negrito e contraste invertido pelo helper de atalho do kit, com o tema da tela, inclusive nas abas, no rodapé, nos botões, na ajuda, na paleta e nos diálogos. Exemplos: `1 Overview`, `r reload` e `Esc Cancel`. A tecla registrada e os comandos para copiar continuam literais.
+
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 
 ## Leia antes
 
@@ -23,8 +31,8 @@ Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negri
 - O contrato dos dois documentos, na seção "Conferência manual" da
   referência `spec-contract.md` de `termfy-spec`.
 - O diff da entrega e os arquivos completos que ele altera, incluindo testes.
-- `src/cli/registry.ts`, `src/app/exit-codes.ts`, `src/app/errors.ts`,
-  `src/config/credentials.ts`, `src/mcp/server.ts` e `src/tui/theme.ts`.
+- O registry, a tabela de exit codes, as funções de erro, o cofre, o
+  servidor MCP e o tema, listados no guide da linguagem.
 - [checklist.md](references/checklist.md) para executar as verificações.
 - [severity.md](references/severity.md) para ordenar e escrever os achados.
 - A [checklist de qualidade da TUI](../termfy-tui/references/quality-checklist.md)
@@ -57,8 +65,8 @@ Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negri
    Não declare a entrega aprovada enquanto faltar confirmação essencial.
 8. Faça a conferência manual do `CLISPEC.md` e das specs contra o código,
    conforme `references/checklist.md`: Surface contra registry, screens,
-   `src/mcp/`, `SETTINGS_SCHEMA` e `docs/cli.md`; cada
-   `getCredential("<nome>")` de `src/` contra Credentials; as tabelas das
+   servidor MCP, schema de settings e `docs/cli.md`; cada credencial lida
+   do cofre pelo código contra Credentials; as tabelas das
    migrations contra `### Storage`; o índice contra os arquivos de `specs/`.
    Cada divergência é achado.
 
@@ -90,12 +98,6 @@ cite o que foi conferido, sem prometer ausência de falhas fora do escopo.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.12.0, com paleta de comandos em `Ctrl+K` e `:`,
-diálogos `confirm`, `prompt` e `choose`, `ctx.layout()` com as faixas
-`wide`, `medium` e `compact`, toasts, `Screen.watch()`, `onPause`/`onResume`
-e a setting `tui.motion`. Tem o tema `terminal` em `tui.theme`, specs em
-Markdown puro e sem command `spec`. Caminhos usados incluem `specs/`,
-`src/cli/commands.ts`, `src/cli/registry.ts`, `src/app/exit-codes.ts`,
-`src/app/errors.ts`, `src/config/credentials.ts`, `src/mcp/server.ts`,
-`src/tui/theme.ts`, `src/tui/screens/index.ts`, `src/mcp/`, `tests/` e
-`docs/cli.md`.
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Caminhos comuns citados: `specs/`,
+`CLISPEC.md`, `docs/architecture.md` e `docs/cli.md`.

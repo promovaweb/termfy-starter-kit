@@ -27,19 +27,20 @@ servidor MCP nem envolve o documento de `--opencli` em outro JSON.
 
 ## Formatação de texto
 
-Use `src/cli/format.ts`:
+Use os helpers de formatação do kit (nomes em `bun/guide.md`, seção
+"Formatação de texto"):
 
-- `table([[key, value]])` para pares alinhados;
-- `section("Title")` para cabeçalhos;
-- `blocks(a, b, c)` para juntar com linha em branco, ignorando vazios;
-- `color.ok`, `color.warn`, `color.error`, `color.dim`, `color.strong`, `color.code`.
+- tabela de pares alinhados;
+- seção com cabeçalho;
+- junção de blocos com linha em branco, ignorando vazios;
+- cores por papel: `ok`, `warn`, `error`, `dim`, `strong`, `code`.
 
 Cores saem quando há TTY, `NO_COLOR` está vazio, `--no-color` não foi
 passado e `output.colors` é `true`.
 
 ## Mascaramento
 
-`mask(value)` mascara tudo quando o valor tem até oito caracteres. Para
+A máscara de segredos mascara tudo quando o valor tem até oito caracteres. Para
 valores maiores, mantém quatro caracteres iniciais e dois finais. Comandos
 que exibem segredo mascaram por padrão e revelam só com `--reveal`. Em
 `--json`, o campo muda de `masked` para `value` quando revelado, para que

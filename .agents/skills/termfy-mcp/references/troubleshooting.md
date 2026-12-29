@@ -2,13 +2,13 @@
 
 Comece pela versão instalada, comando executado, cwd, variáveis necessárias
 e método MCP que falhou. Registre somente informações sem segredos. Use as
-[receitas de teste](examples/README.md) para separar defeito de handler,
+receitas de teste da linguagem (listadas no guide) para separar defeito de handler,
 transporte e configuração do cliente.
 
 | Sintoma | Conferência e correção |
 | --- | --- |
 | Erro ao interpretar JSON | Procure banner, spinner ou log em stdout, inclusive em imports |
-| Tool aparece no código, mas não no cliente | Confira `registerAll`, processo reiniciado pelo próprio teste e descoberta real |
+| Tool aparece no código, mas não no cliente | Confira o registro geral do servidor MCP, processo reiniciado pelo próprio teste e descoberta real |
 | `mcp --list` diverge de `tools/list` | Compare os dois registros; catálogo não é validado pelo SDK |
 | `isError: true` com entrada aparentemente válida | Confira schema, valores padrão e assinatura da versão instalada |
 | Cliente rejeita saída estruturada | Compare objeto retornado e `outputSchema`, inclusive tipos e campos obrigatórios |

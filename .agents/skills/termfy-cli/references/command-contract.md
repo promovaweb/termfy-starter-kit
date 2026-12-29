@@ -1,6 +1,8 @@
 # Contrato de um comando
 
-Um comando é um objeto `Command` (ver `src/cli/registry.ts`).
+Um comando é uma definição no registro de commands do kit, com os campos
+abaixo. O tipo e o código de cada linguagem estão em `bun/guide.md`, seção
+"Contrato de um comando".
 
 | Campo | Obrigatório | Uso |
 | --- | --- | --- |
@@ -15,51 +17,39 @@ Um comando é um objeto `Command` (ver `src/cli/registry.ts`).
 | `exitCodes` | quando há famílias adicionais | famílias além de 0, 1 e 2 |
 | `interactive` | quando há interação | metadado OpenCLI; `run` verifica TTY |
 | `hidden` | não | some do `--help` e do OpenCLI |
-| `run` | sim em comandos finais | `(ctx) => Result \| Promise<Result>` |
+| `run` | sim em comandos finais | recebe o contexto e devolve o resultado, direto ou assíncrono |
 
 ## Contexto
 
-`ctx.args` traz os posicionais validados; `ctx.options` traz as opções pelo
-nome longo sem o prefixo `--` (`--no-color` vira `ctx.options["no-color"]`);
-`ctx.json` indica o formato; `ctx.stderr` recebe progresso; `ctx.interactive`
-diz se stdin e stdout são TTY. `OptionDefinition.default` é metadado; o
-parser não o aplica a `ctx.options`. Resolva o padrão em `run`, por exemplo
-`Number(ctx.options.limit ?? 10)`.
+O contexto traz `args` (os posicionais validados), `options` (as opções
+pelo nome longo sem o prefixo `--`: `--no-color` vira a chave `no-color`),
+`json` (o formato), `stderr` (recebe progresso) e `interactive` (se stdin e
+stdout são TTY). O `default` de uma option é metadado; o parser não o
+aplica às options recebidas. Resolva o padrão em `run`, por exemplo o
+`limit` recebido ou 10.
 
 ## Resultado
 
-Exemplo para um arquivo em `src/cli/commands/`:
-
-```ts
-import type { Result } from "../registry.ts";
-import { table } from "../format.ts";
-import { ExitCode } from "../../app/exit-codes.ts";
-
-export function keyValueResult(key: string, value: string): Result {
-  return {
-    data: { key, value },
-    text: () => table([[key, value]]),
-    code: ExitCode.SUCCESS,
-  };
-}
-```
+O resultado traz `data` (serializável, como `{ key, value }`), `text`
+(função que monta o texto para pessoas, como uma tabela de pares) e `code`
+(o exit code, `SUCCESS` quando não há falha).
 
 ## Códigos de saída por situação
 
-| Situação | Atalho | Código |
+| Situação | Atalho de erro do kit | Código |
 | --- | --- | --- |
-| argumento ou opção inválida depois do parse | `error.usage` | 2 |
-| chave de configuração inexistente ou inválida | `error.config` | 3 |
-| credencial ausente, cofre ilegível | `error.credentials` | 4 |
-| HTTP fora de 2xx, timeout, DNS | `error.network` | 5 |
-| arquivo ou registro inexistente | `error.notFound` | 6 |
-| EACCES, EPERM | `error.permission` | 7 |
-| TUI sem TTY | `error.noTty` | 8 |
-| transporte MCP | `error.mcp` | 9 |
-| cancelamento pelo usuário | `error.interrupted` | 130 |
+| argumento ou opção inválida depois do parse | usage | 2 |
+| chave de configuração inexistente ou inválida | config | 3 |
+| credencial ausente, cofre ilegível | credentials | 4 |
+| HTTP fora de 2xx, timeout, DNS | network | 5 |
+| arquivo ou registro inexistente | notFound | 6 |
+| EACCES, EPERM | permission | 7 |
+| TUI sem TTY | noTty | 8 |
+| transporte MCP | mcp | 9 |
+| cancelamento pelo usuário | interrupted | 130 |
 
-Para erros de sistema de arquivos, `classifyFsError(e, fallback, context)`
-converte `code` do Node em família.
+Para erros de sistema de arquivos, o kit tem uma função que converte o
+código de erro do sistema em família.
 
 ## Nomes
 

@@ -477,7 +477,9 @@ test("Server keeps address, state, counts and how to connect, without t, x and o
   const keys = serverScreen.actions!.flatMap((a) => a.keys);
   for (const key of ["t", "x", "o"]) expect(keys).not.toContain(key);
   expect(keys).toContain("a");
-  expect(screens.map((s) => s.id).slice(-2)).toEqual(["server", "access"]);
+  // Derived projects append their own tabs after these two.
+  const ids = screens.map((s) => s.id);
+  expect(ids.indexOf("access")).toBe(ids.indexOf("server") + 1);
   await withTui(async (setup) => {
     let frame = await settle(setup);
     expect(frame).toContain("manage access");

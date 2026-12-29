@@ -60,7 +60,8 @@ e edita os arquivos diretamente.
    feito: arquivos novos e alterados, funções compartilhadas entre CLI,
    MCP e TUI, dependências, tratamento de erro e o padrão do starter kit
    que se aplica. Antes de `in_progress`, as duas seções precisam de texto.
-6. Use os exit codes de `src/app/exit-codes.ts`. Família nova entra como
+6. Use os exit codes da tabela do kit (onde ela fica em cada linguagem:
+   `../termfy/references/stacks.md`). Família nova entra como
    tarefa da spec, implementada antes do command que a usa.
 7. Banco de dados não é padrão. Só proponha SQLite quando a pessoa disser
    que precisa guardar dados entre execuções. Nesse caso, Surface lista as
@@ -82,7 +83,7 @@ e edita os arquivos diretamente.
     avançar, fechar e arquivar. Uma spec parada por dependência externa
     continua `in_progress`, com o motivo datado em Notes.
 11. Código que já existe sem spec entra por uma spec de adoção: leia o
-    registry, as screens, as tools e o `SETTINGS_SCHEMA`, liste em Surface
+    registry, as screens, as tools e o schema de settings, liste em Surface
     o que falta no `CLISPEC.md` e feche a spec para levar essas entradas
     às tabelas.
 
@@ -131,6 +132,6 @@ tarefa.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0: specs em Markdown puro, sem command
-`spec`. Caminhos citados: `CLISPEC.md`, `specs/`, `src/app/exit-codes.ts`
-e os documentos de `docs/` listados em Leia antes.
+A versão mínima do kit de cada linguagem e a tabela de exit codes estão em
+`../termfy/references/stacks.md`. Caminhos comuns citados: `CLISPEC.md`,
+`specs/` e os documentos de `docs/` listados em Leia antes.

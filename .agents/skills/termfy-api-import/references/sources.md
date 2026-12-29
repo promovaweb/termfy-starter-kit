@@ -2,7 +2,8 @@
 
 ## OpenAPI ou Swagger (JSON ou YAML)
 
-A melhor fonte. Leia com `bun -e` ou `Bun.YAML.parse` e percorra:
+A melhor fonte. Leia com o parser de JSON ou YAML da linguagem do projeto
+(linha "Ler JSON ou YAML" de `../../termfy/references/stacks.md`) e percorra:
 
 - `info.title` e `info.version`: nome do serviço e versão da API, para a
   `## Notes`.

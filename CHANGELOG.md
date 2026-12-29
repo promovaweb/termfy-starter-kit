@@ -4,6 +4,21 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-29
+
+### Adicionado
+
+- `termfy.toml` declara a linguagem do projeto (`stack = "bun"`). As skills usam esse valor para abrir o guia certo.
+
+### Corrigido
+
+- `bun run validate` falhava em todo projeto renomeado, porque três testes da TUI traziam o nome `termfy` fixo. Eles agora leem o manifest, e os testes de abas aceitam telas novas no fim da lista. O CI renomeia o projeto e roda os testes para impedir a volta do problema.
+
+### Alterado
+
+- Skills do Termfy na 0.17.0: regras comuns no `SKILL.md` e o que é de Bun em `references/bun/guide.md`.
+- `skills:check` confere o `termfy.toml` e lê a versão mínima do kit também no guia de Bun.
+
 ## [1.1.2] - 2026-12-29
 
 ### Alterado

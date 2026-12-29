@@ -1,7 +1,8 @@
 # Estado assíncrono e liberação de recursos
 
-Leia com `termfy-tui` e [Lifecycle](opentui/core-concepts/lifecycle.mdx).
-Use `async-screen.ts` e `latest-task.ts` dos [exemplos](examples/README.md).
+Leia com `termfy-tui` e o capítulo de ciclo de vida da biblioteca de TUI,
+indicado no guide da linguagem. Use os exemplos de tela assíncrona e de
+tarefa mais recente da linguagem, listados no guide.
 Teste concorrência sem rede real e depois confira a apresentação por frame.
 
 ## Quem cria, quem encerra

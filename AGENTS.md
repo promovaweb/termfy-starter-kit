@@ -78,6 +78,8 @@ do `CLISPEC.md` e mude o status da spec para `done`.
    - `termfy-docs`: melhorar a documentação embutida em `docs/`;
    - `termfy-release`: versão, changelog, tag e release;
    - `termfy-mcp-client`: configuração nos clientes de agente.
+   O arquivo `termfy.toml` declara `stack = "bun"`: abra também o
+   `references/bun/guide.md` de cada skill que tiver um.
 5. As `references/` indicadas pela skill. Citar uma referência não substitui
    abri-la.
 

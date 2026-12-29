@@ -1,7 +1,7 @@
 # Configuração por cliente
 
 Use `mycli` como exemplo de `<bin>`. Troque `/absolute/path/mycli` pelo
-executável publicado ou pelo build local gerado por `bun run build`.
+executável publicado ou pelo build local gerado pelo build do kit.
 Os caminhos absolutos abaixo são placeholders, não arquivos distribuídos
 pelo starter kit. No Windows, use o executável `.exe` e escape barras
 invertidas em JSON. Não conte com expansão de `~` no campo `command`.
@@ -124,47 +124,24 @@ preservando as demais configurações. [Referência oficial](https://geminicli.c
 }
 ```
 
-## Desenvolvimento com Bun
+## Desenvolvimento
 
-Na raiz do projeto, o processo equivalente é `bun run src/main.ts mcp`.
-Clientes podem iniciar em outro diretório. Use o caminho absoluto tanto do
-Bun quanto do entry point; assim a execução não depende do diretório do
-cliente. Descubra os caminhos na máquina, sem copiar os placeholders.
+Em desenvolvimento, o processo equivalente roda o entry point do código com
+o argument `mcp`, pelo runtime da linguagem. Clientes podem iniciar em
+outro diretório. Use o caminho absoluto tanto do runtime quanto do entry
+point; assim a execução não depende do diretório do cliente. Descubra os
+caminhos na máquina, sem copiar os placeholders.
 
 Nos blocos Claude Code, Cursor e Gemini CLI, substitua apenas `command` e
-`args` pelos campos abaixo, mantendo o restante da entrada:
-
-```json
-{
-  "command": "/absolute/path/bun",
-  "args": ["run", "/absolute/path/project/src/main.ts", "mcp"]
-}
-```
-
-No Codex, dentro da mesma tabela:
-
-```toml
-command = "/absolute/path/bun"
-args = ["run", "/absolute/path/project/src/main.ts", "mcp"]
-```
-
-No OpenCode, substitua o array `command` na entrada da versão escolhida:
-
-```json
-{
-  "command": ["/absolute/path/bun", "run", "/absolute/path/project/src/main.ts", "mcp"]
-}
-```
-
-O Claude Code também aceita o registro direto em desenvolvimento:
-
-```bash
-claude mcp add mycli -- /absolute/path/bun run /absolute/path/project/src/main.ts mcp
-```
+`args` pela forma de desenvolvimento, mantendo o restante da entrada. No
+Codex, faça o mesmo dentro da mesma tabela; no OpenCode, substitua o array
+`command` na entrada da versão escolhida. O Claude Code também aceita o
+registro direto em desenvolvimento. Os blocos de cada linguagem estão em
+`references/<stack>/guide.md`, seção "Desenvolvimento".
 
 Use apenas uma entrada por nome e escopo; alterne entre publicado e local
-substituindo a entrada existente. O binário compilado não precisa de Bun
-na máquina do cliente.
+substituindo a entrada existente. O binário compilado não precisa do
+runtime da linguagem na máquina do cliente.
 
 ## Primeira chamada
 

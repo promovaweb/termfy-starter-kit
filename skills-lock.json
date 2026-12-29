@@ -5,109 +5,109 @@
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy/SKILL.md",
-      "computedHash": "a59d52c9fee31da93245d277687e1b1266d74772ad14de8b567eb2ed02c4c602"
+      "computedHash": "5c9c959550448eeefc1c977c9bb833e8f6509a4681ed899376adf749caa44b8c"
     },
     "termfy-api": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-api/SKILL.md",
-      "computedHash": "1b94f41a92b72313b858085f261f65a34d9c762f595ed59f0108b7a6955da72a"
+      "computedHash": "00e4d0adc844a6be6c31243a87d8cb5ec5f9e31af4be8d4f8dd782bf5a3f32fa"
     },
     "termfy-api-import": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-api-import/SKILL.md",
-      "computedHash": "df92de138ad22d0183a4ad16b814407c4831e7be76530e3cc48fededa5396e75"
+      "computedHash": "76fc7676d46b09de2a0dd2ecb0125d0247ff6bfb7f92a1316b6818b130bb1f75"
     },
     "termfy-brand": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-brand/SKILL.md",
-      "computedHash": "ae9251cee8f40d1cdeba4ea04f34fcd17caf08d647cc25ddc4ee3692c54cae03"
+      "computedHash": "3b1e1222227a1d3eff4292e9d358e01967c152710c3405f6b91e0b1cca9baa74"
     },
     "termfy-cli": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-cli/SKILL.md",
-      "computedHash": "076b9204e7f06168989d007d56343f543ea01f8d14cbab81a9ef446c365c05bd"
+      "computedHash": "4a3eaf523f32a66d294714579fbbf5cf5e6285ebcce7d9be181f7faf8b6e8a91"
     },
     "termfy-clispec": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-clispec/SKILL.md",
-      "computedHash": "2dc5e3f4b113791e391befc996d0c0b21ade3c106d18d9e84bd231fce8b74ebd"
+      "computedHash": "395b4fcc73da22236bbeaffd551541d030f46b08da8324a5f0549116e6a51da0"
     },
     "termfy-command-set": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-command-set/SKILL.md",
-      "computedHash": "1384b7d09fd817e30426764e2c324bfcefa07cfe159eabff6e57396ad957ba6f"
+      "computedHash": "5744e9926c63bb07a6baad2a204ffa147b5477b563275a379246c23f739fe585"
     },
     "termfy-config": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-config/SKILL.md",
-      "computedHash": "f6c8b99dfda0b535a527fc0b3587f35d930b006544be977be45d235d25761511"
+      "computedHash": "c41807bf52542978af25a436c4f020a454eeba6fba923ac4166284dc6cc001d6"
     },
     "termfy-database": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-database/SKILL.md",
-      "computedHash": "ab2687db12dc388a0f34aedfb20b90e0979cf12054d8408fb84325ae1b1bed66"
+      "computedHash": "675746de1768a2be4afa65348116a7be1f216f21c600d1bb9654075dcf9246d0"
     },
     "termfy-docs": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-docs/SKILL.md",
-      "computedHash": "b841c597670dd7dad4843df31c341d519e7dda1860262e33ec729367d8bab939"
+      "computedHash": "c2faf9a9b491893070e38a91bb243362ffaaac164c499e218e512a8b9cc02281"
     },
     "termfy-init": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-init/SKILL.md",
-      "computedHash": "bea79ca6457e7bf21da406bda5eef38544c23d105f210ba55cfac4086659c35d"
+      "computedHash": "cc722a890528e04e61647e19f6d6b06c0169c877170e505dfbd061238b2c9bdf"
     },
     "termfy-mcp": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-mcp/SKILL.md",
-      "computedHash": "7628876a634d7f465659367e88cffc86abb5670a374b2af04b67c76d9e0ad151"
+      "computedHash": "8fa7f366214d0596e8ce24224faa4b3abc0f9798acf72400eb7b08d667b71cf8"
     },
     "termfy-mcp-client": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-mcp-client/SKILL.md",
-      "computedHash": "18a32cbf1d3a2bc3b5c063866e68ec34c8373255587b639272341d62304bba3b"
+      "computedHash": "947ac63318d1b12a2b9f24d708bf67ffa7a7f3dc496c8e8e0ec02be74639a019"
     },
     "termfy-release": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-release/SKILL.md",
-      "computedHash": "dece20bde6607585e1e74479bbf6168ac3144426ed28f8d7a42d0c997eb6db28"
+      "computedHash": "d4b0d119d6daaea7cc19f74f738db9153863f96e572890f998dc3ca02bb9d495"
     },
     "termfy-review": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-review/SKILL.md",
-      "computedHash": "2dcaa805a7f766ba500b1897c7d07fe1405d164fba3919280f395bf33ad4de51"
+      "computedHash": "c35739dfc1b7d434c1289d7938956547b4831270596da7d15ffa678b3760d139"
     },
     "termfy-spec": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-spec/SKILL.md",
-      "computedHash": "1136fad60b39bbbccde3399106903578ff14f2142a2c1856550c3935454c2011"
+      "computedHash": "44ab4489697340294c26339d78fbdd8a5c18d81dfb6aa389655d5ed5b9ea5a39"
     },
     "termfy-test": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-test/SKILL.md",
-      "computedHash": "c48d6ca3b39906a59a9b3ee993ef8c30dd81543086fa1e5dcac23d5a87fb437d"
+      "computedHash": "df6be745c5dfb116391579cf81e4fed9618128a0dbd2788eb542c7993d549038"
     },
     "termfy-tui": {
       "source": "promovaweb/termfy",
       "sourceType": "github",
       "skillPath": "skills/termfy-tui/SKILL.md",
-      "computedHash": "d1dbd7fbe5374ccf877b883ec27de14892a35da19af2b58227414bf9a7ec0362"
+      "computedHash": "ebac56af4764e927850b3869bbfa31e8c021ff327b81864faf6e33b188fe595e"
     }
   }
 }

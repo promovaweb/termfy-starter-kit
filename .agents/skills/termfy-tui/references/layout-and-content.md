@@ -1,8 +1,8 @@
 # Layout em células e conteúdo
 
 Use esta referência com `termfy-tui`, [design modern unix](modern-unix-design.md)
-e os capítulos locais de [layout](opentui/core-concepts/layout.mdx) e
-[texto e células](opentui/core-concepts/text-and-cells.mdx). Confira os frames
+e os capítulos de layout e de texto e células da biblioteca de TUI,
+indicados no guide da linguagem. Confira os frames
 nas dimensões documentadas em [testes](screen-tests.md).
 
 ## Medidas e composição
@@ -21,23 +21,24 @@ Uma largura lateral fixa de 50 colunas não cabe em todo terminal. Em telas
 estreitas, empilhe os painéis ou apresente lista e detalhe em etapas. Recalcule
 a composição quando as dimensões mudarem; não capture o tamanho só na entrada.
 
-## Escolha do renderable
+## Escolha do componente
 
 | Conteúdo | Ponto de partida | Conferência |
 | --- | --- | --- |
-| Texto e status | `TextRenderable` | Quebra, contraste, texto vazio e atualização de `content` |
-| Agrupamento | `BoxRenderable` ou `panel` | Bordas, tamanho mínimo e filhos que podem encolher |
-| Lista com ação | `listPanel` ou `SelectRenderable` | Seleção, clique, ativação, vazio e último item |
+| Texto e status | nó de texto | Quebra, contraste, texto vazio e atualização do conteúdo |
+| Agrupamento | caixa ou `panel` | Bordas, tamanho mínimo e filhos que podem encolher |
+| Lista com ação | `listPanel` ou seletor da biblioteca | Seleção, clique, ativação, vazio e último item |
 | Ação de uma linha | `button` | Tecla, clique, hover e ícone do papel |
-| Conteúdo longo | `ScrollBoxRenderable` | Altura delimitada e item selecionado visível |
-| Edição de linha | `InputRenderable` | Foco, mudança, submissão e cancelamento |
-| Edição multilinha | `TextareaRenderable` | Movimento do cursor e separação entre Enter e salvar |
-| Markdown ou código | `MarkdownRenderable`, `CodeRenderable` | Disponibilidade na versão, custo de parsing e tamanho |
-| Comparação textual | `DiffRenderable` | Linhas longas, modo escolhido e rolagem |
-| Tabela | `TextTableRenderable` | Colunas, cabeçalho e alternativa em terminal estreito |
+| Conteúdo longo | caixa com rolagem | Altura delimitada e item selecionado visível |
+| Edição de linha | campo de texto | Foco, mudança, submissão e cancelamento |
+| Edição multilinha | área de texto | Movimento do cursor e separação entre Enter e salvar |
+| Markdown ou código | visualizador de Markdown ou de código | Disponibilidade na versão, custo de parsing e tamanho |
+| Comparação textual | visualizador de diff | Linhas longas, modo escolhido e rolagem |
+| Tabela | tabela de texto | Colunas, cabeçalho e alternativa em terminal estreito |
 
-Consulte o `.mdx` correspondente em `opentui/components/` e os tipos instalados
-antes de usar propriedades. Esses componentes não têm a mesma API entre si.
+O nome de cada componente na biblioteca de TUI da linguagem está no guide.
+Consulte a documentação do componente e os tipos instalados antes de usar
+propriedades. Esses componentes não têm a mesma API entre si.
 
 ## Lista e detalhe
 

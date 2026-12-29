@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { createTestRenderer } from "@opentui/core/testing";
 import { BoxRenderable, ScrollBoxRenderable, TextRenderable, MarkdownRenderable, type Renderable } from "@opentui/core";
 import { HOME_VARIABLE, MASTER_KEY_VARIABLE } from "../src/config/paths.ts";
+import { manifest } from "../src/app/manifest.ts";
 import { setCredential } from "../src/config/credentials.ts";
 import { mountTui } from "../src/tui/index.ts";
 import { iconSets } from "../src/tui/icons.ts";
@@ -150,13 +151,13 @@ for (const [width, height] of sizes) {
           expect(content).toMatch(/r reload/);
           const reading = scrollPanels(setup.renderer.root).find(panel => panel.verticalScrollBar.visible)!;
           expect(reading).toBeDefined();
-          expect(content).toContain("termfy --help");
+          expect(content).toContain(`${manifest.bin} --help`);
           reading.scrollTo(Infinity);
           await setup.renderOnce();
-          expect(setup.captureCharFrame()).toContain("termfy --skill");
+          expect(setup.captureCharFrame()).toContain(`${manifest.bin} --skill`);
         }
         if (tab === "overview" && width >= 80 && height >= 30) {
-          for (const text of ["IN THE TERMINAL", "FOR AGENTS", "termfy credentials set <name>", "termfy --skill", '"args": ["mcp"]']) expect(frame).toContain(text);
+          for (const text of ["IN THE TERMINAL", "FOR AGENTS", `${manifest.bin} credentials set <name>`, `${manifest.bin} --skill`, '"args": ["mcp"]']) expect(frame).toContain(text);
         }
         if (tab === "docs") {
           const checkDocument = (node: Renderable): void => {

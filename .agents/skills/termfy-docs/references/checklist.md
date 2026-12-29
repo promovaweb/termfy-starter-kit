@@ -1,13 +1,16 @@
 # Checklist da documentação embutida
 
-## Cobertura (o que `docs:check` confere)
+## Cobertura (o que a conferência de docs confere)
 
 - [ ] Cada command e subcommand do registry aparece em `docs/cli.md`.
-- [ ] Cada screen de `src/tui/screens/index.ts` aparece em `docs/tui.md`.
+- [ ] Cada screen do registro de telas aparece em `docs/tui.md`.
 - [ ] Cada tool, resource e prompt do catalog aparece em `docs/mcp.md`.
-- [ ] Cada key de `SETTINGS_SCHEMA` aparece em `docs/configuration.md`.
-- [ ] Cada exit code de `exit-codes.ts` aparece em `docs/exit-codes.md`.
-- [ ] `docs/opencli.json` está alinhado ao registry (`opencli:check`).
+- [ ] Cada key do schema de settings aparece em `docs/configuration.md`.
+- [ ] Cada exit code da tabela de exit codes aparece em `docs/exit-codes.md`.
+- [ ] `docs/opencli.json` está alinhado ao registry (conferência do OpenCLI).
+
+Onde ficam o registro de telas, o schema de settings, a tabela de exit codes
+e os comandos de cada linguagem: `../../termfy/references/stacks.md`.
 
 ## Conteúdo (o que a leitura confere)
 

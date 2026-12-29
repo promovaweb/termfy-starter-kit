@@ -12,9 +12,10 @@ de linhas executadas não substitui assertions sobre a saída e os efeitos.
 - Uma chamada válida em texto e outra com `--json`, com exit code conferido
   nas duas. No JSON, confira `command`, `data` e o resultado do domínio.
 - Argument obrigatório ausente, option desconhecida e enum inválido, quando
-  existirem. Confira `ExitCode.USAGE`, stderr no modo texto e o envelope de erro.
+  existirem. Confira o exit code de uso (2), stderr no modo texto e o envelope de erro.
 - Uma falha prevista de cada família introduzida pela entrega, por exemplo
-  `error.network` produzindo `ExitCode.NETWORK_OR_API`, sem acessar rede real.
+  o erro de rede produzindo o exit code de rede ou API (5), sem acessar rede
+  real.
 - Valores padrão, limites, coleção vazia e aliases alterados.
 - Efeito no disco ou estado, além da mensagem de sucesso. Uma operação recusada
   não pode aplicar parcialmente a alteração.
@@ -26,9 +27,10 @@ de linhas executadas não substitui assertions sobre a saída e os efeitos.
 
 ## Tool MCP
 
-- Presença em `listTools` e chamada por `Client.callTool` com entrada válida.
+- Presença na listagem de tools do client e chamada pelo client com entrada
+  válida.
 - `content` e `structuredContent` coerentes quando a resposta for estruturada.
-- Entrada inválida rejeitada pelo schema de `registerTool`; falha de domínio
+- Entrada inválida rejeitada pelo schema de entrada da tool; falha de domínio
   como `isError: true`. Diferencie erro de protocolo de erro retornado pela tool.
 - Ausência de credenciais em todas as partes da resposta e nos diagnósticos.
 - Nenhum texto alheio ao JSON-RPC em stdout. A chamada deve funcionar sem rede.
@@ -45,9 +47,9 @@ de linhas executadas não substitui assertions sobre a saída e os efeitos.
 - Navegação até a screen, ação de tecla própria, help, paleta e encerramento.
 - Para `table`, seleção por teclado, clique na linha, ordenação pelo clique
   no cabeçalho, ativação no segundo clique ou Enter e coleção vazia.
-  Para `listPanel`, consulte `tests/tui-list.test.ts`.
-- Cada `ScreenAction` tem tecla e clique. Envie a tecla com
-  `mockInput.pressKey` e o clique com `setup.mockMouse`. Confira o mesmo
+  Para `listPanel`, consulte o teste de lista do kit.
+- Cada ação da screen tem tecla e clique. Envie a tecla e o clique pelos
+  simuladores de teclado e mouse do renderer de teste. Confira o mesmo
   efeito nas duas entradas. Cada ação aparece na paleta (`Ctrl+K` ou `:`)
   pelo texto de `description`, inclusive a ação com `hidden: true`.
 - Diálogos: `ctx.confirm` aceito e negado; `ctx.prompt` com um valor
@@ -70,15 +72,15 @@ de linhas executadas não substitui assertions sobre a saída e os efeitos.
 
 ## Configuração
 
-- Padrões de `SETTINGS_SCHEMA`, conversão de tipo e rejeição de enum inválido.
+- Padrões do schema de settings, conversão de tipo e rejeição de enum inválido.
 - Persistência e nova leitura; arquivo ausente e arquivo inválido.
-- `getCredential` para nome existente e ausente; cifragem sem valor em texto
+- Leitura do cofre para nome existente e ausente; cifragem sem valor em texto
   claro no arquivo; permissões esperadas e prioridade da variável de ambiente.
 - Restauração do ambiente do processo e remoção apenas da pasta do teste.
 
 ## Fechamento
 
-Rode `bun run typecheck`, `bun test` e `bun run validate`.
+Rode a conferência de tipos, os testes e a validação completa.
 Associe o resultado ao estado atual dos arquivos. Se um caso essencial falhar
 ou não puder rodar, não marque o item como concluído. Uma suíte sem assertions
 sobre a entrega não autoriza marcar `[x]`. Marque os itens no arquivo da

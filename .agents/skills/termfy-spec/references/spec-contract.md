@@ -86,8 +86,9 @@ Quem opera a loja precisa consultar pedidos sem abrir o painel web.
 
 Regras:
 
-- A linha logo abaixo do título traz o `bin` e a `description` do
-  `package.json`, iguais aos do manifest.
+- A linha logo abaixo do título traz o `bin` e a `description` dos
+  metadados do binário, iguais aos do manifest (onde ficam em cada
+  linguagem: `../../termfy/references/stacks.md`).
 - As seções ficam nesta ordem: Purpose, Audiences, Out of scope, Surface,
   Specs e Notes. Notes existe mesmo vazia.
 - Surface descreve só o que já foi entregue. Omita subseções vazias. A
@@ -119,8 +120,8 @@ e imprime o caminho; `--json` devolve `{ file, count }`. Sem token, sai com 4.
 
 ## Design
 
-O módulo `shop/orders.ts` ganha `exportOrders(since)`, usada pelo command. O
-client HTTP de `shop/client.ts` pagina a listagem.
+O módulo `shop/orders` ganha `exportOrders(since)`, usada pelo command. O
+client HTTP de `shop/client` pagina a listagem.
 
 ## Surface
 
@@ -174,13 +175,16 @@ Antes de fechar uma spec ou entregar uma revisão, confira lendo os
 arquivos:
 
 - cada linha de Surface do `CLISPEC.md` existe no código: command no
-  registry (`src/cli/commands.ts`), screen em `src/tui/screens/index.ts`,
-  tool, resource e prompt em `src/mcp/`, key em `SETTINGS_SCHEMA`;
-- cada `getCredential("<nome>")` de `src/` aparece em Credentials;
+  registro de commands, screen no registro de telas, tool, resource e
+  prompt no servidor MCP, key no schema de settings;
+- cada credencial lida do cofre pelo código aparece em Credentials;
 - o índice tem uma linha por arquivo de `specs/`, com título e status
   iguais aos da spec;
 - options, exit codes e `data` da tabela batem com o registry e com
   `docs/cli.md`.
 
-`bun run validate` continua cobrindo o código e a documentação embutida
-(`docs:check`, `opencli:check`); ele não lê `CLISPEC.md` nem `specs/`.
+A validação completa do kit continua cobrindo o código e a documentação
+embutida (conferência de docs e do OpenCLI); ela não lê `CLISPEC.md` nem
+`specs/`. Os arquivos de registro, o schema de settings, a leitura de
+credenciais e os comandos de cada linguagem estão em
+`../../termfy/references/stacks.md`.

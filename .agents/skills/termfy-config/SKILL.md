@@ -9,6 +9,14 @@ Use esta skill para acrescentar chaves de configuração, consumir ou gravar
 credenciais, mudar a política da chave mestra ou depurar a pasta
 `~/.<bin>/`.
 
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+
 ## Leia antes
 
 - A spec aberta em `specs/` (status `in_progress`): as entradas de setting
@@ -18,8 +26,8 @@ credenciais, mudar a política da chave mestra ou depurar a pasta
   nenhuma spec aberta cobrir o pedido, rode a skill `termfy-spec` antes de
   continuar.
 - `docs/configuration.md`.
-- `src/config/paths.ts`, `src/config/settings.ts`, `src/config/crypto.ts`
-  e `src/config/credentials.ts`.
+- Os arquivos de caminhos, settings, cifra e cofre listados no guide da
+  linguagem.
 - `references/security-model.md`: o que a cifra cobre e o que não cobre.
 - `references/settings-keys.md`: como declarar uma chave nova.
 
@@ -29,15 +37,15 @@ credenciais, mudar a política da chave mestra ou depurar a pasta
    próprio do binário. Guarde as preferências em `settings.toml` e os segredos
    no cofre cifrado. Ao migrar o legado `settings.json`, teste a leitura dos
    valores existentes e a gravação em TOML.
-2. Toda chave de configuração nova entra em `SETTINGS_SCHEMA` com tipo,
+2. Toda chave de configuração nova entra no schema de settings com tipo,
    padrão e descrição. Sem isso ela é aceita como texto livre e não aparece
    em `config schema`.
 3. Segredos nunca passam por argumento de linha de comando, log, mensagem de
    erro, `data` do `--json` sem `--reveal`, resposta de tool MCP ou frame da
    TUI.
-4. Leitura de credencial em código usa `getCredential(name)`, que lança
-   `AppError` com código 4 quando o valor não existe. Não capture esse erro para
-   seguir sem o valor.
+4. Leitura de credencial em código usa a função de leitura do cofre, que
+   falha com o erro de aplicação de código 4 quando o valor não existe. Não
+   capture esse erro para seguir sem o valor.
 5. Nomes de credencial seguem `service.purpose` em minúsculas:
    `github.token`, `openai.api_key`, `smtp.password`.
 6. Arquivos continuam com permissão 0600 e a pasta com 0700. Não relaxe.
@@ -50,21 +58,23 @@ credenciais, mudar a política da chave mestra ou depurar a pasta
 
 ## Passos para uma chave de configuração
 
-1. Acrescente a definição em `SETTINGS_SCHEMA`.
-2. Leia o valor com `getPath(readSettings(), "group.key")`.
+1. Acrescente a definição ao schema de settings.
+2. Leia o valor pelo caminho `group.key` sobre as settings mescladas com os
+   padrões.
 3. Se a chave alimentar `--tab` ou outra opção, atualize os `values`
    correspondentes. Para `tui.theme`, aceite somente `terminal`.
-4. Teste em `tests/config.test.ts` (conversão e padrão).
+4. Teste a conversão e o padrão no teste de configuração do kit.
 5. Atualize a tabela em `docs/configuration.md`.
 
 ## Passos para consumir uma credencial
 
-1. Defina o nome e documente-o em `docs/configuration.md` e na
-   `longDescription` do comando que a usa.
-2. Chame `getCredential(name)` no início de `run` do comando ou do
-   callback registrado por `server.registerTool`, antes de qualquer efeito.
-3. No registro do comando, acrescente `ExitCode.CREDENTIALS` em
-   `exitCodes`. Na tool, converta falhas previstas em `isError: true`.
+1. Defina o nome e documente-o em `docs/configuration.md` e na descrição
+   longa do comando que a usa.
+2. Leia a credencial no início da execução do comando ou da tool
+   registrada, antes de qualquer efeito.
+3. No registro do comando, acrescente o exit code de credenciais (4) à
+   lista de exit codes. Na tool, converta falhas previstas em
+   `isError: true`.
 4. Oriente a gravação com `<bin> credentials set <name>` na mensagem de erro.
 
 ## Itens da spec
@@ -77,7 +87,7 @@ Surface, Behavior, Design e o texto do item com `termfy-spec` e registre a
 alteração em `## Notes` da spec. Não mexa na superfície do `CLISPEC.md`
 enquanto a spec está aberta: a key ou credencial nova fica só na Surface
 da spec. Relate separadamente as pendências de outras entregas. Ao
-concluir o escopo inteiro, rode `bun run validate` e exija saída 0. Com
+concluir o escopo inteiro, rode a validação completa e exija saída 0. Com
 todos os itens marcados, feche a spec pelo ciclo de `termfy-spec`: faça a
 conferência manual descrita em `references/spec-contract.md` daquela
 skill, aplique a Surface às tabelas do `CLISPEC.md` e troque o status para
@@ -95,8 +105,5 @@ executados. Nunca cole valores de credenciais na resposta.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.10.0 (tema `terminal` em `tui.theme`; specs em
-Markdown puro, sem command
-`spec`). Caminhos citados: `src/config/paths.ts`,
-`src/config/settings.ts`, `src/config/crypto.ts`,
-`src/config/credentials.ts`, `tests/config.test.ts` e `docs/configuration.md`.
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Caminho comum citado: `docs/configuration.md`.

@@ -30,7 +30,9 @@ o mesmo `{ file, count }` e tem efeito `write`.
 ## Design
 
 Escreva em itens, um por arquivo ou camada, com o padrão do starter kit
-que se aplica. Os caminhos do exemplo são relativos a `src/`. Cubra:
+que se aplica. Os caminhos do exemplo são relativos à pasta de código do
+kit e omitem a extensão, que segue a linguagem do projeto (veja
+`../../termfy/references/stacks.md`). Cubra:
 
 - arquivos novos e alterados, com o papel de cada um;
 - a função compartilhada que CLI, MCP e TUI chamam;
@@ -41,21 +43,22 @@ que se aplica. Os caminhos do exemplo são relativos a `src/`. Cubra:
 ```markdown
 ## Design
 
-- `shop/orders.ts`: `exportOrders(since)` monta o CSV a partir de
+- `shop/orders`: `exportOrders(since)` monta o CSV a partir de
   `listOrders`, usada pelo command e pela tool.
-- `shop/client.ts`: paginação por cursor, já existente; sem mudança.
-- `cli/commands/orders.ts`: subcommand `export` no grupo `orders`.
-- `mcp/tools/orders.ts`: tool `orders_export`.
-- Sem dependência nova: o CSV é montado com `Bun.write`.
+- `shop/client`: paginação por cursor, já existente; sem mudança.
+- `cli/commands/orders`: subcommand `export` no grupo `orders`.
+- `mcp/tools/orders`: tool `orders_export`.
+- Sem dependência nova: o CSV é gravado com a escrita de arquivo da
+  própria linguagem.
 - Falha de rede vira `AppError` 5; token ausente, 4.
 ```
 
 Quando a spec cria armazenamento, o Design também traz:
 
 ```markdown
-- `db/migrations/0002-create-exports.ts`: tabela `exports`
+- `db/migrations/0002-create-exports`: tabela `exports`
   (`id INTEGER PRIMARY KEY`, `file TEXT NOT NULL`, `count INTEGER NOT NULL`,
   `created_at TEXT NOT NULL`), `STRICT`.
-- `db/exports.ts`: `addExport` e `listExports`, chamadas pelo command e
+- `db/exports`: `addExport` e `listExports`, chamadas pelo command e
   pela tool.
 ```

@@ -1,6 +1,6 @@
 # Contrato de tela e integração
 
-Leia com `termfy-tui`, o arquivo `src/tui/screen.ts` do projeto e
+Leia com `termfy-tui`, o arquivo do contrato de tela do projeto e
 [estado e cleanup](async-and-lifecycle.md). Valide uma tela pelo host
 completo, além de testar seus componentes isoladamente.
 
@@ -94,7 +94,7 @@ as informações necessárias e retome em `onEnter`.
 
 Ao registrar uma aba, confira unicidade do `id`, posição no array e título.
 Só exponha o `id` como configuração inicial depois de atualizar o schema de
-`src/config/settings.ts` e as opções de `src/cli/commands/tui.ts`.
+settings e as opções do command `tui`.
 Teste tanto a troca por teclado quanto a abertura inicial pelo identificador.
 Uma aba adicionada apenas ao arquivo de implementação não entra na navegação.
 

@@ -1,6 +1,6 @@
 # Exemplos de OpenTUI para o Termfy
 
-Use com `termfy-tui` e [screen-tests.md](../screen-tests.md). Os exemplos são
+Use com `termfy-tui` e [screen-tests.md](../../screen-tests.md). Os exemplos são
 receitas independentes, não abas registradas no starter kit.
 
 ## Arquivos e uso
@@ -50,6 +50,6 @@ executa os testes do controlador em Node.js. A pasta é removida no fechamento.
 O comando não registra abas nem atualiza skills instaladas.
 
 A verificação de tipos não demonstra comportamento visual. Execute os ensaios
-de frame e de terminal descritos em [screen-tests.md](../screen-tests.md).
+de frame e de terminal descritos em [screen-tests.md](../../screen-tests.md).
 O exemplo de campo não resolve sozinho o roteamento global: leia
-[keyboard-and-forms.md](../keyboard-and-forms.md) antes da integração.
+[keyboard-and-forms.md](../../keyboard-and-forms.md) antes da integração.

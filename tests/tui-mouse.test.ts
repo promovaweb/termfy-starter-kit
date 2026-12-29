@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { createTestRenderer } from "@opentui/core/testing";
 import { button, listPanel, panel } from "../src/tui/components.ts";
+import { screens } from "../src/tui/screens/index.ts";
 import { terminalTheme } from "../src/tui/theme.ts";
 import { framePoint, withTui } from "./tui-fixture.ts";
 
@@ -19,8 +20,11 @@ test("clicking tab 5 opens About and the tab wheel moves in both directions", as
     await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
     await setup.renderOnce();
     expect(setup.captureCharFrame()).toContain("API TOKENS");
-    await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
-    await setup.renderOnce();
+    // Walk through any tab a derived project appended, then wrap to the first.
+    for (let i = screens.findIndex((s) => s.id === "access"); i < screens.length; i++) {
+      await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
+      await setup.renderOnce();
+    }
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
   });
 });

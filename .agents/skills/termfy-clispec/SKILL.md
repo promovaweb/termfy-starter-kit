@@ -48,8 +48,9 @@ registra o que já foi entregue e cresce quando uma spec é fechada.
    ela. Para adotar código que já existe sem spec, crie uma spec de adoção
    que liste esse código na Surface dela e feche-a; o fechamento traz as
    entradas para o `CLISPEC.md` e deixa a adoção no histórico.
-5. A linha logo abaixo do título traz `bin` e `description` do
-   `package.json`; quando a pessoa quiser mudar a identidade, encaminhe
+5. A linha logo abaixo do título traz `bin` e `description` dos metadados
+   do binário (onde ficam em cada linguagem:
+   `../termfy/references/stacks.md`); quando a pessoa quiser mudar a identidade, encaminhe
    para `termfy-brand`.
 6. Armazenamento local não é padrão. Só registre que o binário guarda
    dados quando a pessoa disser que precisa; nesse caso, anote em
@@ -70,18 +71,19 @@ registra o que já foi entregue e cresce quando uma spec é fechada.
    pelo título, pela linha de identidade e pelas seções vazias do
    contrato.
    Preencha `## Surface` com o que o esqueleto já entrega, lido do código:
-   commands do registry (`bun run dev -- --opencli`), screens de
-   `src/tui/screens/index.ts`, tools, resources e prompts de
-   `bun run dev -- mcp --list`, keys de `SETTINGS_SCHEMA` e as credenciais
-   que o código lê com `getCredential()`. Assim a conferência manual parte
+   commands do registry (o binário em desenvolvimento com `--opencli`),
+   screens do registro de telas, tools, resources e prompts de
+   `mcp --list`, keys do schema de settings e as credenciais que o código
+   lê do cofre. Os comandos e arquivos de cada linguagem estão em
+   `../termfy/references/stacks.md`. Assim a conferência manual parte
    de uma Surface igual ao código.
 4. Monte com a pessoa a lista de specs iniciais (`references/macro-view.md`):
    uma por capacidade entregável, na ordem de entrega. Para cada uma
    aprovada, grave `specs/NNNN-slug.md` com o próximo número livre,
    `Status: draft` e as seções do contrato, e acrescente a linha ao índice
    `## Specs`.
-5. Faça a conferência manual: seções na ordem, identidade igual ao
-   `package.json`, uma linha do índice por arquivo de `specs/`, com título
+5. Faça a conferência manual: seções na ordem, identidade igual aos
+   metadados do binário, uma linha do índice por arquivo de `specs/`, com título
    e status iguais aos da spec.
 6. Indique a próxima skill: `termfy-spec` para detalhar a primeira spec da
    lista.
@@ -100,5 +102,6 @@ conferência manual e a spec sugerida para a `termfy-spec`.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0: specs em Markdown puro, sem command
-`spec`. Caminhos citados: `CLISPEC.md`, `specs/` e `package.json`.
+A versão mínima do kit de cada linguagem e o arquivo de metadados estão em
+`../termfy/references/stacks.md`. Caminhos comuns citados: `CLISPEC.md` e
+`specs/`.

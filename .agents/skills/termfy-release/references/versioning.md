@@ -35,9 +35,10 @@ A passagem para 1.0.0 anuncia a estabilidade do contrato público.
 | Padrão de uma option muda o resultado observável | chamadas que dependem do padrão |
 | Tool MCP removida ou entrada obrigatória nova | clientes e agentes que usam a tool |
 
-Confira `src/cli/registry.ts`, `src/app/exit-codes.ts` e
-`src/config/settings.ts` ao revisar esses contratos. `Command`, `run`,
-`data`, `text`, `ExitCode` e `SETTINGS_SCHEMA` são os nomes usados no código.
+Confira o registro de commands, a tabela de exit codes e o schema de
+settings ao revisar esses contratos; `run`, `data` e `text` são os campos
+de cada command. Onde cada um fica em cada linguagem está em
+`../../termfy/references/stacks.md`.
 Aliases, campos antigos preservados e migração de settings podem manter a
 compatibilidade; teste o uso anterior antes de classificá-lo como preservado.
 

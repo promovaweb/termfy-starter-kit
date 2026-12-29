@@ -8,6 +8,14 @@ description: Cria e altera comandos do CLI Termfy com opções documentadas, sa�
 Use esta skill para adicionar, alterar ou remover comandos, subcomandos,
 argumentos e opções, ou para mudar o formato de saída e os códigos de saída.
 
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+
 ## Leia antes
 
 - A spec aberta em `specs/` (status `in_progress`): a entrada de
@@ -17,8 +25,8 @@ argumentos e opções, ou para mudar o formato de saída e os códigos de saída
   spec aberta cobrir o pedido, rode a skill `termfy-spec` antes de
   continuar.
 - `docs/cli.md` e `docs/exit-codes.md`.
-- `src/cli/registry.ts` (tipos) e `src/cli/commands/config.ts` (exemplo
-  completo com subcomandos).
+- Os tipos do registry e o command de exemplo completo com subcomandos,
+  listados no guide da linguagem.
 - `references/command-contract.md`: regras que todo comando cumpre.
 - `references/text-json-output.md`: envelope JSON, stdout e stderr.
 - `references/opencli.md` e `references/opencli/schema-draft.json` quando a
@@ -31,22 +39,22 @@ argumentos e opções, ou para mudar o formato de saída e os códigos de saída
    `--opencli` ao mesmo tempo.
 2. `run` devolve `{ data, text }`. `data` é serializável e estável;
    `text` é para pessoas. Nunca monte JSON à mão no `text`.
-3. Falhas previstas lançam `AppError` com o código da família certa, via
-   `error.usage`, `error.config`, `error.credentials`, `error.network`,
-   `error.notFound`, `error.permission`. Nunca `process.exit` dentro de um
-   comando.
-4. Segredos nunca entram por argumento. Use `readSecret(label)` ou `--stdin` e
-   grave com `setCredential()`. Para consumir uma API, chame
-   `getCredential(name)`.
+3. Falhas previstas lançam o erro de aplicação com o código da família
+   certa, pelos atalhos usage, config, credentials, network, notFound e
+   permission. Nunca encerre o processo dentro de um comando.
+4. Segredos nunca entram por argumento. Use a leitura de segredo do kit
+   (prompt sem eco) ou `--stdin` e grave no cofre. Para consumir uma API,
+   leia a credencial do cofre pelo nome.
 5. Comandos com interação recebem `interactive: true`. Esse campo descreve
    a interface e não verifica TTY. Implemente a verificação em `run` e,
    quando aplicável, declare e trate `--stdin` ou `--yes`. A TUI exige TTY
    e não oferece uma alternativa não interativa.
-6. Stdout só recebe dados. Progresso e avisos vão para `ctx.stderr`.
+6. Stdout só recebe dados. Progresso e avisos vão para o stderr do
+   contexto.
 7. `completion <shell>` e `--opencli` são gerados do registry: um command novo
    aparece neles sem trabalho extra. `doctor` confere o ambiente; se o
    command novo depender de algo do ambiente (binário externo, pasta),
-   acrescente a verificação em `src/cli/commands/doctor.ts`.
+   acrescente a verificação no command `doctor`.
 8. O parâmetro `--skill` continua imprimindo toda a documentação embutida.
    Se o comando novo merecer explicação além da referência gerada, escreva
    em `docs/cli.md`; o texto entra no binário no próximo build. O topic
@@ -55,15 +63,15 @@ argumentos e opções, ou para mudar o formato de saída e os códigos de saída
 ## Passos
 
 1. Rode `git status --short`.
-2. Copie `template/command/example.ts` para `src/cli/commands/<nome>.ts` e
-   ajuste os imports para caminhos relativos ao novo local.
+2. Copie o stub de command de `template/command/` para a pasta de commands
+   e ajuste os imports para o novo local.
 3. Preencha a definição com os nomes da Surface e implemente `run`
    seguindo o Behavior e o Design da spec.
-4. Registre em `src/cli/commands.ts`.
-5. Escreva ou ajuste testes em `tests/cli.test.ts` (subprocesso real) e, para
-   lógica pura, em um arquivo próprio.
-6. Rode `bun run opencli` e revise o diff de `docs/opencli.json`.
-7. Rode `bun run validate`.
+4. Registre no registro de commands.
+5. Escreva ou ajuste o teste de CLI em subprocesso real e, para lógica
+   pura, um arquivo de teste próprio.
+6. Regenere o OpenCLI e revise o diff de `docs/opencli.json`.
+7. Rode a validação completa.
 8. Atualize `docs/cli.md` quando o comando trouxer conceito novo. A pasta `docs/`
    é a documentação do próprio projeto e entra no binário pelo `--skill`.
 
@@ -77,7 +85,7 @@ Behavior, Design e o texto do item com `termfy-spec` e registre a alteração
 em `## Notes` da spec. Não mexa na superfície do `CLISPEC.md` enquanto a
 spec está aberta: o command novo fica só na Surface da spec. Relate
 separadamente as pendências de outras entregas. Ao concluir o escopo
-inteiro, rode `bun run validate` e exija saída 0. Com todos os itens
+inteiro, rode a validação completa e exija saída 0. Com todos os itens
 marcados, feche a spec pelo ciclo de `termfy-spec`: faça a conferência
 manual descrita em `references/spec-contract.md` daquela skill, aplique a
 Surface às tabelas do `CLISPEC.md` e troque o status para `done`.
@@ -94,7 +102,7 @@ resultado e exemplos de uso do comando novo em texto e `--json`.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0 (specs em Markdown puro, sem command
-`spec`). Caminhos citados: `src/cli/registry.ts`,
-`src/cli/commands.ts`, `src/cli/commands/*.ts`, `template/command/example.ts`,
-`tests/cli.test.ts`, `docs/cli.md` e `docs/opencli.json`.
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Caminhos comuns citados:
+`template/command/`, `docs/cli.md`, `docs/exit-codes.md` e
+`docs/opencli.json`.

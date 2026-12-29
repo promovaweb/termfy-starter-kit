@@ -7,7 +7,7 @@ Não reutilize um cursor de um contrato no outro.
 
 ## Receita com snapshot
 
-A receita [tasks-tools.ts](examples/tasks-tools.ts) recebe uma lista local
+A receita de tools da linguagem (listada no guide) recebe uma lista local
 estável, limita páginas a 50 itens e usa um offset decimal como cursor.
 A última página omite `nextCursor`. Lista vazia retorna `items: []`.
 Um cursor além do tamanho conhecido retorna uma falha recuperável.

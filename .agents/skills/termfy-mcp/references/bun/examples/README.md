@@ -2,8 +2,8 @@
 
 Estas receitas usam o SDK e o Zod instalados no starter kit, sem API externa
 ou cofre. Servem para adaptar e testar contratos antes de integrar uma
-funcionalidade ao produto. Leia [o contrato](../tool-contract.md) e
-[compatibilidade](../sources-and-compatibility.md) antes de copiar.
+funcionalidade ao produto. Leia [o contrato](../../tool-contract.md) e
+[compatibilidade](../../sources-and-compatibility.md) antes de copiar.
 
 | Arquivo | Finalidade |
 | --- | --- |

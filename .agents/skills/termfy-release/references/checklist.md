@@ -9,8 +9,8 @@ exemplo antes de rodar; use variáveis próprias da tarefa.
   e `gh auth status`. Confirme que o remoto pertence ao binário derivado.
 - Atualize a visão do remoto com `git fetch origin`. Se `main` estiver atrás,
   integre as mudanças sem reescrever commits publicados e valide de novo.
-- Confira a versão em `package.json` e a seção correspondente em `CHANGELOG.md`.
-- Exija sucesso de `bun run validate`. Revise o diff e adicione somente os
+- Confira a versão nos metadados do binário e a seção correspondente em `CHANGELOG.md`.
+- Exija sucesso da validação completa. Revise o diff e adicione somente os
   arquivos da versão. O build local não substitui os assets publicados.
 
 ```bash
@@ -61,7 +61,7 @@ correta e notas correspondentes ao changelog.
 
 ## Assets e teste do executável
 
-Compare os nomes com `scripts/build.ts`. Exija estes assets, trocando
+Compare os nomes com o script de build do kit. Exija estes assets, trocando
 `<bin>` pelo nome real:
 
 | Alvo | Asset |
@@ -103,10 +103,10 @@ gh run view "$release_run_id"
 gh run view "$release_run_id" --log-failed
 ```
 
-Confira instalação de dependências, validação, pacotes nativos do OpenTUI,
+Confira instalação de dependências, validação, pacotes nativos da biblioteca de TUI,
 compilação dos alvos e permissão `contents: write`, conforme a etapa que
 falhou. Corrija a causa no projeto, registre a correção no changelog e
-avance a versão. Rode `bun run validate`, crie outro commit e outra tag e
+avance a versão. Rode a validação completa, crie outro commit e outra tag e
 repita a conferência. Preserve a tag anterior e relate se ela ficou sem
 release ou com assets incompletos. Se a mesma causa persistir, encerre a
 tentativa com o diagnóstico em vez de gerar versões em sequência.

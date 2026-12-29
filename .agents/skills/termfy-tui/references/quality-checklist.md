@@ -14,8 +14,8 @@ com [os padrões de tela](screen-patterns.md).
   mesma ação roda pela tecla, pelo clique e pela paleta de comandos
   (`Ctrl+K` ou `:`).
 - [ ] O elemento clicável chama a mesma função da ação, sem cópia da
-  lógica. Use `clickable` de `src/tui/pointer.ts` para herdar o ponteiro de
-  mão e o retorno ao sair.
+  lógica. Use o helper de clique do kit para herdar o ponteiro de mão e o
+  retorno ao sair.
 - [ ] As teclas globais (`←` `→`, `[` `]`, `1`…`9`, `?`, `q`, `Esc`)
   continuam funcionando na tela.
 
@@ -60,9 +60,9 @@ com [os padrões de tela](screen-patterns.md).
 ## Cor, glifo e segredo
 
 - [ ] O contraste de `text` sobre `surface` passa em paletas claras e escuras do terminal.
-- [ ] Nenhuma cor hex aparece fora de `src/tui/theme.ts`.
-- [ ] Nenhum glifo fixo aparece fora de `src/tui/icons.ts`. A tela usa
-  `ctx.icons` e `withIcon`.
+- [ ] Nenhuma cor hex aparece fora do arquivo de tema.
+- [ ] Nenhum glifo fixo aparece fora do arquivo de ícones. A tela usa
+  `ctx.icons` e o helper que junta ícone e rótulo.
 - [ ] Valor com `secret` não entra no frame, no toast, no `ctx.status` nem
   no log. Confira o frame capturado do diálogo aberto.
 

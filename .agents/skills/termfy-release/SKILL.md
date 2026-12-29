@@ -8,14 +8,19 @@ description: Publica versões de binários derivados do Termfy com SemVer, chang
 Use esta skill quando a pessoa pedir a publicação de um binário derivado.
 Execute no repositório desse binário, não no framework de skills.
 
+Os comandos e arquivos citados (metadados e versão, validação completa,
+geração do OpenCLI e build) estão em `../termfy/references/stacks.md`, na
+coluna da linguagem do projeto.
+
 ## Leia antes
 
-- `package.json`, `CHANGELOG.md` e `docs/release.md` do projeto derivado.
+- Os metadados do binário, `CHANGELOG.md` e `docs/release.md` do projeto
+  derivado.
 - O índice `## Specs` do `CLISPEC.md` e a linha `Status:` de cada arquivo
   em `specs/`, para saber quais specs foram fechadas desde a última versão
   e se alguma continua aberta.
-- `.github/workflows/release.yml` e `scripts/build.ts`, que definem o evento
-  de publicação, os alvos e os nomes dos arquivos.
+- `.github/workflows/release.yml` e o script de build do kit, que definem
+  o evento de publicação, os alvos e os nomes dos arquivos.
 - [references/versioning.md](references/versioning.md) para escolher a versão
   a partir das mudanças descritas no changelog.
 - [references/checklist.md](references/checklist.md) para publicar, conferir
@@ -27,7 +32,7 @@ Execute no repositório desse binário, não no framework de skills.
    na versão e descreva incompatibilidades e migração no changelog.
 2. Mantenha o changelog em português do Brasil no formato Keep a Changelog.
    Preserve versões anteriores e registre a data real da publicação.
-3. Publique apenas após `bun run validate` terminar com exit code 0.
+3. Publique apenas após a validação completa terminar com exit code 0.
 4. A release vem depois do fechamento das specs. Uma versão reúne specs
    `done`; uma spec `in_progress` com código já no repositório indica entrega
    incompleta. Feche-a pelo fluxo de `termfy-spec` antes de publicar. Se ela
@@ -51,11 +56,11 @@ Execute no repositório desse binário, não no framework de skills.
    `## Specs` do `CLISPEC.md`. As entradas do changelog podem citar os IDs das specs fechadas, como
    `(spec 0002)`. Escolha X.Y.Z conforme
    a referência de versionamento; confira se a tag ainda não existe localmente
-   nem no remoto. Leia o nome do executável em `package.json`, no bloco `termfy`.
-3. Atualize `version` em `package.json`. Transfira as mudanças prontas de
+   nem no remoto. Leia o nome do executável (`bin`) nos metadados do binário.
+3. Atualize a versão nos metadados do binário. Transfira as mudanças prontas de
    `Unreleased` para `## [X.Y.Z] - YYYY-MM-DD` no `CHANGELOG.md`.
-4. Se o registry mudou, rode `bun run opencli` e revise `docs/opencli.json`.
-   Rode `bun run validate`; corrija as falhas antes de continuar.
+4. Se o registry mudou, regenere o OpenCLI e revise `docs/opencli.json`.
+   Rode a validação completa; corrija as falhas antes de continuar.
 5. Revise o diff completo da versão e faça commit com a mensagem
    `release: <bin> vX.Y.Z`. Confira que o commit contém a versão e as notas.
 6. Crie a tag `vX.Y.Z` nesse commit. Faça push de `main` e dessa tag específica,
@@ -82,8 +87,7 @@ do checksum e de `--version`. Se algo falhar, informe a etapa e o log útil.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.9.0, com specs em Markdown puro e sem command
-`spec`. Caminhos do projeto derivado citados nesta skill:
-`package.json`, `CHANGELOG.md`, `docs/release.md`, `CLISPEC.md`, `specs/`,
-`docs/opencli.json`, `.github/workflows/release.yml` e `scripts/build.ts`.
-Scripts usados: `bun run validate` e `bun run opencli`.
+A versão mínima do kit de cada linguagem, o arquivo de metadados, o script
+de build e os comandos usados estão em `../termfy/references/stacks.md`.
+Caminhos comuns citados: `CHANGELOG.md`, `docs/release.md`, `CLISPEC.md`,
+`specs/`, `docs/opencli.json` e `.github/workflows/release.yml`.

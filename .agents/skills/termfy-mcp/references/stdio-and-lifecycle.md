@@ -8,7 +8,8 @@ banner e não solicita entrada interativa durante essa sessão.
 
 Reserve stdout para mensagens do transporte. Use stderr para diagnóstico
 limitado e sem segredos. Isso inclui imports e serviços alcançados pelo
-handler: um `console.log` no client HTTP também pode corromper a conversa.
+handler: uma impressão de depuração em stdout no client HTTP também pode
+corromper a conversa.
 Evite construir JSON-RPC manualmente; deixe serialização e negociação ao SDK.
 
 Registre tools, resources e prompts antes de conectar. A execução de
@@ -18,11 +19,10 @@ externo somente quando a operação correspondente for chamada.
 
 ## Limites da implementação atual
 
-`startStdioServer` conecta `StdioServerTransport` e aguarda fechamento ou
-fim de stdin. No checkout consultado, atribui `transport.onclose` depois de
-`server.connect` e não possui um gerenciador geral de cleanup por handler.
-Não use essa atribuição como receita para novos transports: sobrescrever
-callbacks pode interferir no gerenciamento feito pelo SDK.
+O bootstrap stdio de cada kit tem limites próprios de cleanup, descritos no
+guide da linguagem. Não copie a forma de ligar callbacks do transporte como
+receita para novos transports: sobrescrever callbacks pode interferir no
+gerenciamento feito pelo SDK.
 
 Para estender o ciclo de vida, revise os callbacks do servidor e do
 transporte juntos. Teste EOF, desconexão durante operação e encerramento

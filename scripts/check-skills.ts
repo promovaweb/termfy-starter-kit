@@ -6,7 +6,8 @@
  * `skills-lock.json`. This script fails when a skill is missing or absent
  * from the lock, so `bun run validate` reminds you to reinstall. It also
  * flags termfy-* skills that the framework no longer ships, and reads the
- * "Compatibilidade" line of each SKILL.md and warns when a skill needs a
+ * "Compatibilidade" line of each skill (SKILL.md or the guide of the project
+ * stack, declared in termfy.toml) and warns when a skill needs a
  * newer starter kit than the one the project came from (`termfy.starterKit`
  * in package.json, recorded by scripts/init.ts).
  */
@@ -28,6 +29,15 @@ try {
   errors.push("skills-lock.json missing or invalid. Run: bun run skills:install");
 }
 
+// The skills pick references/<stack>/guide.md from this file.
+const stack = "bun";
+try {
+  const declared = (Bun.TOML.parse(readFileSync("termfy.toml", "utf8")) as { stack?: unknown }).stack;
+  if (declared !== "bun") errors.push(`termfy.toml must declare stack = "bun"; found ${JSON.stringify(declared) ?? "nothing"}`);
+} catch {
+  errors.push('termfy.toml missing or invalid. Create it with: stack = "bun"');
+}
+
 const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string; termfy?: { bin?: string; starterKit?: string } };
 // The template compares with its own version; a derived project with the
 // starter kit version recorded by scripts/init.ts.
@@ -42,7 +52,9 @@ for (const name of expected) {
   if (!lock.skills?.[name]) errors.push(`${name} not recorded in skills-lock.json`);
   if (existsSync(skillFile)) {
     // Skills declare "Starter kit a partir da vX.Y.Z" in their Compatibility section.
-    const match = /Starter kit a partir da v(\d+\.\d+\.\d+)/.exec(readFileSync(skillFile, "utf8"));
+    const guide = join(dir, "references", stack, "guide.md");
+    const text = readFileSync(skillFile, "utf8") + (existsSync(guide) ? readFileSync(guide, "utf8") : "");
+    const match = /Starter kit a partir da v(\d+\.\d+\.\d+)/.exec(text);
     if (match && kitVersion && toNumber(match[1]!) > toNumber(kitVersion)) {
       warnings.push(`${name} needs starter kit ${match[1]} or later; this project came from ${kitVersion}. Compare src/ with the starter kit before relying on the skill.`);
     }

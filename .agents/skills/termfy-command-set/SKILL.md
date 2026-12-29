@@ -7,27 +7,30 @@ description: Implementa uma família de commands prevista na spec aberta com fun
 
 Use esta skill para entregar juntos `resource list`, `show`, `create`,
 `update` e `delete`, ou somente os verbos previstos na spec. O nome real do
-recurso deve estar em inglês. Crie `<resource>.ts` nas pastas existentes
-`src/cli/commands/`, `src/mcp/tools/` e `src/tui/screens/` conforme os modos
-solicitados. Esses arquivos são novos; as pastas e os registros já existem.
+recurso deve estar em inglês. Crie um arquivo `<resource>` nas pastas
+existentes de commands, de tools e de telas, conforme os modos solicitados.
+Esses arquivos são novos; as pastas e os registros já existem.
 
 A navegação com `Tab` é obrigatória em toda a interface. Percorra menu, controles do conteúdo e rodapé em ordem visual, com foco visível. `Shift+Tab` percorre a ordem inversa e `Enter` ativa o controle focado. Um diálogo aberto mantém o percurso dentro dele e devolve o foco ao fechar. Teste os dois sentidos e o retorno ao início.
 
-Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negrito e contraste invertido por `shortcutBadge(tecla, ctx.theme)`, inclusive nas abas, no rodapé, nos botões, na ajuda, na paleta e nos diálogos. Exemplos: `1 Overview`, `r reload` e `Esc Cancel`. A tecla registrada e os comandos para copiar continuam literais.
+Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negrito e contraste invertido pelo helper de atalho do kit, com o tema da tela, inclusive nas abas, no rodapé, nos botões, na ajuda, na paleta e nos diálogos. Exemplos: `1 Overview`, `r reload` e `Esc Cancel`. A tecla registrada e os comandos para copiar continuam literais.
+
+## Linguagem do projeto
+
+Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
+`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
+pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
+traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
+existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 
 ## Leia antes
 
 - A spec aberta em `specs/` (status `in_progress`), com Surface, Behavior,
   Design, Tasks e Tests; o `CLISPEC.md`; e `references/spec-contract.md`
   da skill `termfy-spec`.
-- `src/cli/registry.ts`, `src/cli/commands.ts`, `src/cli/format.ts` e
-  `template/command/example.ts`.
-- `src/mcp/server.ts`, `src/mcp/tools/config.ts` e
-  `template/tool/example.ts`.
-- `src/tui/screen.ts`, `src/tui/components.ts`, `src/tui/screens/index.ts`
-  e `template/screen/example.ts`.
-- `tests/cli.test.ts`, `tests/mcp.test.ts`, `tests/tui.test.ts` e
-  `tests/tui-list.test.ts`.
+- Os arquivos do registry de commands, do servidor MCP, do contrato de tela
+  e dos componentes, os stubs de `template/` e as suítes de teste dos três
+  modos, listados no guide da linguagem.
 - [Nomes e contratos por verbo](references/naming.md).
 - [Checklist de entrega](references/checklist.md).
 - As skills `termfy-cli`, `termfy-mcp`, `termfy-tui` e `termfy-config`.
@@ -43,20 +46,22 @@ Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negri
    Se tools ou screen faltarem na spec, revise com `termfy-spec` antes de
    adicioná-las. Não acrescente verbos por simetria.
 2. Extraia funções de domínio tipadas que CLI, MCP e TUI possam chamar.
-   Não faça a tool chamar `Command.run`, nem a screen executar a CLI em
+   Não faça a tool chamar o `run` do command, nem a screen executar a CLI em
    subprocesso. Formatação, confirmação e protocolo ficam nos adaptadores.
-3. Use `Command` para o agrupador e para cada subcommand. No agrupador,
-   declare `subcommands`; nas folhas, implemente `run` devolvendo
-   `{ data, text }` e `code` somente quando necessário. Use `error.usage`
-   para entrada inválida e os demais atalhos de `src/app/errors.ts` para
-   falhas previstas. Não chame `process.exit` nas funções compartilhadas.
+3. Use a definição de command do registry para o agrupador e para cada
+   subcommand. No agrupador, declare `subcommands`; nas folhas, implemente
+   `run` devolvendo `{ data, text }` e `code` somente quando necessário. Use
+   o atalho de erro usage para entrada inválida e os demais atalhos de erro
+   do kit para falhas previstas. Não encerre o processo nas funções
+   compartilhadas.
 4. Defina `description`, `examples` e `exitCodes` por verbo. Aplique defaults
-   em `run`, pois `OptionDefinition.default` não preenche `ctx.options`.
+   em `run`, pois o `default` da option não preenche as options recebidas.
    Não redeclare `--json`, que já é global. Leia os limites da spec.
-5. Registre cada tool com `server.registerTool`, schema Zod e
-   `.describe()` nos campos. Preencha `catalog.tools` com `name` e
-   `description`. Devolva `content` e `structuredContent` com os mesmos
-   dados normalizados. Converta `AppError` em `isError: true`, sem segredos.
+5. Registre cada tool no servidor MCP com schema de entrada validado e
+   descrição em cada campo. Acrescente `name` e `description` ao catálogo
+   de `mcp --list`. Devolva `content` e `structuredContent` com os mesmos
+   dados normalizados. Converta o erro de aplicação em `isError: true`, sem
+   segredos.
 6. Tools de gravação não abrem prompt de terminal. Declare o efeito na
    spec e na descrição. Se o contrato exigir confirmação ou `dryRun`,
    implemente-os explicitamente também na tool; não suponha que uma
@@ -68,53 +73,52 @@ Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negri
    cria pelo `ctx.prompt`, `return` abre o detalhe, `d` apaga com
    `ctx.confirm` e `danger: true`, `r` recarrega. Use `stateView` para os
    estados vazio, carregando e erro. Um clique na linha chama a mesma função
-   da ação. `mount` retorna um Renderable síncrono.
-8. Teste CLI em subprocesso, MCP com `Client` e TUI com
-   `createTestRenderer` e `mountTui`. Use `mockInput.pressKey` para a tecla
-   e `mockMouse` para o clique da mesma ação. Use fixtures locais controladas
-   e a mesma expectativa de domínio nos três modos.
+   da ação. `mount` retorna o elemento raiz da tela de forma síncrona.
+8. Teste CLI em subprocesso, MCP com o client do SDK e TUI no renderer de
+   teste com a TUI montada. Simule a tecla e o clique da mesma ação. Use
+   fixtures locais controladas e a mesma expectativa de domínio nos três
+   modos.
 
 ## Passos
 
 1. Rode `git status --short`. Relacione cada verbo e cada modo aos itens
    de Tasks e Tests da spec. Confira o contrato antes de gerar arquivos.
-2. Implemente as operações compartilhadas em módulo próprio sob `src/`,
-   separado dos adaptadores. Se houver HTTP, crie o client com `termfy-api`
-   e use o cofre e `SETTINGS_SCHEMA` conforme `termfy-config`.
-3. Crie `<resource>.ts` em `src/cli/commands/` usando
-   `template/command/example.ts` como modelo. Implemente o agrupador e
-   as folhas. Importe o agrupador e acrescente-o aos `subcommands` da raiz
-   em `src/cli/commands.ts`.
-4. Crie `<resource>.ts` em `src/mcp/tools/` usando
-   `template/tool/example.ts`. Registre as tools espelhadas e chame a
-   função de registro em `registerAll`, em `src/mcp/server.ts`.
-5. Crie `<resource>.ts` em `src/tui/screens/` usando
-   `template/screen/example.ts`. Registre a screen em
-   `src/tui/screens/index.ts`. Caso ela possa ser aba inicial, acrescente
-   seu id aos valores de `tui.initialTab` em `src/config/settings.ts`
-   e de `--tab` em `src/cli/commands/tui.ts`.
+2. Implemente as operações compartilhadas em módulo próprio no código do
+   binário, separado dos adaptadores. Se houver HTTP, crie o client com
+   `termfy-api` e use o cofre e o schema de settings conforme
+   `termfy-config`.
+3. Crie `<resource>` na pasta de commands usando o stub de command como
+   modelo. Implemente o agrupador e as folhas. Importe o agrupador e
+   acrescente-o aos `subcommands` da raiz no registro de commands.
+4. Crie `<resource>` na pasta de tools usando o stub de tool. Registre as
+   tools espelhadas e chame a função de registro no registro geral do
+   servidor MCP.
+5. Crie `<resource>` na pasta de telas usando o stub de tela. Registre a
+   screen no registro de telas. Caso ela possa ser aba inicial, acrescente
+   seu id aos valores de `tui.initialTab` no schema de settings e de
+   `--tab` no command `tui`.
 6. Em `mount`, devolva um contêiner síncrono. Carregue informações em
    `onEnter`, com estados de carregamento, vazio e erro. Capture rejeições e
    descarte respostas atrasadas após `onLeave`. Quando a coleção mudar,
    atualize a `table` com `setRows` e preserve a seleção. Confira a seleção
    antes de abrir o detalhe. A screen declara `icon`. Todo elemento clicável
-   chama a mesma função da ação. Em `compact`, uma visão por vez, com ação
-   de voltar.
+   chama a mesma função da ação. Em `compact`, mostre um detalhe curto abaixo
+   da lista ou uma visão por vez, com ação de voltar.
 7. Acrescente os testes às suítes dos três modos ou crie arquivos próprios
-   sob `tests/`. Cubra sucesso, validação, credencial ausente, falha de
-   serviço, lista vazia, navegação, clique e o efeito de cada verbo de
+   na pasta de testes. Cubra sucesso, validação, credencial ausente, falha
+   de serviço, lista vazia, navegação, clique e o efeito de cada verbo de
    gravação.
 8. Atualize `docs/cli.md`, `docs/mcp.md` e `docs/tui.md`. Se houver novas
    keys ou credenciais, atualize `docs/configuration.md`. Use `termfy-docs`
    para conferir a documentação embutida.
-9. Rode `bun run opencli`, `bun test`, `bun run typecheck` e
-   `bun run docs:check`. Confira `--help`, `--skill reference`,
-   `mcp --list` e os frames da screen.
+9. Regenere o OpenCLI e rode os testes, a conferência de tipos e a
+   conferência de docs. Confira `--help`, `--skill reference`, `mcp --list`
+   e os frames da screen.
 10. Marque `[x]` nos itens implementados e testados, editando o arquivo da
     spec em `specs/`. Não mexa na superfície do `CLISPEC.md` enquanto a
     spec está aberta: a família nova fica só na Surface da spec. Registre
     desvios em `## Notes` dela. Mantenha `in_progress` enquanto houver
-    entregas pendentes. Rode `bun run validate` após a atualização final.
+    entregas pendentes. Rode a validação completa após a atualização final.
     Com todos os itens marcados, feche a spec pelo ciclo de `termfy-spec`:
     faça a conferência manual descrita em `references/spec-contract.md`
     daquela skill, aplique a Surface às tabelas do `CLISPEC.md` e troque o
@@ -136,13 +140,6 @@ pendências sem marcar funcionalidades que ainda não foram testadas.
 
 ## Compatibilidade
 
-Starter kit a partir da v0.12.0 (screen da família com `table`, `stateView`,
-`ctx.confirm`, `ctx.prompt`, `ctx.layout()` e paleta de comandos; specs em
-Markdown puro, sem command `spec`). Referências existentes em
-`src/cli/registry.ts`, `src/cli/commands.ts`, `src/mcp/server.ts`,
-`src/tui/screen.ts`, `src/tui/components.ts`, `src/tui/screens/index.ts`,
-`src/config/settings.ts`, `src/cli/commands/tui.ts`,
-`template/command/example.ts`, `template/tool/example.ts`,
-`template/screen/example.ts`, `tests/cli.test.ts`, `tests/mcp.test.ts`,
-`tests/tui.test.ts` e `tests/tui-list.test.ts`. Os módulos por recurso
-são criados nas pastas existentes durante a implementação.
+A versão mínima do kit e os caminhos citados de cada linguagem estão em
+`references/<stack>/guide.md`. Os módulos por recurso são criados nas
+pastas existentes durante a implementação.

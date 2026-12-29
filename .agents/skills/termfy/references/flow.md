@@ -3,12 +3,12 @@
 | Estágio | Skill | Entra | Sai | Checkpoint |
 | --- | --- | --- | --- | --- |
 | 0. Diagnóstico | `termfy` | repositório | estágio atual | não |
-| 1. Identidade | `termfy-init`, `termfy-brand` | nome, título, descrição, autor, links, cores | `package.json`, manifest, tema | não (a identidade foi confirmada antes) |
+| 1. Identidade | `termfy-init`, `termfy-brand` | nome, título, descrição, autor, links, cores | metadados do binário, manifest, tema | não (a identidade foi confirmada antes) |
 | 2. Visão macro | `termfy-clispec` | frase da pessoa, respostas | `CLISPEC.md` com Purpose, Audiences, Out of scope, a Surface do esqueleto e os arquivos das specs iniciais em `specs/`, como `draft` | não (segue direto para a primeira spec) |
 | 3. Spec | `termfy-spec` ou `termfy-api-import` | spec da lista, respostas | `specs/NNNN-slug.md` com Goal, Behavior, Design, Surface, Tasks e Tests | **sim**, na primeira spec: aprovar visão macro, lista de specs, commands, screens, tools |
-| 4. Dados | `termfy-config` | keys e credenciais da spec | `SETTINGS_SCHEMA`, nomes de credenciais | não |
-| 5. Serviço externo | `termfy-api` | base URL, auth, endpoints | client da API em `src/` | não |
-| 6. Armazenamento | `termfy-database` | tabelas do Design, só quando a spec pede | migrations e repositórios em `src/` | não |
+| 4. Dados | `termfy-config` | keys e credenciais da spec | schema de settings, nomes de credenciais | não |
+| 5. Serviço externo | `termfy-api` | base URL, auth, endpoints | client da API no código do binário | não |
+| 6. Armazenamento | `termfy-database` | tabelas do Design, só quando a spec pede | migrations e repositórios no código do binário | não |
 | 7. Commands | `termfy-cli` ou `termfy-command-set` | itens de Surface | commands, testes, OpenCLI | não |
 | 8. MCP | `termfy-mcp` | commands prontos | tools, resources, prompts | não |
 | 9. TUI | `termfy-tui` | dados dos commands | screens | não |
@@ -38,8 +38,9 @@ Leia `CLISPEC.md` e o `Status:` de cada arquivo de `specs/`.
 ## O que relatar em cada marco
 
 Três linhas: o que ficou pronto (com o item marcado na spec), o que vem a
-seguir, e um comando para a pessoa experimentar agora
-(`bun run dev -- <command>`).
+seguir, e um comando para a pessoa experimentar agora (o binário em
+desenvolvimento com `<command>`, pela linha "Rodar em desenvolvimento" de
+[stacks.md](stacks.md)).
 
 ## Quando parar e perguntar
 

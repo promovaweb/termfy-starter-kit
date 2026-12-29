@@ -11,8 +11,9 @@ sem previsão na spec. Para MCP, use `orders_list`, `orders_show`,
 Exporte o agrupador como `ordersCommand` e a função de registro de tools
 como `registerOrdersTools`. A screen pode ser `ordersScreen` com id
 `orders`. Esses nomes são exemplos de novos identificadores do projeto.
-A forma dos objetos vem de `Command`, `Registrar` e `Screen`, declarados
-em `src/cli/registry.ts`, `src/mcp/server.ts` e `src/tui/screen.ts`.
+A forma dos objetos vem da definição de command, da função de registro de
+tools e do contrato de tela do kit; onde cada um é declarado está no guide
+da linguagem.
 
 ## Options e arguments
 
@@ -26,9 +27,9 @@ em `src/cli/registry.ts`, `src/mcp/server.ts` e `src/tui/screen.ts`.
 | payload | use campos tipados ou arquivo/stdin conforme a spec; nunca use arguments para tokens |
 | confirmação | implemente `--yes` somente quando previsto; a tool precisa de contrato próprio sem prompt |
 
-Use `ctx.options.limit`, `ctx.options.status` e `ctx.args`. O parser entrega
-strings para options com valor. Em MCP, Zod pode converter o contrato em
-números e enums validados; ambos os adaptadores devem chegar à mesma função
+Use as options `limit` e `status` e os arguments recebidos no contexto. O
+parser entrega strings para options com valor. Em MCP, o schema de entrada
+pode converter o contrato em números e enums validados; ambos os adaptadores devem chegar à mesma função
 com a mesma forma normalizada. `interactive: true` não verifica TTY sozinho.
 
 ## Dados por verbo
@@ -50,26 +51,27 @@ explícita. Use `nextCursor: null` no fim da lista. `created`, `updated` e
 API que aceite trabalho assíncrono com 202, modele o estado pendente na
 spec em vez de afirmar que a operação terminou.
 
-Não devolva `Response`, `Error` ou Renderable como `data`. A CLI monta
-`text` com `table`, `section` e `blocks` de `src/cli/format.ts`; a tool
+Não devolva resposta HTTP, objeto de erro ou elemento de tela como `data`.
+A CLI monta `text` com os helpers de tabela, seção e blocos do kit; a tool
 serializa o resultado e a screen usa os mesmos dados. Falha não vira lista
 vazia nem sucesso com campos obrigatórios ausentes.
 
 ## Exit codes e falhas
 
-Declare códigos por folha, sem presumir herança do agrupador. Use
-`ExitCode.CREDENTIALS` para token ausente, `ExitCode.CONFIG` para
-configuração inválida e `ExitCode.NETWORK_OR_API` para falha HTTP ou de
-transporte do client. `error.network` conserva o status remoto nos
+Declare códigos por folha, sem presumir herança do agrupador. Use o exit
+code de credenciais (4) para token ausente, o de configuração (3) para
+configuração inválida e o de rede ou API (5) para falha HTTP ou de
+transporte do client. O erro de rede conserva o status remoto nos
 `details`. Não remapeie silenciosamente um 404 remoto para código 6 se o
-client e a spec definem código 5. Use `ExitCode.NOT_FOUND` para uma ausência
+client e a spec definem código 5. Use o exit code de ausência (6) para uma ausência
 de domínio apenas quando esse contrato estiver definido e testado.
 
 A camada MCP não usa exit code de processo para uma falha de operação.
-Converta `AppError` em resposta com `isError: true`, texto útil e, quando
+Converta o erro de aplicação em resposta com `isError: true`, texto útil e, quando
 houver dados estruturados de erro, o mesmo objeto em `structuredContent`.
 Não exponha campos sensíveis dos `details`. Na screen, apresente o erro e
-uma ação de tentar novamente, sem deixar Promise rejeitada sem tratamento.
+uma ação de tentar novamente, sem deixar operação assíncrona rejeitada sem
+tratamento.
 
 ## Lista e detalhe na TUI
 
@@ -89,7 +91,7 @@ Declare as ações em `actions`, com `keys`, `description`, `icon` e `run`:
 mesma função da ação. Use `stateView` para os estados vazio, carregando e
 erro, com botão de tentar de novo.
 
-`mount(ctx)` retorna um Renderable síncrono. Carregue a coleção em
+`mount(ctx)` retorna o elemento raiz da tela de forma síncrona. Carregue a coleção em
 `onEnter(ctx)` e guarde uma geração de request ou mecanismo de cancelamento.
 Invalide a geração em `onLeave(ctx)` para impedir que uma resposta antiga
 altere uma screen que já saiu. Ao recarregar, atualize a `table` com

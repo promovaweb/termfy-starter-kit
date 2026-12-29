@@ -1,58 +1,44 @@
 # Migrations
 
+A estrutura de pastas, a forma de uma migration e o registro em cada
+linguagem estão em `references/<stack>/guide.md`, seção "Migrations".
+
 ## Onde ficam
 
-```text
-src/
-  db/
-    database.ts              openDatabase(), migrate(), migrationStatus()
-    migrations/
-      index.ts               registro em ordem; checkMigrations()
-      0001-create-orders.ts
-      0002-add-orders-status.ts
-    orders.ts                repositório da tabela orders
-```
+Dentro do código do binário, numa pasta `db`: o módulo de abertura do banco
+(abre, migra e informa o status), a pasta `migrations` com o registro em
+ordem e uma migration por arquivo (`0001-create-orders`,
+`0002-add-orders-status`) e um repositório por tabela (`orders`).
 
 O banco fica em `~/.<bin>/data.db`. `PRAGMA user_version` guarda a versão
-aplicada. Ao abrir, `openDatabase()` aplica as migrations com versão maior
-que a atual, cada uma na sua transação.
+aplicada. Ao abrir, a função de abertura aplica as migrations com versão
+maior que a atual, cada uma na sua transação.
 
 ## Forma de uma migration
 
-```ts
-import type { Migration } from "./index.ts";
+Cada migration declara `version`, `name` e o SQL `up`. A primeira do
+exemplo:
 
-export const createOrders: Migration = {
-  version: 1,
-  name: "create_orders",
-  up: `
-    CREATE TABLE orders (
-      id INTEGER PRIMARY KEY,
-      external_id TEXT NOT NULL UNIQUE,
-      total_cents INTEGER NOT NULL,
-      created_at TEXT NOT NULL
-    ) STRICT;
-    CREATE INDEX orders_created_at ON orders (created_at);
-  `,
-};
+```sql
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  external_id TEXT NOT NULL UNIQUE,
+  total_cents INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX orders_created_at ON orders (created_at);
 ```
 
-E no registro:
-
-```ts
-import { createOrders } from "./0001-create-orders.ts";
-import { addOrdersStatus } from "./0002-add-orders-status.ts";
-
-export const migrations: readonly Migration[] = checkMigrations([createOrders, addOrdersStatus]);
-```
+Com `version` 1 e `name` `create_orders`. O registro importa cada
+migration e passa a lista, em ordem, pela conferência de sequência.
 
 ## Regras
 
-- Versão igual ao número do arquivo, começando em 1, sem lacunas.
-  `checkMigrations()` recusa versão fora de sequência e SQL vazio.
+- Versão igual ao número do arquivo, começando em 1, sem lacunas. A
+  conferência do registro recusa versão fora de sequência e SQL vazio.
 - Arquivo em kebab-case depois do número e `name` com as mesmas palavras
   em snake_case, em inglês, descrevendo a mudança:
-  `0002-add-orders-status.ts` com `name: "add_orders_status"`.
+  `0002-add-orders-status` com `name: "add_orders_status"`.
 - Tabelas `STRICT`, ids `INTEGER PRIMARY KEY`, datas em `TEXT` ISO 8601,
   dinheiro em inteiro de centavos, booleanos em `INTEGER` 0 ou 1.
 - Migration publicada em release não muda. Para alterar uma tabela,
@@ -62,8 +48,8 @@ export const migrations: readonly Migration[] = checkMigrations([createOrders, a
     copie os dados, apague a antiga e renomeie, tudo na mesma migration.
 - Antes de publicar, uma migration ainda não lançada pode ser corrigida.
   Depois da release, nunca.
-- Import estático no `index.ts`. O build embute os arquivos no
-  executável; ler `.sql` do disco quebra o binário instalado.
+- Import estático no registro. O build embute os arquivos no executável;
+  ler `.sql` do disco quebra o binário instalado.
 - Sem dados de exemplo nas migrations. Dados iniciais que o binário precisa
   para funcionar entram como migration própria e explícita.
 
@@ -92,14 +78,14 @@ sem spec aberta que a mude, é divergência a corrigir antes de fechar.
 
 ## Backup antes de migrar
 
-Não há rollback. Quando o banco já tem schema e há migrations pendentes,
-`migrate()` copia o arquivo com `VACUUM INTO` para
+Não há rollback. Quando o banco já tem schema e há migrations pendentes, a
+migração copia o arquivo com `VACUUM INTO` para
 `data.db.v<versão anterior>.bak` antes de aplicar. Para voltar, a pessoa
 fecha o binário e substitui `data.db` pelo backup.
 
 ## Banco mais novo que o binário
 
-Se `user_version` for maior que a última versão conhecida, `migrate()`
+Se `user_version` for maior que a última versão conhecida, a migração
 recusa com exit code 3 e pede para atualizar o binário. Isso impede que uma
 versão antiga grave sobre um schema que ela não conhece.
 
@@ -112,7 +98,7 @@ aplica as pendentes. Os dois aceitam `--json`.
 ## Teste das migrations
 
 - Banco `:memory:` do zero chega à última versão.
-- Rodar `migrate()` de novo não muda nada.
+- Rodar a migração de novo não muda nada.
 - `user_version` maior que a última versão é recusado.
 - Com dados na versão anterior, a migration nova preserva as linhas
   (insira na versão N-1, aplique a N e confira).

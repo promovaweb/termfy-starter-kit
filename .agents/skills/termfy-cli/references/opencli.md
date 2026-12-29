@@ -2,12 +2,15 @@
 
 A OpenCLI Specification (<https://opencli.org>) descreve a interface de um CLI
 em JSON para que pessoas e máquinas saibam invocá-lo sem ler o código. O
-Termfy gera esse documento a partir do registro de comandos
-(`src/cli/opencli.ts`) e o expõe de três formas:
+Termfy gera esse documento a partir do registro de comandos e o expõe de
+três formas:
 
 - `<bin> --opencli` imprime o JSON;
-- `bun run opencli` grava `docs/opencli.json`;
-- `bun run opencli:check` falha quando o arquivo divergir do registro.
+- o comando de geração do kit grava `docs/opencli.json`;
+- a conferência do kit falha quando o arquivo divergir do registro.
+
+O gerador e os dois comandos de cada linguagem estão em `bun/guide.md`
+(seção "OpenCLI") e em `../../termfy/references/stacks.md`.
 
 ## Mapeamento
 

@@ -28,3 +28,9 @@ jobs:
 
       - name: Validar projeto
         run: bun run validate
+
+      # Um projeto criado pelo template troca de nome antes de tudo: os testes
+      # não podem depender da identidade do kit.
+      - name: Testar um projeto renomeado
+        if: github.repository == 'promovaweb/termfy-starter-kit-bun'
+        run: bun run init -- --name notes --title Notes && bun test

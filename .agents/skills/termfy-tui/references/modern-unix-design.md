@@ -10,7 +10,7 @@ toda tela porque o espaçamento sai de tokens, como as cores.
 Esquema ilustrativo com rótulos traduzidos; a interface do binário usa inglês.
 
 ```text
-  ▌ Título  v<version>                               linux-x64 · Bun 1.4.4
+  ▌ Título  v<version>                               linux-x64 · <runtime>
 
    1 ⌂ Overview    2 ⚙ Settings    3 ◈ Credentials    4 ≡ Docs    5 ℹ About
    ━━━━━━━━━━━━
@@ -39,7 +39,8 @@ Esquema ilustrativo com rótulos traduzidos; a interface do binário usa inglês
 
 ## Espaçamento
 
-Os tokens vivem em `src/tui/spacing.ts` e chegam à tela por `ctx.space`.
+Os tokens vivem no arquivo de espaçamento do kit e chegam à tela por
+`ctx.space`.
 Nenhuma screen escreve margem, padding ou gap com número solto.
 
 | Token | wide e medium | compact | Uso |
@@ -77,14 +78,14 @@ Papéis:
 
 O tema `terminal` não guarda cor: cada papel é uma referência à paleta do
 terminal ou ao texto e fundo padrão. A identidade de cor da marca, nesse
-tema, é a escolha do slot ANSI em `DEFAULT_TERMINAL_SLOTS`. Não coloque hex
+tema, é a escolha do slot ANSI na tabela de slots padrão do tema. Não coloque hex
 no tema `terminal`.
 
 O padrão de `tui.theme` é `terminal` em todo binário derivado. Um token novo
-existe na paleta do terminal. No `terminal`, ele aponta para
-`RGBA.fromIndex(slot)`, `RGBA.defaultForeground()` ou
-`RGBA.defaultBackground()`. A escolha de slot conforme as cores reais fica em
-`chooseTerminalSlots`, nunca numa screen.
+existe na paleta do terminal. No `terminal`, ele aponta para um slot
+ANSI, para o texto padrão ou para o fundo padrão do terminal. A escolha de
+slot conforme as cores reais fica na função de escolha de slots do tema,
+nunca numa screen.
 
 Confira o contraste entre `text` e `surface` em terminais claros e escuros.
 
@@ -114,12 +115,12 @@ Confira o contraste entre `text` e `surface` em terminais claros e escuros.
 
 ## Checklist de revisão
 
-- [ ] Nenhuma cor literal fora de `src/tui/theme.ts`.
-- [ ] Nenhum `console.log`.
+- [ ] Nenhuma cor literal fora do arquivo de tema.
+- [ ] Nenhuma escrita direta em stdout.
 - [ ] Barra inferior lista as ações da tela.
 - [ ] Toda ação tem tecla e clique. O clique chama a mesma função.
 - [ ] Abas com número e ícone.
-- [ ] Sem glifo fixo fora de `src/tui/icons.ts`.
+- [ ] Sem glifo fixo fora do arquivo de ícones.
 - [ ] Frame de teste em 80×24 e 120×32 sem texto cortado em rótulos.
 - [ ] Margens, paddings e gaps vêm de `ctx.space`, sem número solto.
 - [ ] Linha vazia entre abas, conteúdo e barra no layout médio e largo.
