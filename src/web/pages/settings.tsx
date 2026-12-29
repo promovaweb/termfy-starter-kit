@@ -141,7 +141,7 @@ function PublicAddressCard({
                 if (error) setError(null);
               }}
               aria-invalid={Boolean(error)}
-              className="flex-1 font-mono text-code"
+              className="font-mono text-code sm:flex-1"
             />
             <div className="flex flex-wrap items-center gap-2">
               <Button

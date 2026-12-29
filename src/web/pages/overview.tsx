@@ -98,20 +98,20 @@ export function OverviewPage() {
     >
       {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
       {!data ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-28" />
           ))}
         </div>
       ) : (
         <>
-          <motion.div variants={listParent} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <motion.div variants={listParent} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Metric icon={Wrench} label="Tools" value={data.counts.tools} href="/tools" hint={`${data.counts.resources} resources · ${data.counts.prompts} prompts`} />
             <Metric icon={KeyRound} label="API tokens" value={data.auth.apiTokens} href="/tokens" hint="for agents and automations" />
             <Metric icon={AppWindow} label="Connected apps" value={data.auth.connectedClients} href="/apps" hint={`${data.auth.oauthClients} registered`} />
             <Metric icon={LockKeyhole} label="Credentials" value={data.counts.credentials} href="/credentials" hint="encrypted in the vault" />
           </motion.div>
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Connect data={data} />
             <Card className="flex min-w-0 flex-col gap-4 p-5">
               <div className="flex items-center justify-between gap-2">

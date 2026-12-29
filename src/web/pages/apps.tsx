@@ -50,7 +50,7 @@ export function AppsPage() {
           action={<Button asChild variant="primary"><Link href="/">See how to connect</Link></Button>}
         />
       ) : (
-        <motion.ul variants={listParent} initial="hidden" animate="show" className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+        <motion.ul variants={listParent} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {data.map((client) => (
             <motion.li key={client.clientId} variants={listItem}>
               <Card className="flex h-full flex-col gap-3 p-4">

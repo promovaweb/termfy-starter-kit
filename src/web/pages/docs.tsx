@@ -18,8 +18,8 @@ export function DocsPage() {
       {!data ? (
         <Skeleton className="h-96" />
       ) : (
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_16rem]">
-          <article>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_16rem]">
+          <article className="min-w-0">
             <Markdown text={data.markdown} />
           </article>
           <nav aria-label="On this page" className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] flex-col gap-1 overflow-y-auto text-meta xl:flex">

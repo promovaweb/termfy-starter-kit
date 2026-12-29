@@ -102,7 +102,7 @@ function ResponsePanel({ response }: { response: ConsoleResponse }) {
           <pre tabIndex={0} className="max-h-[32rem] overflow-auto rounded-md border border-border bg-muted/60 p-3 font-mono text-code break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-ring">{response.text || "(empty body)"}</pre>
         </TabsContent>
         <TabsContent value="headers">
-          <dl className="grid gap-x-6 gap-y-1 font-mono text-code sm:grid-cols-[max-content_minmax(0,1fr)]">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-1 font-mono text-code sm:grid-cols-[max-content_minmax(0,1fr)]">
             {response.headers.map(([name, value]) => (
               <div key={name} className="contents">
                 <dt className="text-muted-foreground">{name}</dt>
@@ -196,9 +196,9 @@ export function ConsolePage() {
   return (
     <Page title="API console" description="Try the HTTP API of this server. Every route and every tool shows up here, and the calls are real: they change real data.">
       {error ? <ErrorBanner message={error} onRetry={reload} /> : null}
-      {!data && !error ? <div className="grid gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]"><Skeleton className="h-96" /><Skeleton className="h-96" /></div> : null}
+      {!data && !error ? <div className="grid grid-cols-1 gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]"><Skeleton className="h-96" /><Skeleton className="h-96" /></div> : null}
       {data && selected ? (
-        <div className="grid items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
           <OperationList operations={operations} selected={selected.id} onSelect={select} />
           <div className="flex min-w-0 flex-col gap-4">
             <Card className="p-4">
@@ -213,7 +213,7 @@ export function ConsolePage() {
                   <Button type="submit" variant="primary" loading={busy}><Send aria-hidden /> Send</Button>
                 </div>
                 {names.length ? (
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {names.map((name) => (
                       <Field key={name} label={name} htmlFor={`param-${name}`}>
                         <Input id={`param-${name}`} value={params[name] ?? ""} onChange={(e) => setParams((p) => ({ ...p, [name]: e.target.value }))} className="font-mono text-code" />
@@ -221,7 +221,7 @@ export function ConsolePage() {
                     ))}
                   </div>
                 ) : null}
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label="Sign as" htmlFor="console-auth">
                     <Select id="console-auth" value={authKind} onValueChange={(v) => setAuthKind(v as ConsoleAuth["kind"])} options={[{ value: "session", label: "My session" }, { value: "token", label: "API token" }, { value: "none", label: "Nobody" }]} />
                   </Field>

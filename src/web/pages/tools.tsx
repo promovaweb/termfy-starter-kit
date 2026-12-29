@@ -137,13 +137,13 @@ export function ToolsPage() {
         <Input aria-label="Filter tools" placeholder="Filter by name or description" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
       </div>
       {!data ? (
-        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-28" />)}
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState icon={Wrench} title="No tool matches" description="Change the filter to see every tool." action={<Button onClick={() => setQuery("")}>Clear filter</Button>} />
       ) : (
-        <motion.ul variants={listParent} initial="hidden" animate="show" className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <motion.ul variants={listParent} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {filtered.map((tool) => (
             <motion.li key={tool.name} variants={listItem}>
               <Card className="flex h-full flex-col gap-3 p-4 transition-[border-color] hover:border-primary/40">

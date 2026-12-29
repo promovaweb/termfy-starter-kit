@@ -4,6 +4,12 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.6] - 2026-12-29
+
+### Corrigido
+
+- No celular, as páginas Docs e Connected apps cortavam o conteúdo à direita, e o campo do endereço público em Settings aparecia achatado.
+
 ## [1.3.5] - 2026-12-29
 
 ### Segurança
