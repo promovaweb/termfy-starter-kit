@@ -65,7 +65,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    Não declare a entrega aprovada enquanto faltar confirmação essencial.
 8. Faça a conferência manual do `CLISPEC.md` e das specs contra o código,
    conforme `references/checklist.md`: Surface contra registry, screens,
-   servidor MCP, schema de settings e `docs/cli.md`; cada credencial lida
+   servidor MCP, páginas e rotas do modo web, schema de settings e `docs/cli.md`; cada credencial lida
    do cofre pelo código contra Credentials; as tabelas das
    migrations contra `### Storage`; o índice contra os arquivos de `specs/`.
    Cada divergência é achado.
@@ -75,7 +75,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 1. Rode `git status --short`, leia o diff e fixe os arquivos e itens sob revisão.
 2. Execute as consultas de `references/checklist.md`, registrando comandos,
    exit codes e testes relacionados a cada item concluído.
-3. Confira o código alcançado por CLI, MCP e TUI, além das linhas alteradas.
+3. Confira o código alcançado por CLI, MCP, TUI e modo web, além das linhas alteradas.
    Inspecione cada candidato apontado pelas buscas.
 4. Classifique os achados com `references/severity.md` e proponha a menor
    correção suficiente, sem executá-la.

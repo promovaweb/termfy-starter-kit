@@ -165,6 +165,13 @@ tamanhos do renderer de teste.
   aceito e negado, `prompt` com `validate`, a paleta, o clique na linha de
   `table` e o segredo fora do frame.
 
+## Modo web
+
+Confira que toda tool que grava declara as `annotations` e recusa um token
+com apenas `read`, que cada rota nova exige login e escopo, e que nenhuma
+resposta traz valor de credencial. Páginas novas precisam caber em 360, 768 e
+1280 px, sem conteúdo cortado.
+
 ## Documentação e idioma
 
 Rode a conferência de docs e as buscas de termos vetados em `docs/` e de

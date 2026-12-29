@@ -20,19 +20,23 @@ Complementa o `SKILL.md` com os comandos e caminhos do
 
 3. Regenere o OpenCLI com `make opencli`. Os metadados ficam em `termfy.toml`
    e o caminho do módulo em `go.mod`.
-4. Identidade nos modos do binário (o kit Go v0.1.0 não possui modo web):
+4. Identidade nos modos do binário:
 
    ```bash
    go run . --version
    go run . about --json
    go run . mcp --list
+   go run . serve --port 0
    ```
+
+   O `serve` imprime o endereço; abra `/healthz` nele e encerre com `Ctrl+C`.
 
    Sem TTY, use os testes de TUI em `internal/tui/shell_test.go`, que montam
    a interface pelo harness de teste em memória.
 
 5. `make validate` encadeia `fmt`, `vet`, `test`, `test-template`,
-   `docs-check`, `skills-check`, `agents-check`, `opencli-check` e `build`.
+   `docs-check`, `skills-check`, `agents-check`, `opencli-check`,
+   `web-check` e `build`.
 
 ## Manutenção das skills
 
@@ -79,7 +83,8 @@ Complementa o `SKILL.md` com os comandos e caminhos do
 ## Compatibilidade
 
 Starter kit Go a partir da v0.1.0: specs em Markdown puro, sem command
-`spec`, sem `CLISPEC.md` nem `specs/` iniciais e sem modo web. Os caminhos
+`spec`, sem `CLISPEC.md` nem `specs/` iniciais. O modo web existe a partir
+da v0.2.0. Os caminhos
 citados (`tools/init/main.go`, `docs/customize-template.md`,
 `internal/tui/shell_test.go`, `internal/cli/commands/cli_test.go`) existem
 nessa faixa.

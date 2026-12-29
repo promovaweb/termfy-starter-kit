@@ -59,7 +59,8 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 6. Use o driver SQLite que o runtime do kit já traz; não acrescente driver
    ou ORM às dependências.
 7. SQL só nos repositórios (`db/<resource>` dentro do código do binário),
-   com statements preparados e parâmetros nomeados. Commands, tools e
+   com statements preparados e valores sempre vinculados por parâmetro, na
+   sintaxe do guide da linguagem. Commands, tools e
    screens chamam as funções do repositório; nenhum deles monta SQL.
 8. Segredos nunca vão para o banco; ficam no cofre.
 9. Erros do SQLite viram erro de aplicação: CONFIG (3) para banco ilegível
@@ -82,14 +83,14 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    que ela pede armazenamento, que Surface lista as tabelas com as colunas
    e que o Design descreve a migration. Se faltar,
    volte à `termfy-spec`.
-2. Na primeira vez no projeto: copie o stub de abertura do banco e o
-   registro de migrations para a pasta `db` do código, ajustando os imports.
+2. Na primeira vez no projeto: copie para a pasta `db` do código os stubs de
+   abertura do banco e de migrations listados no guide da linguagem.
    Não copie a migration de exemplo de notes se a spec não pedir essa
    tabela; comece a lista com a primeira migration da spec.
-3. O registro copiado importa a migration de exemplo de notes. Troque esse
-   import e a lista pela primeira migration da spec.
+3. Retire a migration de exemplo de notes do lugar que o guide indica
+   e deixe a primeira migration da spec como a única da lista.
 4. Crie a migration da spec em `db/migrations/NNNN-<name>`, com a próxima
-   versão, e registre-a no índice.
+   versão, e registre-a quando o guide pedir.
 5. Crie o repositório de cada tabela em `db/<resource>`, a partir do stub
    de repositório.
 6. Quando a spec pedir `db status` e `db migrate`, copie o stub do command

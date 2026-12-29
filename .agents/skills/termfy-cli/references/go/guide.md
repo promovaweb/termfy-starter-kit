@@ -14,8 +14,8 @@ e os comandos do `termfy-starter-kit-go`. As seções seguem a ordem da skill.
    `app.ErrConfig`, `app.ErrCredentials`, `app.ErrNetwork`,
    `app.ErrNotFound` e `app.ErrPermission`. Nunca chame `os.Exit` dentro de
    um comando.
-2. Leia segredos com `cli.ReadSecret(label)` ou `--stdin` e grave com
-   `config.SetCredential()`. Para consumir uma API, chame
+2. Leia segredos com `cli.ReadSecret(label, ctx.Stdin, ctx.StderrRaw)` ou
+   `--stdin` e grave com `config.SetCredential()`. Para consumir uma API, chame
    `config.GetCredential(name)`.
 3. Progresso e avisos vão para `ctx.Stderr`.
 4. A verificação de ambiente fica em `internal/cli/commands/doctor.go`.

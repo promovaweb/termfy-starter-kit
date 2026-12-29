@@ -1,6 +1,6 @@
 ---
 name: termfy-test
-description: Escreve e mantém testes para CLI, MCP, TUI e configuração do Termfy a partir dos itens de Tests da spec aberta, antes de concluir suas entregas.
+description: Escreve e mantém testes para CLI, MCP, TUI, modo web e configuração do Termfy a partir dos itens de Tests da spec aberta, antes de concluir suas entregas.
 ---
 
 # Testar os modos do binário
@@ -29,7 +29,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
   escrever. Leia o código alterado antes de escolher os casos. Uma
   funcionalidade fora da spec precisa passar por `termfy-spec` antes de ser
   implementada.
-- Os testes de CLI, MCP, TUI ou configuração do kit, conforme a área,
+- Os testes de CLI, MCP, TUI, web ou configuração do kit, conforme a área,
   listados no guide da linguagem.
 - [patterns.md](references/patterns.md) para copiar o exemplo do modo usado.
 - [coverage.md](references/coverage.md) para conferir a cobertura da entrega.
@@ -60,7 +60,12 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 7. Feche subprocessos, clientes e renderers mesmo quando uma assertion falhar.
    Remova apenas a pasta temporária criada pelo teste. Casos que mudam as
    variáveis de ambiente do processo não rodam em paralelo.
-8. Não enfraqueça uma assertion para obter verde. Se o contrato falhar,
+8. No modo web, teste a API pelo servidor real numa pasta temporária: sem
+   login (401), sem o escopo exigido (403), entrada inválida e sucesso. Tool
+   que grava recusa um token com apenas `read`. Confira cada página nova no
+   navegador em 360, 768 e 1280 px, sem conteúdo cortado nem erro no console.
+   Os comandos estão no guide da `termfy-web`.
+9. Não enfraqueça uma assertion para obter verde. Se o contrato falhar,
    descreva a falha; altere produção apenas quando isso fizer parte do pedido.
 
 ## Passos

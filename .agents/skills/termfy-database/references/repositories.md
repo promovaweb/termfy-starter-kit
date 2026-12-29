@@ -21,8 +21,8 @@ SELECT id, external_id, total_cents, created_at FROM orders ORDER BY created_at 
 - A função recebe o banco aberto. Isso permite testar com um banco em
   memória (`:memory:`) e reaproveitar a conexão num command que faz várias
   operações.
-- Statements preparados com parâmetros nomeados (`$limit`). Nunca
-  concatene valores no SQL.
+- Statements preparados com valores vinculados, na sintaxe do guide da linguagem.
+  Nunca concatene valores no SQL.
 - Linhas em snake_case viram objetos em camelCase, com tipos declarados.
 - Linha ausente: erro de aplicação NOT_FOUND (6) com o id na mensagem.
 - Várias escritas que precisam acontecer juntas vão numa transação.

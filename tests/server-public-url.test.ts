@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createTestRenderer } from "@opentui/core/testing";
-import { parseManifestLinks } from "../src/app/manifest.ts";
+import { manifest, parseManifestLinks } from "../src/app/manifest.ts";
 import { setupCode } from "../src/auth/index.ts";
 import { HOME_VARIABLE, MASTER_KEY_VARIABLE } from "../src/config/paths.ts";
 import { getPath, readSettings, setPath, writeSettings } from "../src/config/settings.ts";
@@ -68,7 +68,7 @@ describe("manifest links and /api/v1/about", () => {
   test("GET /api/v1/about returns links", async () => {
     const { local } = await boot();
     const about = (await (await fetch(`${local}/api/v1/about`)).json()) as { links: Array<{ label: string; url: string }> };
-    expect(about.links.map((l) => l.label)).toEqual(["Promovaweb", "Discord", "WhatsApp"]);
+    expect(about.links.map((l) => l.label)).toEqual(manifest.links.map((l) => l.label));
   });
 });
 

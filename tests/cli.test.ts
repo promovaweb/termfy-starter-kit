@@ -202,13 +202,12 @@ describe("cli", () => {
     expect(asJson.code).toBe(0);
     const data = JSON.parse(asJson.stdout).data;
     expect(Array.isArray(data.links)).toBe(true);
-    expect(data.links.map((l: { label: string }) => l.label)).toEqual(["Promovaweb", "Discord", "WhatsApp"]);
+    expect(data.links.map((l: { label: string }) => l.label)).toEqual(manifest.links.map((l) => l.label));
     expect(data.links.every((l: { url: string }) => l.url.startsWith("https://"))).toBe(true);
 
     const asText = await run(["about"]);
     expect(asText.code).toBe(0);
-    expect(asText.stdout).toContain("Promovaweb");
-    expect(asText.stdout).toContain("https://promovaweb.com/discord");
+    for (const link of manifest.links) expect(asText.stdout).toContain(link.url);
   });
 
   test("config set rejects invalid server.public_url and normalizes valid values", async () => {

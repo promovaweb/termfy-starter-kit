@@ -102,8 +102,14 @@ func itemsToolDefs() []toolDef {
   `StructuredContent` com a mesma carga.
 - `errorResult(message)` devolve `IsError: true` sem vazar stack trace nem
   detalhes internos. Não devolva `err.Error()` bruto sem revisão.
-- Por padrão `NewServer` define `ReadOnlyHint: true`. Se uma nova tool
-  fizer escrita, declare as `Annotations` adequadas na `toolDef`.
+- Toda `toolDef` declara o campo `annotations`. Tool que só lê usa
+  `annotations: readOnly()`. Tool que grava usa
+  `&mcp.ToolAnnotations{IdempotentHint: true}` quando repetir não muda o
+  resultado, e `DestructiveHint` (ponteiro para `bool`) quando apaga dados.
+  Sem `annotations`, a tool conta como escrita, e o modo web exige `write`.
+  O campo existe a partir da v0.2.1. Em projeto criado de versão anterior,
+  leve essa mudança de `internal/mcpserver/server.go` antes de criar uma tool
+  que grava: ali, toda tool sai como somente leitura.
 
 ## Resources e prompts
 

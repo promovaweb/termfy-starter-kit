@@ -86,4 +86,4 @@ reescritas e os comandos de validação executados.
 A versão mínima do kit de cada linguagem e os comandos citados estão em
 `../termfy/references/stacks.md`. Caminhos comuns citados:
 `docs/README.md`, `docs/cli.md`, `docs/tui.md`, `docs/mcp.md`,
-`docs/configuration.md`, `docs/exit-codes.md` e `docs/opencli.json`.
+`docs/web.md`, `docs/configuration.md`, `docs/exit-codes.md` e `docs/opencli.json`.

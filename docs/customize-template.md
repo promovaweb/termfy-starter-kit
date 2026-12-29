@@ -65,6 +65,7 @@ Elas ensinam um agente a evoluir o projeto:
 | `termfy-cli` | commands, options, saída texto/JSON, exit codes e OpenCLI |
 | `termfy-tui` | screens, componentes, tema e o visual modern unix |
 | `termfy-mcp` | tools, resources, prompts e testes com o Inspector |
+| `termfy-web` | páginas, API, escopos e OAuth do modo web |
 | `termfy-config` | settings, credenciais, master key e variáveis |
 | `termfy-database` | banco SQLite com migrations, só quando a pessoa pede |
 | `termfy-test` | testes de CLI, MCP, TUI e config |

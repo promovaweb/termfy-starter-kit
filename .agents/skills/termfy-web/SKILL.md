@@ -67,7 +67,9 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    outra biblioteca de interface e nenhum recurso carregado de outro
    servidor: a política de segurança da página recusa.
 8. **Layout fluido.** A página funciona de 360 px a telas largas, sem rolagem
-   horizontal. Tabela larga rola dentro do próprio quadro ou vira lista.
+   horizontal. Tabela larga rola dentro do próprio quadro ou vira lista. Toda
+   grade começa com uma coluna (`grid-cols-1`) antes das variantes `sm:` e
+   `lg:`: sem ela, um texto longo alarga a coluna e a página corta o resto.
 9. **Teclado e leitor de tela.** Todo controle tem nome acessível e foco
    visível; diálogo prende o foco, fecha com `Esc` e o devolve.
 10. **Ação que apaga ou altera em massa pede confirmação**, com o nome do

@@ -4,6 +4,17 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.7] - 2026-12-29
+
+### Corrigido
+
+- Os testes de links seguem o manifesto do projeto e passam em projetos criados com `--no-links`.
+- A tabela de skills em `docs/customize-template.md` inclui a `termfy-web`.
+
+### Alterado
+
+- Skills do Termfy 0.19.0.
+
 ## [1.3.6] - 2026-12-29
 
 ### Corrigido

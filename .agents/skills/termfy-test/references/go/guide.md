@@ -36,6 +36,11 @@ O helper de atalho citado na introdução é `tui.ShortcutBadge(ctx.Theme(), key
    testes in-process de config e TUI, use `t.Setenv`, que restaura tudo ao
    encerrar.
 7. Não use `t.Parallel()` em testes que chamam `t.Setenv`.
+8. Não fixe quantidade de commands nem posição de abas: compare com
+   `commands.Root().Subcommands` e use `tabKey(t, "<id>")` nos testes da TUI.
+9. Pacote novo que lê ou grava em `~/.<bin>/` ganha um `main_test.go` com
+   `TestMain`, no modelo de `internal/auth/main_test.go`. Ele aponta a pasta
+   de dados para uma temporária, e nenhum teste toca a pasta real de quem roda.
 
 ## Passos
 
@@ -53,6 +58,9 @@ O helper de atalho citado na introdução é `tui.ShortcutBadge(ctx.Theme(), key
 - Screen: cada `tui.Action` testada por tecla (`h.key`) e por clique
   (`h.clickText` ou `h.click`), além de `Tab`/`Shift+Tab` e das três
   larguras (`60×16`, `80×24`, `120×32`).
+- Web: `server.NewContext` e `server.NewHandler` sobre `httptest`, no modelo
+  de `internal/server/server_test.go`; páginas novas entram em
+  `web/tests/browser.mjs` (`node web/tests/browser.mjs`).
 - Configuração: padrões de `settingsSchema`, conversão em `ConvertValue`,
   migração de `settings.json` legado e `config.GetCredential` para nome
   existente e ausente.

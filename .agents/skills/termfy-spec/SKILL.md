@@ -15,7 +15,7 @@ Uma spec define duas coisas: como o binário vai funcionar depois da
 mudança (`## Behavior` e `## Surface`) e como o código deve ser feito
 (`## Design`). `## Tasks` e `## Tests` transformam isso em entregas
 verificáveis. As skills `termfy-cli`, `termfy-tui`, `termfy-mcp`,
-`termfy-config`, `termfy-api` e `termfy-database` leem a spec antes de
+`termfy-config`, `termfy-api`, `termfy-database` e `termfy-web` leem a spec antes de
 tocar no código e marcam os itens conforme avançam.
 
 Os dois documentos são Markdown puro, sem front matter, schema ou IDs de
@@ -71,7 +71,7 @@ e edita os arquivos diretamente.
 8. `## Tasks` tem um item por entrega, em checkbox GFM (`- [ ]`), com a
    tag da skill responsável no fim (`#termfy-cli`, `#termfy-tui`,
    `#termfy-mcp`, `#termfy-config`, `#termfy-api`, `#termfy-database`,
-   `#termfy-docs`). `## Tests` tem um item por teste de aceite, escrito
+   `#termfy-web`, `#termfy-docs`). `## Tests` tem um item por teste de aceite, escrito
    como comando e resultado esperado. Cada item de Surface aparece pelo
    nome no texto de ao menos uma tarefa ou teste. Item novo entra no fim
    da seção.
