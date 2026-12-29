@@ -11,7 +11,7 @@ import { clearAuth, loadAuth } from "./store.ts";
 import { checkApiToken } from "./tokens.ts";
 
 export * from "./contract.ts";
-export { createUser, setPassword, removeUser, listUsers, verifyLogin, createSession, readSession, setupCode, consumeSetupCode, isValidUsername, generatePassword, PASSWORD_MIN, GENERATED_PASSWORD_LENGTH, SESSION_SECONDS } from "./users.ts";
+export { checkNewUser, createUser, setPassword, removeUser, listUsers, verifyLogin, createSession, readSession, setupCode, consumeSetupCode, isValidUsername, generatePassword, PASSWORD_MIN, GENERATED_PASSWORD_LENGTH, SESSION_SECONDS } from "./users.ts";
 export { createApiToken, rotateApiToken, listApiTokens, revokeApiToken, normalizeScopes } from "./tokens.ts";
 export {
   oauthRoutes,

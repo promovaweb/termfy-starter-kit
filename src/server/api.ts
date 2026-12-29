@@ -10,6 +10,7 @@ import {
   authSummary,
   consumeSetupCode,
   createApiToken,
+  checkNewUser,
   createSession,
   createUser,
   listApiTokens,
@@ -127,6 +128,7 @@ export async function handleApi(request: Request, url: URL, ctx: ServerContext, 
     const wait = setupLimiter.hit(address);
     if (wait) throw tooMany(wait);
     const body = await readJson(request, SetupBody);
+    checkNewUser(body.username, body.password);
     if (!consumeSetupCode(body.setupCode)) throw new HttpError(401, "invalid_setup_code", `Wrong setup code. It is printed by "${manifest.bin} serve" in the terminal.`);
     const user = createUser(body.username, body.password);
     return json({ authenticated: true, username: user.username, needsSetup: false } satisfies SessionResponse, 201, { "set-cookie": sessionCookie(createSession(user.username), ctx) });

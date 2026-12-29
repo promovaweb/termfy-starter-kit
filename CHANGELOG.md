@@ -4,6 +4,12 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-29
+
+### Corrigido
+
+- Uma senha curta ou um nome de usuário inválido no primeiro acesso não gasta mais o código de setup. Antes, era preciso reiniciar o `serve` para receber outro.
+
 ## [1.3.2] - 2026-12-29
 
 ### Segurança

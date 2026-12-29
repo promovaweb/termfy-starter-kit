@@ -55,11 +55,16 @@ export function listUsers(): UserInfo[] {
   return loadAuth().users.map(info);
 }
 
+/** Validates a new account, so the setup form can refuse it before spending the one-time code. */
+export function checkNewUser(username: string, password: string): void {
+  if (!isValidUsername(username.trim().toLowerCase())) throw error.usage("Use 2 to 32 lower-case letters, digits, dot, hyphen or underscore for the username.");
+  checkPassword(password);
+}
+
 /** Creates a web user; fails when the username is taken. */
 export function createUser(username: string, password: string): UserInfo {
   const name = username.trim().toLowerCase();
-  if (!isValidUsername(name)) throw error.usage("Use 2 to 32 lower-case letters, digits, dot, hyphen or underscore for the username.");
-  checkPassword(password);
+  checkNewUser(name, password);
   const passwordHash = Bun.password.hashSync(password, { algorithm: "argon2id" });
   return mutateAuth((state) => {
     if (state.users.some((u) => u.username === name)) throw error.usage(`User "${name}" already exists. Change the password with: server user set ${name}`);

@@ -78,9 +78,12 @@ describe("setup and session", () => {
   });
 
   test("wrong setup code is refused, right one creates the user", async () => {
+    const code = setupCode();
     const wrong = await api("/api/v1/setup", { method: "POST", json: { setupCode: "WRONG", username: "admin", password: "correct horse battery" } });
     expect(wrong.status).toBe(401);
-    const ok = await api("/api/v1/setup", { method: "POST", json: { setupCode: setupCode(), username: "admin", password: "correct horse battery" } });
+    const weak = await api("/api/v1/setup", { method: "POST", json: { setupCode: setupCode(), username: "admin", password: "short" } });
+    expect(weak.status).toBe(400);
+    const ok = await api("/api/v1/setup", { method: "POST", json: { setupCode: code, username: "admin", password: "correct horse battery" } });
     expect(ok.status).toBe(201);
     cookie = (ok.headers.get("set-cookie") ?? "").split(";")[0]!;
     expect(cookie).toContain("_session=");
