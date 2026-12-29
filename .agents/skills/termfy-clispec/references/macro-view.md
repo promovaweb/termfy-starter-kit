@@ -18,7 +18,7 @@ pedidos localmente.
 ## Audiences
 
 Tabela com público, modo e necessidade. Use os modos do starter kit: TUI,
-CLI texto, CLI `--json` e MCP.
+CLI texto, CLI `--json`, MCP e web.
 
 ```markdown
 | Público | Modo | Necessidade |

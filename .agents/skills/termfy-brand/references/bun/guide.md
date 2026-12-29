@@ -40,6 +40,8 @@ Complementa o `SKILL.md` com os caminhos, as APIs e os comandos do
 | `repository` | `package.json` → `termfy.repository`; `repository.url` do `package.json` acompanha |
 | `license` | `package.json` → `license` |
 | `framework` | `package.json` → `termfy.framework` |
+| links | `package.json` → `termfy.links` (`label` e `url` com `https://`), exibidos no rodapé do app web e no `about` |
+| favicon e logo do app web | arquivos de `src/web/brand/`, trocados com os mesmos nomes |
 | créditos | `credits` em `src/app/manifest.ts` |
 | paleta | `DEFAULT_TERMINAL_SLOTS` em `src/tui/theme.ts` |
 | glifos | `glyphs` em `src/tui/theme.ts` |

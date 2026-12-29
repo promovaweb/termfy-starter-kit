@@ -28,6 +28,17 @@ async function run(args: string[], stdin?: string) {
 }
 
 describe("cli", () => {
+  test("mcp over stdio keeps stdout for JSON-RPC when output.format is json", async () => {
+    await run(["config", "set", "output.format", "json"]);
+    try {
+      const { code, stdout } = await run(["mcp"], "");
+      expect(code).toBe(0);
+      expect(stdout).toBe("");
+    } finally {
+      await run(["config", "unset", "output.format"]);
+    }
+  });
+
   test("--version", async () => {
     const r = await run(["--version"]);
     expect(r.code).toBe(0);

@@ -207,26 +207,25 @@ export function listCredentials(): string[] {
 export function clearVault(): boolean {
   const path = paths.credentials();
   if (!exists(path)) return false;
-  let kept = false;
-  try {
-    withVaultLock(() => {
-      const vault = readVault();
-      const reserved = Object.fromEntries(Object.entries(vault).filter(([name]) => isReserved(name)));
-      if (Object.keys(reserved).length > 0) {
-        writeVault(reserved);
-        kept = true;
-      }
-    });
-  } catch {
-    // An unreadable vault cannot keep anything: it is removed as before.
-  }
-  if (kept) return true;
-  try {
-    unlinkSync(path);
-  } catch (e) {
-    throw classifyFsError(e, ExitCode.CREDENTIALS, `Failed to remove ${path}`);
-  }
-  return true;
+  return withVaultLock(() => {
+    if (!exists(path)) return false;
+    let reserved: Vault = {};
+    try {
+      reserved = Object.fromEntries(Object.entries(readVault()).filter(([name]) => isReserved(name)));
+    } catch {
+      // An unreadable vault cannot keep anything: it is removed as before.
+    }
+    if (Object.keys(reserved).length > 0) {
+      writeVault(reserved);
+      return true;
+    }
+    try {
+      unlinkSync(path);
+    } catch (e) {
+      throw classifyFsError(e, ExitCode.CREDENTIALS, `Failed to remove ${path}`);
+    }
+    return true;
+  });
 }
 
 /** Masks a secret for display: keeps the first 4 and last 2 characters. */
@@ -261,9 +260,15 @@ export function vaultStatus(): {
  * Re-encrypts the vault and replaces the disk key with mode 0600.
  * With fromEnv, the disk key opens the vault and the environment supplies
  * the replacement. Both files are staged before replacement; an ordinary
- * write failure restores the previous key. Concurrent vault writes are unsupported.
+ * write failure restores the previous key. Runs under the vault lock.
  */
 export function rotateMasterKey(fromEnv = false): { rotated: true; source: "env" | "file" } {
+  if (!exists(paths.credentials())) throw error.credentials("No credentials vault found.");
+  return withVaultLock(() => rotateLocked(fromEnv));
+}
+
+/** Rotation steps; the caller holds the vault lock. */
+function rotateLocked(fromEnv: boolean): { rotated: true; source: "env" | "file" } {
   if (!exists(paths.credentials())) throw error.credentials("No credentials vault found.");
   const current = getMasterKey(false, fromEnv);
   const vault = readVault(current);

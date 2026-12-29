@@ -60,6 +60,12 @@ Quem opera a loja precisa consultar pedidos sem abrir o painel web.
 | --- | --- | --- | --- |
 | tool | `orders_list` | lista pedidos | `network` |
 
+### Web
+
+| Página | Endereço | Função | Origem dos dados | Scope |
+| --- | --- | --- | --- | --- |
+| Orders | `/orders` | consultar e filtrar pedidos | tool `orders_list` | `read` |
+
 ### Settings
 
 | Key | Tipo | Padrão | Função |
@@ -93,7 +99,8 @@ Regras:
   Specs e Notes. Notes existe mesmo vazia.
 - Surface descreve só o que já foi entregue. Omita subseções vazias. A
   subseção `### Storage` (tabela, colunas e tipos) entra só quando o
-  binário tem banco SQLite.
+  binário tem banco SQLite. A subseção `### Web` lista só as páginas
+  próprias; as telas do kit não entram.
 - Os nomes (commands, options, keys, tools, screens) são os do código, em
   inglês. A prosa pode estar no idioma da pessoa.
 - Trabalho pendente não entra no `CLISPEC.md`: ele fica nas specs.
@@ -154,6 +161,9 @@ Regras:
 - Surface lista o que a spec adiciona, altera ou remove, um item por
   entrada, com os mesmos campos das tabelas do `CLISPEC.md`. Spec sem
   mudança de superfície escreve `Nenhuma mudança de superfície.`
+- Toda spec com funcionalidade nova diz como ela aparece na web: uma página
+  própria, com endereço, origem dos dados e scope, ou
+  `Web: a tela Tools basta.` A pessoa escolhe.
 - Tasks e Tests usam checkbox GFM (`- [ ]` e `- [x]`). Cada tarefa leva a
   tag da skill responsável no fim (`#termfy-cli`, `#termfy-mcp`).
 - Uma `draft` pode ter Behavior e Design curtas. Antes de `in_progress`,
@@ -176,7 +186,8 @@ arquivos:
 
 - cada linha de Surface do `CLISPEC.md` existe no código: command no
   registro de commands, screen no registro de telas, tool, resource e
-  prompt no servidor MCP, key no schema de settings;
+  prompt no servidor MCP, página no registro de páginas web, key no schema
+  de settings;
 - cada credencial lida do cofre pelo código aparece em Credentials;
 - o índice tem uma linha por arquivo de `specs/`, com título e status
   iguais aos da spec;

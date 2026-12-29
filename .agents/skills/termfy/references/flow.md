@@ -12,14 +12,15 @@
 | 7. Commands | `termfy-cli` ou `termfy-command-set` | itens de Surface | commands, testes, OpenCLI | não |
 | 8. MCP | `termfy-mcp` | commands prontos | tools, resources, prompts | não |
 | 9. TUI | `termfy-tui` | dados dos commands | screens | não |
-| 10. Testes | `termfy-test` | tudo acima | itens de Tests marcados | não |
-| 11. Revisão | `termfy-review` | spec inteira | lista de correções | não |
-| 12. Docs | `termfy-docs` | código final | `docs/` e `opencli.json` | não |
-| 13. Fechamento | `termfy-spec` | spec com todos os itens `[x]` | Surface aplicada ao `CLISPEC.md`, spec `done` na própria spec e no índice | não |
-| 14. Release | `termfy-release` | specs fechadas, versão e changelog | tag e GitHub Release | **sim**, antes: aprovar `--help`, TUI, `mcp --list` |
-| 15. Agentes | `termfy-mcp-client` | binário publicado | configuração nos clientes | não |
+| 10. Web | `termfy-web` | tools registradas e `### Web` da spec | páginas próprias combinadas, ou a confirmação de que a tela Tools basta | não |
+| 11. Testes | `termfy-test` | tudo acima | itens de Tests marcados | não |
+| 12. Revisão | `termfy-review` | spec inteira | lista de correções | não |
+| 13. Docs | `termfy-docs` | código final | `docs/` e `opencli.json` | não |
+| 14. Fechamento | `termfy-spec` | spec com todos os itens `[x]` | Surface aplicada ao `CLISPEC.md`, spec `done` na própria spec e no índice | não |
+| 15. Release | `termfy-release` | specs fechadas, versão e changelog | tag e GitHub Release | **sim**, antes: aprovar `--help`, TUI, `mcp --list` |
+| 16. Agentes | `termfy-mcp-client` | binário publicado | configuração nos clientes | não |
 
-Os estágios 3 a 13 se repetem a cada spec da lista.
+Os estágios 3 a 14 se repetem a cada spec da lista.
 
 ## Como escolher o estágio no diagnóstico
 
@@ -29,10 +30,11 @@ Leia `CLISPEC.md` e o `Status:` de cada arquivo de `specs/`.
 - Uma spec `draft` com Behavior ou Design vazios: estágio 3.
 - Spec `in_progress` com Tasks toda `[ ]`: estágio 4.
 - Spec `in_progress` com itens parciais: continue pela primeira tarefa
-  `[ ]`, na ordem config → api → database → cli → mcp → tui.
-- Spec `in_progress` com todos os itens `[x]`: estágio 11 em diante, até
+  `[ ]`, na ordem config → api → database → cli → mcp → tui →
+  web.
+- Spec `in_progress` com todos os itens `[x]`: estágio 12 em diante, até
   o fechamento.
-- Todas as specs `done` ou `archived`: estágio 14, ou estágio 3 para uma
+- Todas as specs `done` ou `archived`: estágio 15, ou estágio 3 para uma
   evolução nova.
 
 ## O que relatar em cada marco

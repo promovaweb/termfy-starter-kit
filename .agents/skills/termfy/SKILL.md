@@ -53,7 +53,10 @@ Toda cor da TUI vem da paleta do terminal. Use os 16 slots ANSI ou as cores padr
    o restante.
 7. Relate em cada marco: o que ficou pronto, o que vem a seguir, como a
    pessoa testa agora (um comando).
-8. Exija sintaxe TOML e extensão `.toml` em todos os arquivos de configuração
+8. Toda funcionalidade nova chega aos quatro modos: CLI, TUI, MCP e web. Na
+   web, a tool registrada já aparece na tela Tools; a página própria é
+   proposta à pessoa, que decide quais páginas quer e como elas são.
+9. Exija sintaxe TOML e extensão `.toml` em todos os arquivos de configuração
    próprios do binário, da spec à revisão da implementação.
 
 ## Setup e manutenção
@@ -81,10 +84,10 @@ agente dentro da skill, sem exigir que o usuário os rode manualmente.
    mostre o Purpose, os públicos, a lista de specs e a tabela de commands,
    screens e tools da primeira spec, e peça aprovação.
 5. Para cada tarefa pendente da spec, na ordem config → api → database →
-   cli → mcp → tui: `termfy-config`, `termfy-api` quando houver serviço
+   cli → mcp → tui → web: `termfy-config`, `termfy-api` quando houver serviço
    externo, `termfy-database` só quando a spec pede armazenamento,
    `termfy-cli` (ou `termfy-command-set` para uma família
-   `recurso verbo`), `termfy-mcp`, `termfy-tui`. Cada skill lê o arquivo
+   `recurso verbo`), `termfy-mcp`, `termfy-tui`, `termfy-web`. Cada skill lê o arquivo
    da spec e segue Behavior, Design e Surface. Depois de cada tarefa:
    `termfy-test` para os itens de Tests.
 6. `termfy-review` sobre a spec; corrija o que ela apontar. `termfy-docs`
@@ -93,10 +96,10 @@ agente dentro da skill, sem exigir que o usuário os rode manualmente.
    e no índice e a linha datada em Notes. Repita os passos 4 a 6 para a próxima
    spec da lista; a entrevista da `termfy-spec` continua, e o checkpoint 1
    só volta quando a spec mudar a visão macro aprovada.
-7. Checkpoint 2: mostre `--help`, o frame da TUI de teste e
-   `mcp --list`, e peça aprovação para a release.
+7. Checkpoint 2: mostre `--help`, o frame da TUI de teste,
+   `mcp --list` e as capturas das páginas web novas, e peça aprovação para a release.
 8. `termfy-release`. Se a pessoa for usar com um agente, `termfy-mcp-client`.
-9. Feche com o resumo: como instalar, como rodar os três modos, as specs
+9. Feche com o resumo: como instalar, como rodar os quatro modos, as specs
    fechadas e abertas e o que ficou em `## Notes`.
 
 ## Marcos

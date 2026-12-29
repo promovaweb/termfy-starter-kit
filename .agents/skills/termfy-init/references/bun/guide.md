@@ -14,7 +14,8 @@ Complementa o `SKILL.md` com os comandos e caminhos do
 
 5. Regenere o OpenCLI com `bun run opencli`. Os metadados ficam no
    `package.json`.
-6. Identidade nos três modos:
+6. Identidade nos modos do binário (na web, `bun run serve` com `<BIN>_HOME`
+   temporário e `curl` em `/healthz`):
 
    ```bash
    bun run dev -- --version

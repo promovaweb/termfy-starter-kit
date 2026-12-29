@@ -12,8 +12,8 @@
  *
  * When the previous identity is the template itself (`termfy`), the new
  * project starts at version 0.1.0 with a fresh CHANGELOG.md, the template
- * repository URL is not inherited unless --repository is given, the sponsor
- * block in README.md is removed and `brand/sponsors/` is deleted.
+ * repository URL is not inherited unless --repository is given, the
+ * `template-only` blocks of README.md are removed and `brand/sponsors/` is deleted.
  *
  * Prints what changed and exits with 0; invalid arguments exit with 2.
  */
@@ -92,6 +92,7 @@ const nextPrefix = name.replace(/[^a-z0-9]/gi, "_").toUpperCase();
  */
 const FRAMEWORK_REFERENCES: RegExp[] = [
   /promovaweb\/termfy(?:-starter-kit)?/g,
+  /promovaweb\.com\/(?:docs\/)?termfy\//g,
   /termfy-(?:[a-z][a-z-]*|\*)/g,
   /`termfy`(?=[:,] (?:a )?porta de entrada)/g,
   /\[Termfy\]\(/g,
@@ -123,8 +124,8 @@ for (const file of targets) {
   }
   let next = renameIdentity(text, name, fromTemplate);
   if (fromTemplate && file === "README.md") {
-    next = next.replace(/^# .*$/m, `# ${title}`);
-    next = next.replace(/\n*<!--\s*sponsor:start\s*-->[\s\S]*?<!--\s*sponsor:end\s*-->\n*/g, "\n\n");
+    next = next.replace(/^# .*$/m, () => `# ${title}\n\n${pkg.description}`);
+    next = `${next.replace(/\n*<!--\s*template-only:start\s*-->[\s\S]*?<!--\s*template-only:end\s*-->\n*/g, "\n\n").trimEnd()}\n`;
   }
   if (fromTemplate && file === "AGENTS.md") {
     next = next.replace("Este repositório é o starter kit do Termfy:", `Este repositório é o binário \`${name}\`, criado com o starter kit do\nTermfy:`);

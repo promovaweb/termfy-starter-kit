@@ -52,8 +52,8 @@ test("init renames the binary, inherits links, removes sponsor block and keeps f
   const readme = readFileSync(join(dir, "README.md"), "utf8");
   expect(readme.split("\n")[0]).toBe("# Notes");
   expect(readme).toContain("`notes about`");
-  expect(readme).not.toContain("sponsor:start");
-  expect(readme).not.toContain("sponsor:end");
+  expect(readme).not.toContain("template-only:start");
+  expect(readme).not.toContain("template-only:end");
   expect(readme).not.toContain("brand/sponsors/");
   expect(existsSync(join(dir, "brand/sponsors"))).toBe(false);
 

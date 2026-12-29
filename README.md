@@ -1,5 +1,7 @@
 # Termfy Starter Kit
 
+<!-- template-only:start -->
+
 <p align="center">
   <a href="https://promovaweb.com/termfy/">
     <picture>
@@ -18,7 +20,6 @@
 
 <p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
 
-<!-- sponsor:start -->
 <!-- markdownlint-disable MD033 -->
 <p align="center">
   <a href="https://cart.staycloud.com/aff?aff=343&to=vps-cloud&utm_source=afiliado&utm_campaign=promovaweb" rel="sponsored noopener"><img alt="StayCloud, patrocinadora do Termfy: feche o notebook, seus agentes continuam no servidor. VPS em São Paulo, com acesso root e disco NVMe." src="brand/sponsors/staycloud.png" width="840"></a>
@@ -26,12 +27,13 @@
   <sub>Patrocínio da StayCloud. O link é de afiliado: a Promovaweb recebe comissão pelas contratações.</sub>
 </p>
 <!-- markdownlint-enable MD033 -->
-<!-- sponsor:end -->
 
 Esqueleto de binário em [Bun](https://bun.sh) para construir ferramentas de
 terminal com quatro modos no mesmo executável. É o template do GitHub do
 framework [Termfy](https://github.com/promovaweb/termfy), e já vem com as
 skills do framework instaladas em `.agents/skills/`.
+
+<!-- template-only:end -->
 
 | Modo | Entrada | Para quem |
 | --- | --- | --- |
@@ -83,6 +85,8 @@ commands, options, keys e campos do `--json`. A documentação é em português.
 
 ```
 
+<!-- template-only:start -->
+
 ## Sobre o template
 
 Este repositório é um template do GitHub. Clique em **Use this template**,
@@ -98,6 +102,8 @@ O guia completo está em [docs/customize-template.md](docs/customize-template.md
 Para atualizar ou reparar as skills, use `termfy-init` no modo de
 manutenção. O guia do método e o ebook ficam no
 [framework](https://github.com/promovaweb/termfy).
+
+<!-- template-only:end -->
 
 ## Requisitos
 
@@ -214,6 +220,8 @@ Releases seguem [docs/release.md](docs/release.md): versão em
 binários gerados pelo workflow. O guia do método em PDF e EPUB fica no
 framework, não aqui.
 
+<!-- template-only:start -->
+
 ## Licença
 
 Distribuído sob a [licença MIT](LICENSE), porque o starter kit é a base do
@@ -221,3 +229,5 @@ binário de quem usa: a ferramenta que você cria a partir dele é sua e pode te
 a licença que você escolher. O framework [Termfy](https://github.com/promovaweb/termfy),
 com as skills e o método, segue sob a GNU AGPL 3.0. A licença não concede o uso
 do nome e do logo do Termfy nem da marca Promovaweb.
+
+<!-- template-only:end -->

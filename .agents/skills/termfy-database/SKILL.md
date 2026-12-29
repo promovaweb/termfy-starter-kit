@@ -32,7 +32,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 - `template/README.md` e os stubs de `template/db/` listados no guide da
   linguagem.
 - `references/migrations.md`: regras de criação e evolução do schema.
-- `references/repositories.md`: SQL, tipos, erros e uso nos três modos.
+- `references/repositories.md`: SQL, tipos, erros e uso nos quatro modos.
 - O arquivo de caminhos do kit, para a pasta de dados do app.
 
 ## Regras
@@ -113,7 +113,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 ## Marcos
 
 Necessidade e tabelas confirmadas na spec; pasta `db` criada no código;
-migration registrada; repositórios ligados aos três modos; testes em memória
+migration registrada; repositórios ligados aos quatro modos; testes em memória
 verdes; binário compilado aplica as migrations fora do repositório;
 validação verde.
 

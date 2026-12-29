@@ -1,6 +1,6 @@
 ---
 name: termfy-command-set
-description: Implementa uma família de commands prevista na spec aberta com funções compartilhadas, tools MCP correspondentes, screen de lista e detalhe, testes nos três modos e itens da spec marcados.
+description: Implementa uma família de commands prevista na spec aberta com funções compartilhadas, tools MCP correspondentes, screen de lista e detalhe, página web proposta, testes nos quatro modos e itens da spec marcados.
 ---
 
 # Implementar uma família de commands
@@ -29,7 +29,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
   Design, Tasks e Tests; o `CLISPEC.md`; e `references/spec-contract.md`
   da skill `termfy-spec`.
 - Os arquivos do registry de commands, do servidor MCP, do contrato de tela
-  e dos componentes, os stubs de `template/` e as suítes de teste dos três
+  e dos componentes, os stubs de `template/` e as suítes de teste dos
   modos, listados no guide da linguagem.
 - [Nomes e contratos por verbo](references/naming.md).
 - [Checklist de entrega](references/checklist.md).
@@ -76,8 +76,10 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    da ação. `mount` retorna o elemento raiz da tela de forma síncrona.
 8. Teste CLI em subprocesso, MCP com o client do SDK e TUI no renderer de
    teste com a TUI montada. Simule a tecla e o clique da mesma ação. Use
-   fixtures locais controladas e a mesma expectativa de domínio nos três
-   modos.
+   fixtures locais controladas e a mesma expectativa de domínio nos
+   quatro modos. Na web, chame a tool pela API HTTP.
+9. Na web, a família já aparece na tela Tools quando as tools são
+   registradas. Se a spec pedir uma página própria, use `termfy-web`.
 
 ## Passos
 
@@ -104,7 +106,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    antes de abrir o detalhe. A screen declara `icon`. Todo elemento clicável
    chama a mesma função da ação. Em `compact`, mostre um detalhe curto abaixo
    da lista ou uma visão por vez, com ação de voltar.
-7. Acrescente os testes às suítes dos três modos ou crie arquivos próprios
+7. Acrescente os testes às suítes dos quatro modos ou crie arquivos próprios
    na pasta de testes. Cubra sucesso, validação, credencial ausente, falha
    de serviço, lista vazia, navegação, clique e o efeito de cada verbo de
    gravação.
@@ -127,7 +129,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 ## Marcos
 
 Contrato dos verbos conferido; operações compartilhadas prontas; commands,
-tools e screen registrados; testes dos três modos passando; OpenCLI e
+tools e screen registrados; testes dos quatro modos passando; OpenCLI e
 documentação atualizados; itens da spec marcados e validação completa
 aprovada.
 

@@ -4,6 +4,18 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
+### Corrigido
+
+- O README de um projeto criado do template não herda mais o logo, os links da Promovaweb e a licença do kit. O `init` retira os trechos entre `template-only:start` e `template-only:end`.
+- Com `output.format = "json"`, o `mcp` escrevia um JSON do CLI no stdout ao encerrar, fora do JSON-RPC.
+- `credentials clear` e `credentials rotate-key` respeitam a trava do cofre. Antes, limpar o cofre durante a gravação de outro processo podia apagar usuários, tokens e conexões da web.
+
+### Alterado
+
+- Skills do Termfy na 0.18.0, com a `termfy-web` e a regra dos quatro modos. São 19 skills instaladas.
+
 ## [1.3.0] - 2026-12-29
 
 ### Adicionado

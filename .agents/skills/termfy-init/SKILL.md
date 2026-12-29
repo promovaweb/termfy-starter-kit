@@ -1,6 +1,6 @@
 ---
 name: termfy-init
-description: Prepara o starter kit do Termfy pelo agente e mantém suas skills instaladas, com conferência da identidade, dos três modos e da compatibilidade.
+description: Prepara o starter kit do Termfy pelo agente e mantém suas skills instaladas, com conferência da identidade, dos quatro modos e da compatibilidade.
 ---
 
 # Preparar o projeto e manter suas skills
@@ -64,8 +64,9 @@ variáveis `<BIN>_HOME` e `<BIN>_MASTER_KEY` e o esquema das URIs MCP.
    grava os arquivos das specs iniciais em `specs/`. A `termfy-spec`
    detalha depois a primeira spec. Sem `CLISPEC.md` e spec, as demais
    skills não têm o que implementar.
-6. Confira a identidade nos três modos, no binário em desenvolvimento:
-   `--version`, `about --json` e `mcp --list`.
+6. Confira a identidade nos modos do binário em desenvolvimento:
+   `--version`, `about --json`, `mcp --list` e, na web, `/healthz` com o
+   servidor aberto numa pasta de dados temporária.
 
    A TUI só abre em terminal interativo. Se o ambiente não tiver TTY, use o
    teste de frame da TUI, que monta a interface no renderer de teste.

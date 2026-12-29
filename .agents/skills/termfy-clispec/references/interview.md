@@ -24,6 +24,8 @@ que muda.
 - Algum script, CI ou cron vai chamar o binário? Então a saída `--json`
   precisa ser estável.
 - Algum agente de IA vai operar o binário pelo MCP? Para fazer o quê?
+- Alguém vai usar o binário pelo navegador, ou conectar o ChatGPT ou o
+  claude.ai pela rede? Que páginas essa pessoa quer ver?
 
 Preenche: `## Audiences`, uma linha por público com modo e necessidade. Um
 público sem modo correspondente indica que aquele modo fica mínimo (uma TUI

@@ -57,6 +57,8 @@ linguagem (`references/<stack>/guide.md`), seção "Checklist".
 
 ## Integração e encerramento
 
+- [ ] A tool nova responde pela API HTTP com o scope certo, e a página
+      própria existe quando a spec pede.
 - [ ] CLI, MCP e TUI usam a mesma fonte controlada e devolvem os mesmos
   resultados de domínio. Se houver HTTP, use o dublê de `termfy-api`.
 - [ ] Dados pessoais e tokens não aparecem em outputs, frames ou logs.

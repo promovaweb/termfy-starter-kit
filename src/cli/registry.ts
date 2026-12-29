@@ -77,6 +77,8 @@ export interface Result {
   text: string | (() => string);
   /** Exit code. Absent means SUCCESS. */
   code?: ExitCode;
+  /** Prints nothing at the end. For commands that own stdout, such as the stdio MCP server. */
+  silent?: boolean;
 }
 
 /** Full definition of a command or subcommand. */

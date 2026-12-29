@@ -1,7 +1,7 @@
 # Repositórios
 
 Um repositório reúne o SQL de uma tabela. Commands, tools MCP e screens
-chamam as mesmas funções, então os três modos leem e gravam do mesmo jeito.
+chamam as mesmas funções, então os quatro modos leem e gravam do mesmo jeito.
 O código de exemplo de cada linguagem está em `references/<stack>/guide.md`,
 seção "Repositórios".
 

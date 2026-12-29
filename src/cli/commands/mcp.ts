@@ -41,6 +41,6 @@ export const mcpCommand: Command = {
       };
     }
     await startStdioServer();
-    return { data: { closed: true }, text: "" };
+    return { data: { closed: true }, text: "", silent: true };
   },
 };

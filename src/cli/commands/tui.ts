@@ -28,6 +28,6 @@ export const tuiCommand: Command = {
     const { startTui } = await import("../../tui/index.ts");
     const tab = typeof ctx.options.tab === "string" ? ctx.options.tab : undefined;
     await startTui({ initialTab: tab });
-    return { data: { closed: true }, text: "" };
+    return { data: { closed: true }, text: "", silent: true };
   },
 };

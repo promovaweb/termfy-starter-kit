@@ -23,18 +23,16 @@ do repositório do template quando ela não é informada.
 Os links do bloco `termfy.links` no `package.json` (lista de `{ "label", "url" }`
 apenas com `https://`) aparecem no rodapé do app web e no `about`. Eles são
 herdados como `site`; passe `--no-links` ao `bun run init` para gravar a lista
-vazia. Num projeto criado do template, o `init` também remove do `README.md` o
-bloco entre `<!-- sponsor:start -->` e `<!-- sponsor:end -->` e apaga
+vazia. Num projeto criado do template, o `init` também remove do `README.md` os
+trechos entre `<!-- template-only:start -->` e `<!-- template-only:end -->`, que
+falam só do template (logo, links da Promovaweb, banner e licença), e apaga
 `brand/sponsors/`.
 
 Para mudar a identidade depois do setup, use `termfy-brand`.
 
-A pasta `brand/` e o cabeçalho do `README.md` (logo e a linha "Um projeto
-da Promovaweb") são a marca do Termfy Starter Kit no GitHub, não do seu
-binário. O setup não mexe neles: troque os dois pela marca do seu projeto ou
-remova-os. No app web, o favicon e o logo são os arquivos de
-`src/web/brand/`: troque-os com os mesmos nomes. Nada no binário nem nos scripts depende de `brand/`, e as três
-paletas da TUI continuam em `src/tui/theme.ts` (slots ANSI e cores padrão).
+A pasta `brand/` é a marca do Termfy Starter Kit no GitHub, não do seu binário.
+Troque pelo seu logo ou apague a pasta. No app web, o favicon e o logo são os
+arquivos de `src/web/brand/`: troque-os com os mesmos nomes.
 
 ## O que mudar depois
 

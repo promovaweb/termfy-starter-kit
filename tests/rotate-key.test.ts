@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import { mkdtempSync, readFileSync, rmSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { getCredential, rotateMasterKey, setCredential } from "../src/config/credentials.ts";
+import { clearVault, getCredential, rotateMasterKey, setCredential, updateVault } from "../src/config/credentials.ts";
 import { decrypt } from "../src/config/crypto.ts";
 import { HOME_VARIABLE, MASTER_KEY_VARIABLE, paths } from "../src/config/paths.ts";
 import { ExitCode } from "../src/app/exit-codes.ts";
@@ -101,4 +101,24 @@ test("a failed rollback retains the original key for recovery", () => {
     rename(recoveryKey, paths.masterKey());
     expect(getCredential("test.token")).toBe("secret-value");
   } finally { fault.mockRestore(); }
+});
+
+test("clear and rotation wait for the vault lock and change nothing while it is held", () => {
+  updateVault((vault) => { vault["@auth/users"] = "kept"; vault["test.token"] = "secret-value"; });
+  const before = [readFileSync(paths.credentials(), "utf8"), readFileSync(paths.masterKey(), "utf8")];
+  const lock = `${paths.credentials()}.lock`;
+  fs.writeFileSync(lock, "");
+  const now = spyOn(Date, "now");
+  let clock = 0;
+  const start = statSync(lock).mtimeMs;
+  now.mockImplementation(() => start + (clock += 2000) % 14000);
+  try {
+    expect(() => clearVault()).toThrow(expect.objectContaining({ code: ExitCode.CREDENTIALS }));
+    clock = 0;
+    expect(() => rotateMasterKey()).toThrow(expect.objectContaining({ code: ExitCode.CREDENTIALS }));
+  } finally { now.mockRestore(); }
+  expect([readFileSync(paths.credentials(), "utf8"), readFileSync(paths.masterKey(), "utf8")]).toEqual(before);
+  unlinkSync(lock);
+  expect(clearVault()).toBe(true);
+  updateVault((vault) => { expect(vault).toEqual({ "@auth/users": "kept" }); return false; });
 });

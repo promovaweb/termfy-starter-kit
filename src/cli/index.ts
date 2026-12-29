@@ -81,6 +81,9 @@ export async function runCli(argv: readonly string[]): Promise<number> {
       return options.help === true ? ExitCode.SUCCESS : ExitCode.USAGE;
     }
 
+    // The stdio MCP server owns stdout for JSON-RPC, whatever `output.format` says.
+    if (path[0] === "mcp" && options.list !== true) json = false;
+
     const ctx: Context = {
       args,
       options,
@@ -92,6 +95,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     };
 
     const result: Result = await command.run(ctx);
+    if (result.silent) return result.code ?? ExitCode.SUCCESS;
     if (json) printJson(commandName, result.data);
     else write(typeof result.text === "function" ? result.text() : result.text);
     return result.code ?? ExitCode.SUCCESS;

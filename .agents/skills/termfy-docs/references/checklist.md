@@ -14,7 +14,7 @@ e os comandos de cada linguagem: `../../termfy/references/stacks.md`.
 
 ## Conteúdo (o que a leitura confere)
 
-- [ ] `docs/README.md` abre com a tabela dos três modos e o mapa dos
+- [ ] `docs/README.md` abre com a tabela dos quatro modos e o mapa dos
       arquivos; nada mais.
 - [ ] `docs/cli.md`: convenções, options globais, envelope `--json` com um
       exemplo de sucesso e um de erro, tabela de commands e o passo a passo

@@ -39,7 +39,7 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    Behavior e o Design dela. Se faltar contrato, revise a spec com
    `termfy-spec` antes de implementar.
 2. Centralize as requests HTTP no client. Exporte funções de domínio com
-   parâmetros e resultados tipados, compartilhadas pelos três modos. Não
+   parâmetros e resultados tipados, compartilhadas pelos quatro modos. Não
    importe o registry CLI, o servidor MCP nem componentes TUI no client.
 3. Leia o token do cofre pelo nome `<service>.token`, substituindo o
    marcador por uma string literal, como `shop.token`. Não receba tokens

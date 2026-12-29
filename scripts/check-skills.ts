@@ -17,7 +17,7 @@ import { join } from "node:path";
 const expected = [
   "termfy", "termfy-init", "termfy-brand", "termfy-clispec", "termfy-spec", "termfy-api-import", "termfy-config", "termfy-api", "termfy-database",
   "termfy-cli", "termfy-command-set", "termfy-mcp", "termfy-tui", "termfy-test", "termfy-review", "termfy-docs",
-  "termfy-release", "termfy-mcp-client",
+  "termfy-release", "termfy-mcp-client", "termfy-web",
 ];
 const errors: string[] = [];
 const warnings: string[] = [];
