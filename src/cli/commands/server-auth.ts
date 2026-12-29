@@ -17,6 +17,7 @@ import { error } from "../../app/errors.ts";
 import {
   createApiToken,
   createUser,
+  generatePassword,
   isValidUsername,
   listApiTokens,
   listOAuthClients,
@@ -27,6 +28,7 @@ import {
   resetAuth,
   revokeApiToken,
   revokeOAuthClient,
+  rotateApiToken,
   SCOPES,
   setPassword,
   type Scope,
@@ -67,6 +69,38 @@ const status: Command = {
   },
 };
 
+const connect: Command = {
+  name: "connect",
+  description: "Check whether ChatGPT and claude.ai can reach the server over its public URL.",
+  exitCodes: [ExitCode.SERVER],
+  examples: [`${manifest.bin} server connect`, `${manifest.bin} server connect --json`],
+  run: async () => {
+    const { checkServerConnect } = await import("../../server/connect.ts");
+    const report = await checkServerConnect();
+    const marks = {
+      ok: color.ok("✓"),
+      warn: color.warn("!"),
+      fail: color.error("✗"),
+      skipped: color.dim("-"),
+    } as const;
+    return {
+      data: report,
+      code: report.ok ? ExitCode.SUCCESS : ExitCode.SERVER,
+      text: () => {
+        const lines = report.checks.map((c) =>
+          c.fix ? `${marks[c.status]} ${c.name}: ${c.detail}\n  ${color.dim(c.fix)}` : `${marks[c.status]} ${c.name}: ${c.detail}`,
+        );
+        const steps = report.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+        return blocks(
+          lines.join("\n"),
+          report.mcpUrl ? `MCP URL: ${report.mcpUrl}` : undefined,
+          steps,
+        );
+      },
+    };
+  },
+};
+
 async function readPassword(stdin: boolean): Promise<string> {
   const first = await readSecret("Password");
   if (!stdin && process.stdin.isTTY) {
@@ -79,19 +113,40 @@ async function readPassword(stdin: boolean): Promise<string> {
 
 const userSet: Command = {
   name: "set",
-  description: "Create a web user or change its password. The password is typed without echo or read from stdin.",
+  description: "Create a web user or change its password. The password is typed without echo, read from stdin or generated.",
   arguments: [{ name: "username", description: "Lower-case login: letters, digits, dot, hyphen and underscore (2 to 32).", required: true }],
-  options: [{ name: "--stdin", description: "Read the password from the first stdin line." }],
+  options: [
+    { name: "--stdin", description: "Read the password from the first stdin line." },
+    { name: "--generate", description: "Generate a strong 24-character password and print it once." },
+  ],
   exitCodes: codes,
   interactive: true,
-  examples: [`${manifest.bin} server user set admin`, `printf '%s' "$PASSWORD" | ${manifest.bin} server user set admin --stdin`],
+  examples: [
+    `${manifest.bin} server user set admin`,
+    `${manifest.bin} server user set admin --generate`,
+    `printf '%s' "$PASSWORD" | ${manifest.bin} server user set admin --stdin`,
+  ],
   run: async (ctx) => {
     const username = String(ctx.args[0]).trim().toLowerCase();
     if (!isValidUsername(username)) throw error.usage("Invalid username: use 2 to 32 lower-case letters, digits, dot, hyphen or underscore.");
-    const password = await readPassword(ctx.options.stdin === true);
+    const generate = ctx.options.generate === true;
+    const stdin = ctx.options.stdin === true;
+    if (generate && stdin) throw error.usage("Use either --generate or --stdin, not both.");
+    const password = generate ? generatePassword() : await readPassword(stdin);
     const exists = listUsers().some((u) => u.username === username);
     if (exists) setPassword(username, password);
     else createUser(username, password);
+    if (generate) {
+      return {
+        data: { username, created: !exists, password },
+        text: () =>
+          blocks(
+            `${color.ok("✓")} ${exists ? "password changed for" : "user created:"} ${username}`,
+            password,
+            color.warn("This is the only time the password is shown."),
+          ),
+      };
+    }
     return {
       data: { username, created: !exists },
       text: () => `${color.ok("✓")} ${exists ? "password changed for" : "user created:"} ${username}`,
@@ -183,6 +238,31 @@ const tokenList: Command = {
   },
 };
 
+const tokenRotate: Command = {
+  name: "rotate",
+  description: "Generate a new value for an API token and invalidate the old one in the same vault write. Keeps name and scopes.",
+  arguments: [{ name: "id", description: "Token id shown by `server token list` (tok_...).", required: true }],
+  options: [{ name: "--expires", description: "Days until the new token expires. Without it, keeps the original expiry rule.", argument: { name: "days" } }],
+  exitCodes: codes,
+  examples: [`${manifest.bin} server token rotate tok_0123456789`, `${manifest.bin} server token rotate tok_0123456789 --expires 90`],
+  run: (ctx) => {
+    const id = String(ctx.args[0]);
+    const expiresAt = ctx.options.expires === undefined ? undefined : parseExpiry(ctx.options.expires);
+    const rotated = rotateApiToken(id, expiresAt);
+    return {
+      data: rotated,
+      text: () =>
+        blocks(
+          rotated.token,
+          color.dim(
+            `${rotated.info.name} · ${rotated.info.id} (replaced ${rotated.replaced}) · ${rotated.info.scopes.join(", ")} · ${rotated.info.expiresAt ? `expires ${when(rotated.info.expiresAt)}` : "no expiry"}`,
+          ),
+          color.warn("This is the only time the token is shown."),
+        ),
+    };
+  },
+};
+
 const tokenRevoke: Command = {
   name: "revoke",
   description: "Revoke an API token by id.",
@@ -199,7 +279,7 @@ const tokenRevoke: Command = {
 const token: Command = {
   name: "token",
   description: "Manage API tokens for /api/v1 and /mcp.",
-  subcommands: [tokenCreate, tokenList, tokenRevoke],
+  subcommands: [tokenCreate, tokenList, tokenRotate, tokenRevoke],
 };
 
 const oauthList: Command = {
@@ -256,11 +336,11 @@ const resetAuthCommand: Command = {
 };
 
 /** Subcommands of `server`. */
-export const serverAuthSubcommands: Command[] = [status, user, token, oauth, resetAuthCommand];
+export const serverAuthSubcommands: Command[] = [status, connect, user, token, oauth, resetAuthCommand];
 
 export const serverCommand: Command = {
   name: "server",
-  description: "Status, users, API tokens and OAuth clients of the web mode.",
+  description: "Status, connectivity, users, API tokens and OAuth clients of the web mode.",
   subcommands: serverAuthSubcommands,
-  examples: [`${manifest.bin} server status`, `${manifest.bin} server user set admin`, `${manifest.bin} server token create n8n --scope read`],
+  examples: [`${manifest.bin} server status`, `${manifest.bin} server connect`, `${manifest.bin} server user set admin --generate`, `${manifest.bin} server token create n8n --scope read`],
 };

@@ -107,12 +107,14 @@ bun run dev -- mcp --list
 
 | Command | Função |
 | --- | --- |
-| `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs e About |
-| `termfy tui [--tab overview\|settings\|credentials\|docs\|about]` | abre a TUI em uma aba |
+| `termfy` | abre a TUI com as abas Overview, Settings, Credentials, Docs, About, Server e Access |
+| `termfy tui [--tab overview\|settings\|credentials\|docs\|about\|server\|access]` | abre a TUI em uma aba |
 | `termfy about` | version, executable, runtime, platform e credits |
 | `termfy config list\|get\|set\|unset\|path\|schema` | preferências em `settings.toml` |
 | `termfy credentials set\|get\|list\|remove\|status\|clear` | segredos cifrados em `credentials.json` |
 | `termfy mcp [--list]` | servidor MCP via stdio |
+| `termfy serve [--host] [--port] [--public-url] [--open]` | sobe o modo web (app, API HTTP, MCP por HTTP e OAuth) |
+| `termfy server status\|connect\|user\|token\|oauth\|reset-auth` | estado, diagnóstico de conexão, usuários, tokens e clientes OAuth |
 | `termfy skill [topic]` | documentação embutida |
 
 Options globais: `--help`, `--version`, `--json`, `--skill [topic]`,
@@ -143,6 +145,8 @@ lê a documentação sem acesso ao repositório.
 | 7 | `PERMISSION` |
 | 8 | `NO_TTY` |
 | 9 | `MCP` |
+| 10 | `SERVER` |
+| 11 | `AUTH` |
 | 130 | `INTERRUPTED` |
 
 Detalhes em [docs/exit-codes.md](docs/exit-codes.md).

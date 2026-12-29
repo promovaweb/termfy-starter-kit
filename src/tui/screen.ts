@@ -14,7 +14,7 @@
  *
  * The shell owns layout and modals. Screens read `ctx.layout()` to compose
  * for the current width, ask questions with `ctx.confirm`, `ctx.prompt` and
- * `ctx.choose`, report with `ctx.notify` and `ctx.status`, and list files in
+ * `ctx.choose`, hand a one-time secret to `ctx.secret`, report with `ctx.notify` and `ctx.status`, and list files in
  * `watch` to be refreshed when another process changes them. The stub in
  * `template/screen/` shows the skeleton.
  */
@@ -54,6 +54,19 @@ export interface PromptOptions {
   validate?: (value: string) => string | undefined;
 }
 
+/**
+ * Options of the one-time secret dialog. The value starts hidden behind
+ * bullets; it reaches the frame only after the user presses `v` and leaves
+ * the dialog's memory when it closes.
+ */
+export interface SecretOptions {
+  title: string;
+  /** What the value is and where to use it. The dialog adds that it is not shown again. */
+  message: string;
+  /** The secret itself: a generated password or a new API token. */
+  value: string;
+}
+
 /** Options of a single-choice dialog. */
 export interface ChooseOptions {
   title: string;
@@ -86,6 +99,11 @@ export interface ScreenContext {
   prompt: (options: PromptOptions) => Promise<string | undefined>;
   /** Opens a choice dialog. Resolves the chosen index, or undefined on Esc. */
   choose: (options: ChooseOptions) => Promise<number | undefined>;
+  /**
+   * Shows a one-time secret hidden by bullets: `c` copies (OSC 52), `v` shows
+   * or hides, `Esc` closes. Resolves when the dialog closes.
+   */
+  secret: (options: SecretOptions) => Promise<void>;
   /** Closes the TUI. */
   quit: () => void;
 }

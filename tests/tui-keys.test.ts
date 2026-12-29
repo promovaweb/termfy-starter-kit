@@ -22,7 +22,7 @@ test("Tab keeps the active tab and brackets switch through the new tab order", a
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
     setup.mockInput.pressKey("[");
     await setup.renderOnce();
-    expect(setup.captureCharFrame()).toContain("ACCESS");
+    expect(setup.captureCharFrame()).toContain("API TOKENS");
     setup.mockInput.pressKey("]");
     await setup.renderOnce();
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");

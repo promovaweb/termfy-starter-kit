@@ -96,7 +96,9 @@ do `CLISPEC.md` e mude o status da spec para `done`.
 - Exit codes vêm de `src/app/exit-codes.ts`. Zero é sucesso. Não invente
   números em commands; acrescente a família na tabela.
 - Segredos nunca passam por argument, log, erro, `--json` sem `--reveal`,
-  tool MCP ou frame da TUI. Leia com `getCredential()`.
+  tool MCP ou frame da TUI. Leia com `getCredential()`. A única exceção é o
+  diálogo `ctx.secret` da TUI: uma senha gerada ou um token novo entra no
+  frame só depois do `v` e sai da memória da tela ao fechar.
 - Stdout recebe dados; stderr recebe progresso e avisos. Em `mcp`, stdout é
   do JSON-RPC.
 - Um arquivo por command, por screen e por grupo de tools. Registro central

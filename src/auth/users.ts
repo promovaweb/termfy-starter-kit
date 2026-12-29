@@ -7,7 +7,7 @@
  * a password ends every open session of that user. While no user exists,
  * `serve` prints a one-time setup code and only the setup flow works.
  */
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { error } from "../app/errors.ts";
 import type { UserInfo } from "./contract.ts";
 import { hmac, safeEqual, sha256 } from "./crypto.ts";
@@ -19,7 +19,22 @@ export const SESSION_SECONDS = 12 * 3600;
 /** Minimum password length. */
 export const PASSWORD_MIN = 10;
 
+/** Default length of a generated password. */
+export const GENERATED_PASSWORD_LENGTH = 24;
+
+/** Unambiguous characters (no 0/O/o, 1/I/i/l) for generated passwords. */
+const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+
 const USERNAME = /^[a-z0-9][a-z0-9._-]{1,31}$/;
+
+/** Generates an unbiased random password without ambiguous characters. */
+export function generatePassword(length = GENERATED_PASSWORD_LENGTH): string {
+  let out = "";
+  for (let i = 0; i < length; i++) {
+    out += PASSWORD_ALPHABET[randomInt(0, PASSWORD_ALPHABET.length)];
+  }
+  return out;
+}
 
 /** True for a valid username (2 to 32 lower-case letters, digits, dot, hyphen, underscore). */
 export function isValidUsername(username: string): boolean {

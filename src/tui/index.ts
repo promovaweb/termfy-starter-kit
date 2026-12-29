@@ -278,6 +278,7 @@ export async function mountTui(renderer: CliRenderer, options: TuiOptions = {}, 
     confirm: (opts) => overlays.confirm(opts),
     prompt: (opts) => overlays.prompt(opts),
     choose: (opts) => overlays.choose(opts),
+    secret: (opts) => overlays.secret(opts),
     quit,
   };
 
@@ -314,15 +315,19 @@ export async function mountTui(renderer: CliRenderer, options: TuiOptions = {}, 
   };
 
   // Tab icons are dropped when the labels with icons do not fit with at
-  // least one cell between them (narrow terminals or many tabs).
+  // least one cell between them (narrow terminals or many tabs). When even
+  // the plain titles do not fit, inactive tabs keep only their number and
+  // the active tab keeps its number and title.
   let tabIcons = true;
+  let tabNumbersOnly = false;
 
   const paintTabs = () => {
     for (const { item, label, screen, index } of tabItems) {
       const selected = index === activeIndex;
       // Keep every destination readable on narrow terminals.
       const title = !tabIcons ? screen.title : withIcon(icons, screen.icon ?? "list", screen.title);
-      label.content = index < 9 ? t`${badge(String(index + 1))} ${title}` : title;
+      if (tabNumbersOnly && index < 9 && !selected) label.content = t`${badge(String(index + 1))}`;
+      else label.content = index < 9 ? t`${badge(String(index + 1))} ${title}` : title;
       label.fg = selected ? theme.keyText : index === hovered ? theme.accent : theme.text;
       label.attributes = selected ? TextAttributes.BOLD : TextAttributes.NONE;
       item.backgroundColor = selected ? theme.accent : theme.background;
@@ -525,7 +530,14 @@ export async function mountTui(renderer: CliRenderer, options: TuiOptions = {}, 
       tabIcons = nextIcons;
       paintTabs();
     }
-    const available = room - labelsWidth(tabIcons);
+    const nextNumbers = !tabIcons && room - labelsWidth(false) < 0;
+    if (nextNumbers !== tabNumbersOnly) {
+      tabNumbersOnly = nextNumbers;
+      paintTabs();
+    }
+    const longest = Math.max(0, ...screens.map((screen) => Bun.stringWidth(screen.title) + 1));
+    const used = tabNumbersOnly ? screens.length + longest : labelsWidth(tabIcons);
+    const available = room - used;
     tabBar.gap = Math.max(0, Math.min(3, Math.floor(available / Math.max(1, screens.length - 1))));
     bar.flexShrink = 0;
     for (const gap of [tabGap, contentGap]) gap.height = space.pageY;

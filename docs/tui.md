@@ -13,14 +13,15 @@ encerra com exit code 8.
 | Credentials | `vault` | Nomes das credenciais do cofre, origem da master key e total de credenciais. Valores não aparecem. |
 | Docs | `docs` | Índice dos tópicos da documentação embutida e o documento em Markdown. |
 | About | `about` | Binary, project, license, credits, standards seguidos e links. |
-| Server | `link` | Modo web: estado do servidor, URL do MCP, contagens de acesso, tokens de API, clientes OAuth e como conectar o ChatGPT e o claude.ai. `t` cria um token e o copia sem mostrá-lo; `x` revoga um token e `o` desconecta um cliente (na ajuda e na paleta). |
+| Server | `link` | Modo web: endereço, estado do servidor, URL do MCP, contagens de acesso e como conectar o ChatGPT e o claude.ai. `c` copia a URL do MCP, `r` confere de novo e `a` (ou o botão `manage access`) abre a aba Access. |
+| Access | `user` | Quem acessa o modo web: usuários, tokens de API e conexões OAuth, com criação, troca de senha, rotação, revogação e desconexão. Detalhes na seção [Aba Access](#aba-access). |
 
 Acima do Menu, uma linha reúne o nome, a versão do aplicativo e a distribuição Linux ou o nome do sistema operacional.
 
 Cada aba mostra a tecla numérica em tamanho normal junto ao ícone. Exemplos: ` 1 ⌂ Overview ` e
-` 2 ⚙ Settings `. No layout compacto, cada aba mantém o número e o nome. O clique abre a aba. A roda do mouse sobre a barra de abas troca de
+` 2 ⚙ Settings `. No layout compacto, cada aba mantém o número e o nome. Quando nem os nomes cabem, as abas inativas mostram só o número e a ativa mostra número e nome. O clique abre a aba. A roda do mouse sobre a barra de abas troca de
 aba. A aba inicial vem de `tui.initialTab` em settings.toml ou de `--tab`,
-com os valores `overview`, `settings`, `credentials`, `docs`, `about` e `server`.
+com os valores `overview`, `settings`, `credentials`, `docs`, `about`, `server` e `access`.
 
 ## Teclas
 
@@ -84,6 +85,7 @@ O shell desenha os diálogos. A tela pede o valor e recebe a resposta:
 const name = await ctx.prompt({ title: "Add credential", label: "Name" });
 const ok = await ctx.confirm({ title: "Remove", message: `Remove ${name}?`, danger: true });
 const index = await ctx.choose({ title: "Icons", items: ["unicode", "ascii"] });
+await ctx.secret({ title: "Token ci", message: "API token for CI.", value: created.token });
 ```
 
 | Diálogo | Campos | Interação |
@@ -91,6 +93,7 @@ const index = await ctx.choose({ title: "Icons", items: ["unicode", "ascii"] });
 | `confirm` | `title`, `message`, `confirmLabel?`, `danger?` | `Enter` no botão em foco, `y` e `n`, `←` `→` e `Tab` entre botões, `Esc` cancela |
 | `prompt` | `title`, `label`, `initial?`, `placeholder?`, `secret?`, `validate?` | digitação, paste, `Backspace`, `Ctrl+U` limpa, `Enter` envia por `validate`, `Esc` cancela |
 | `choose` | `title`, `items`, `initial?` | `↑` `↓`, `j`/`k`, `PgUp`/`PgDn`, `Home`/`End`, `Enter`, `Esc` |
+| `secret` | `title`, `message`, `value` | `c` copia, `v` mostra ou esconde, `Esc` fecha; `Tab`, `Shift+Tab`, `←` `→` entre botões e `Enter` no botão em foco |
 
 `confirm` resolve `true` ao aceitar e `false` ao cancelar. `prompt` resolve
 o texto ou `undefined` no `Esc`. `choose` resolve o índice ou `undefined`.
@@ -98,8 +101,64 @@ o texto ou `undefined` no `Esc`. `choose` resolve o índice ou `undefined`.
 não chega ao frame. `validate` devolve uma mensagem para manter o diálogo
 aberto. Um clique fora do diálogo cancela.
 
-Use esses três diálogos em vez de montar uma tela de formulário. Um campo
+`secret` entrega um valor que a pessoa precisa guardar uma única vez, como
+uma senha gerada ou um token novo. O valor começa escondido por bolinhas e o
+diálogo avisa que ele não aparece de novo. Ele só entra no frame depois do
+`v` e sai da memória do diálogo ao fechar, por `Esc`, pelo botão ou por um
+clique fora. `c` envia o valor ao terminal por OSC 52. Como o OSC 52 não
+confirma a gravação, o toast diz que o texto foi enviado ao terminal e pede
+para colar e conferir. `secret` resolve quando o diálogo fecha. É a única
+exceção à regra de que segredo nunca chega a um frame da TUI.
+
+Use esses diálogos em vez de montar uma tela de formulário. Um campo
 novo não precisa de layout, foco nem validação próprios.
+
+## Aba Access
+
+A aba Access, depois de Server, gerencia quem chega ao modo web sem sair do
+terminal. Ela lê o cofre e funciona com o servidor parado. Três painéis:
+
+| Painel | Colunas | Ações |
+| --- | --- | --- |
+| Users | usuário, criação e último login | `a` cria, `p` troca a senha, `d` remove |
+| API tokens | nome, prefixo, scopes, validade e último uso | `a` cria, `o` rotaciona, `d` revoga |
+| Connections | cliente, estado, scopes e último uso | `d` desconecta |
+
+`a` e `d` valem para o painel em foco. `p` age sempre no usuário
+selecionado e `o` no token selecionado. `u`, `t` e `c` levam o foco para
+Users, API tokens e Connections. `↑` `↓` `j` `k` andam na lista em foco e
+`r` recarrega. `Tab` e `Shift+Tab` percorrem os seletores de painel, as
+linhas e os botões; o painel do controle em foco passa a ser o painel das
+ações e ganha a borda de destaque. Cada botão roda a mesma função da tecla.
+
+Criar usuário e trocar senha perguntam primeiro como definir a senha: gerar
+uma senha forte (primeira opção) ou digitar. A senha digitada é pedida duas
+vezes, com `secret`, e precisa de pelo menos 10 caracteres. Senhas diferentes
+mantêm o diálogo aberto e não gravam nada. A senha gerada aparece no diálogo
+`secret`.
+
+O token novo recebe nome, scopes (`read` e `write`, só `read` ou `admin`)
+e validade: sem vencimento, 30, 90 ou 365 dias. Rotacionar gera um valor e um
+id novos, mantém nome e scopes e invalida o valor antigo na mesma gravação.
+O valor do token novo ou rotacionado aparece só no diálogo `secret`; os
+painéis mostram apenas o prefixo.
+
+Remover, revogar, rotacionar e desconectar pedem confirmação. Remover o
+último usuário avisa que o servidor volta ao primeiro acesso: `{{bin}} serve`
+imprime um código de setup e o app web pede um usuário novo. Se o usuário virou
+o último com o diálogo aberto, a aba pede uma segunda confirmação com esse aviso. Uma ação
+confirmada vale para o item que o diálogo mostrou, mesmo que a lista mude
+enquanto ele está aberto. Esc em qualquer diálogo cancela sem gravar.
+
+A aba observa o cofre. Uma mudança feita pelo CLI ou pelo app web recarrega
+a aba e mantém o painel e a seleção quando o item ainda existe. Uma falha ao
+gravar no cofre vira toast de erro e a aba continua aberta.
+
+Com 80 colunas ou mais e 30 linhas ou mais, Users e Connections dividem a
+faixa de cima e API tokens ocupa a de baixo. Em terminais menores, uma linha
+de seletores (`u Users`, `t API tokens`, `c Connections`, com as
+contagens) fica acima de um painel por vez. `Enter` ou clique num seletor mostra
+o painel dele, e `Tab` segue para as linhas e os botões do painel visível. Cada painel vazio diz o que fazer.
 
 ## Mouse
 
@@ -305,7 +364,8 @@ rótulo do cartão mostra o tópico, sem repetir o heading inicial no corpo.
 4. Monte `table` para a coleção e `keyValueTable` no detalhe. Ligue o
    clique à mesma função da ação, com `button` ou com a linha da tabela.
 5. Use `ctx.status` para o resumo da barra e `ctx.notify` para o resultado
-   de cada ação. Pergunte com `ctx.confirm`, `ctx.prompt` e `ctx.choose`.
+   de cada ação. Pergunte com `ctx.confirm`, `ctx.prompt` e `ctx.choose`;
+   entregue um valor de uso único com `ctx.secret`.
 6. Declare `watch()` para os arquivos que a tela lê. Inicie trabalho em
    `onEnter`, pare em `onLeave` e em `onPause`, retome em `onResume`.
 7. Registre em `src/tui/screens/index.ts`. A ordem da lista é a ordem das
@@ -363,4 +423,5 @@ renderer; `startTui` cria o renderer real.
 Os diálogos também entram no teste. Aceite e negue um `confirm`. Envie um
 valor recusado por `validate` e confira que o diálogo continua aberto.
 Capture o frame de um `prompt` com `secret` para conferir a ausência do
-valor.
+valor. No diálogo `secret`, capture o frame antes do `v`, depois do `v` e
+depois de fechar: o valor só aparece no segundo.

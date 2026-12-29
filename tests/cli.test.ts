@@ -126,4 +126,63 @@ describe("cli", () => {
     expect(d.resources.length).toBeGreaterThanOrEqual(4);
     expect(d.prompts[0].name).toBe("operate");
   });
+
+  test("server user set --generate prints a password once and rejects --stdin together", async () => {
+    const both = await run(["server", "user", "set", "admin", "--generate", "--stdin"]);
+    expect(both.code).toBe(2);
+
+    const created = await run(["server", "user", "set", "admin", "--generate", "--json"]);
+    expect(created.code).toBe(0);
+    const createdData = JSON.parse(created.stdout).data;
+    expect(createdData.username).toBe("admin");
+    expect(createdData.created).toBe(true);
+    expect(createdData.password).toHaveLength(24);
+
+    const updated = await run(["server", "user", "set", "admin", "--generate", "--json"]);
+    expect(updated.code).toBe(0);
+    const updatedData = JSON.parse(updated.stdout).data;
+    expect(updatedData.created).toBe(false);
+    expect(updatedData.password).toHaveLength(24);
+    expect(updatedData.password).not.toBe(createdData.password);
+
+    const viaStdin = await run(["server", "user", "set", "admin", "--stdin", "--json"], "a-strong-password-123\n");
+    expect(viaStdin.code).toBe(0);
+    expect(JSON.parse(viaStdin.stdout).data).toEqual({ username: "admin", created: false });
+  });
+
+  test("server token rotate replaces the token and exits NOT_FOUND on unknown id", async () => {
+    const created = await run(["server", "token", "create", "ci", "--scope", "read", "--json"]);
+    expect(created.code).toBe(0);
+    const oldData = JSON.parse(created.stdout).data;
+
+    const rotated = await run(["server", "token", "rotate", oldData.info.id, "--json"]);
+    expect(rotated.code).toBe(0);
+    const newData = JSON.parse(rotated.stdout).data;
+    expect(newData.replaced).toBe(oldData.info.id);
+    expect(newData.info.id).not.toBe(oldData.info.id);
+    expect(newData.info.name).toBe("ci");
+    expect(newData.info.scopes).toEqual(["read"]);
+    expect(newData.token).not.toBe(oldData.token);
+
+    // Without --expires the rotation keeps the original duration; with it, applies the new one.
+    const daysLeft = (iso: string) => Math.round((Date.parse(iso) - Date.now()) / 86_400_000);
+    const expiring = JSON.parse((await run(["server", "token", "create", "ci30", "--expires", "30", "--json"])).stdout).data;
+    const kept = JSON.parse((await run(["server", "token", "rotate", expiring.info.id, "--json"])).stdout).data;
+    expect(daysLeft(kept.info.expiresAt)).toBe(30);
+    const changed = JSON.parse((await run(["server", "token", "rotate", kept.info.id, "--expires", "90", "--json"])).stdout).data;
+    expect(daysLeft(changed.info.expiresAt)).toBe(90);
+
+    const missing = await run(["server", "token", "rotate", "tok_missing", "--json"]);
+    expect(missing.code).toBe(6);
+  });
+
+  test("server connect exits with SERVER when public_url is not configured and still prints the report", async () => {
+    const r = await run(["server", "connect", "--json"]);
+    expect(r.code).toBe(10);
+    const parsed = JSON.parse(r.stdout);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.data.ok).toBe(false);
+    expect(parsed.data.checks[0].name).toBe("public-url");
+    expect(parsed.data.checks[0].status).toBe("fail");
+  });
 });

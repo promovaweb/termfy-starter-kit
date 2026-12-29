@@ -1,7 +1,7 @@
 import { spacing } from "../src/tui/spacing.ts";
 /** Configurable screen context fixture without the application shell. */
 import type { CliRenderer } from "@opentui/core";
-import type { ChooseOptions, ConfirmOptions, Layout, PromptOptions, ScreenContext } from "../src/tui/screen.ts";
+import type { ChooseOptions, ConfirmOptions, Layout, PromptOptions, ScreenContext, SecretOptions } from "../src/tui/screen.ts";
 import { terminalTheme } from "../src/tui/theme.ts";
 import { iconSets } from "../src/tui/icons.ts";
 
@@ -12,10 +12,12 @@ export function createScreenContext(renderer: CliRenderer, layout: Layout = "med
   const prompts: PromptOptions[] = [];
   const confirmations: ConfirmOptions[] = [];
   const choices: ChooseOptions[] = [];
+  const secrets: SecretOptions[] = [];
   const answers = {
     prompt: async (_options: PromptOptions): Promise<string | undefined> => undefined,
     confirm: async (_options: ConfirmOptions): Promise<boolean> => false,
     choose: async (_options: ChooseOptions): Promise<number | undefined> => undefined,
+    secret: async (_options: SecretOptions): Promise<void> => undefined,
   };
   let refreshes = 0;
   const ctx: ScreenContext = {
@@ -25,6 +27,7 @@ export function createScreenContext(renderer: CliRenderer, layout: Layout = "med
     prompt: async (options) => { prompts.push(options); return answers.prompt(options); },
     confirm: async (options) => { confirmations.push(options); return answers.confirm(options); },
     choose: async (options) => { choices.push(options); return answers.choose(options); },
+    secret: async (options) => { secrets.push(options); return answers.secret(options); },
   };
-  return { ctx, answers, notifications, statuses, prompts, confirmations, choices, refreshes: () => refreshes };
+  return { ctx, answers, notifications, statuses, prompts, confirmations, choices, secrets, refreshes: () => refreshes };
 }

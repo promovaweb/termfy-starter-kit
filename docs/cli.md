@@ -57,7 +57,7 @@ os dois: o envelope para a mensagem, o code para a classe da falha.
 | `credentials set\|get\|list\|remove\|status\|clear\|rotate-key` | Cofre cifrado em credentials.json. |
 | `mcp [--list]` | Servidor MCP via stdio, ou listagem do que ele registra. |
 | `serve [--host] [--port] [--public-url] [--open]` | Modo web: app, API HTTP, MCP por HTTP e OAuth. |
-| `server status\|user\|token\|oauth\|reset-auth` | Estado, usuários, tokens de API e clientes OAuth do modo web. |
+| `server status\|connect\|user\|token\|oauth\|reset-auth` | Estado, diagnóstico de conexão, usuários, tokens de API e clientes OAuth do modo web. |
 | `skill [topic]` | Mesmo efeito de `--skill`. |
 | `doctor` | Confere runtime, TTY, pasta, settings, chave e cofre. |
 | `completion <shell>` | Gera script para `bash`, `zsh` ou `fish`. |
@@ -71,11 +71,13 @@ está no tópico `web`.
 | Command | Função |
 | --- | --- |
 | `server status` | Endereço configurado, se o servidor responde e as contagens de acesso. |
-| `server user set <username>` | Cria o usuário ou troca a senha; a senha vem sem eco ou por `--stdin`. |
+| `server connect` | Confere se ChatGPT e claude.ai alcançam o servidor pela URL pública (HTTPS, porta 443, `/healthz`, metadados OAuth e 401 em `/mcp`). |
+| `server user set <username> [--stdin] [--generate]` | Cria o usuário ou troca a senha; a senha vem sem eco, por `--stdin` ou gerada com `--generate`. |
 | `server user list` | Usuários com criação e último login. |
 | `server user remove <username>` | Remove o usuário; as sessões dele param na hora. |
 | `server token create <name> [--scope] [--expires]` | Cria um token de API e mostra o valor uma vez. |
 | `server token list` | Tokens sem o valor. |
+| `server token rotate <id> [--expires]` | Gera um valor novo e invalida o antigo na mesma gravação do cofre, mantendo nome e scopes. |
 | `server token revoke <id>` | Revoga um token. |
 | `server oauth list` | Clientes OAuth e se estão conectados. |
 | `server oauth revoke <client-id>` | Desconecta um cliente e revoga os tokens dele. |

@@ -13,9 +13,9 @@
  * that is not read-only (`readOnlyHint`) needs the `write` scope.
  */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { authenticateBearer, hasScope, wwwAuthenticate } from "../auth/index.ts";
+import { checkBearer, hasScope, wwwAuthenticate } from "../auth/index.ts";
 import { createServer } from "../mcp/server.ts";
-import { corsHeaders, json, type ServerContext } from "./http.ts";
+import { corsHeaders, json, setAuthFailure, type ServerContext } from "./http.ts";
 import { readOnlyToolNames } from "./tool-bridge.ts";
 
 function withHeaders(response: Response, headers: Record<string, string>): Response {
@@ -33,14 +33,16 @@ export async function handleMcp(request: Request, url: URL, ctx: ServerContext):
   const cors = corsHeaders(request, ctx);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
-  const principal = await authenticateBearer(request.headers.get("authorization"), ctx.mcpUrl);
-  if (!principal) {
+  const auth = await checkBearer(request.headers.get("authorization"), ctx.mcpUrl);
+  if (!auth.principal) {
+    setAuthFailure(request, auth.reason);
     const error = request.headers.has("authorization") ? "invalid_token" : undefined;
     return json({ error: { code: "unauthenticated", message: "Send a bearer token: an API token or an OAuth access token." } }, 401, {
       ...cors,
       "www-authenticate": wwwAuthenticate(ctx.publicUrl, error),
     });
   }
+  const principal = auth.principal;
   if (!hasScope(principal, "read")) return json({ error: { code: "forbidden", message: "This token has no MCP scope." } }, 403, cors);
 
   if (request.method !== "POST") {

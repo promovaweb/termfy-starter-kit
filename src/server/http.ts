@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { AppError } from "../app/errors.ts";
 import { ExitCode } from "../app/exit-codes.ts";
+import type { BearerFailureReason } from "../auth/index.ts";
 import type { ApiErrorBody } from "./api-types.ts";
 
 /** Facts about the running server shared by every route. */
@@ -22,6 +23,18 @@ export interface ServerContext {
   startedAt: string;
   /** True when the public URL is https (cookies get `Secure`). */
   secure: boolean;
+}
+
+const authFailureReasons = new WeakMap<Request, BearerFailureReason>();
+
+/** Records the log-only reason why a request failed authentication. */
+export function setAuthFailure(request: Request, reason: BearerFailureReason): void {
+  authFailureReasons.set(request, reason);
+}
+
+/** Reads the log-only authentication failure reason for a request. */
+export function getAuthFailure(request: Request): BearerFailureReason | undefined {
+  return authFailureReasons.get(request);
 }
 
 /** Error raised by a route; becomes an `ApiErrorBody` answer. */

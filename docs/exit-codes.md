@@ -15,7 +15,7 @@ devem tratar o code antes de interpretar a mensagem.
 | 7 | `PERMISSION` | permissão negada no sistema de arquivos |
 | 8 | `NO_TTY` | a TUI exige um terminal interativo |
 | 9 | `MCP` | o servidor MCP falhou ao iniciar ou perdeu o transporte |
-| 10 | `SERVER` | o servidor web não subiu: porta ocupada, endereço ou URL pública inválidos |
+| 10 | `SERVER` | o servidor web não subiu (porta ocupada, endereço ou URL pública inválidos) ou `server connect` encontrou uma falha |
 | 11 | `AUTH` | usuário, senha, token ou código de setup inválidos no modo web |
 | 130 | `INTERRUPTED` | entrada cancelada ou processo interrompido com Ctrl+C |
 

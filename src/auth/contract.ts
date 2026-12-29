@@ -13,6 +13,14 @@
 /** Permission levels. `admin` implies `write`, which implies `read`. */
 export type Scope = "read" | "write" | "admin";
 
+/** Why an `Authorization: Bearer` check failed (for the server access log only). */
+export type BearerFailureReason = "missing" | "malformed" | "unknown" | "expired" | "wrong_resource";
+
+/** Result of `checkBearer`: either a valid principal or a log-only failure reason. */
+export type BearerCheckResult =
+  | { principal: Principal; reason: null }
+  | { principal: null; reason: BearerFailureReason };
+
 /** All scopes, from the weakest to the strongest. */
 export const SCOPES: readonly Scope[] = Object.freeze(["read", "write", "admin"]);
 
@@ -55,6 +63,11 @@ export interface ApiTokenInfo {
 export interface CreatedApiToken {
   token: string;
   info: ApiTokenInfo;
+}
+
+/** Result of `rotateApiToken`: the new token and the id it replaced. */
+export interface RotatedApiToken extends CreatedApiToken {
+  replaced: string;
 }
 
 /** Public view of an OAuth client and its active grant. */
@@ -100,6 +113,7 @@ export type RouteHandler = (request: Request, url: URL) => Promise<Response | nu
  *
  * Users and sessions:
  * - `authSummary(): AuthSummary`
+ * - `generatePassword(length?): string` (24 unambiguous characters, unbiased)
  * - `createUser(username, password): UserInfo` (first user or `server user set`)
  * - `setPassword(username, password): void`
  * - `listUsers(): UserInfo[]`
@@ -111,6 +125,7 @@ export type RouteHandler = (request: Request, url: URL) => Promise<Response | nu
  *
  * API tokens:
  * - `createApiToken(name, scopes, expiresAt): CreatedApiToken`
+ * - `rotateApiToken(id, expiresAt?): RotatedApiToken`
  * - `listApiTokens(): ApiTokenInfo[]`
  * - `revokeApiToken(id): boolean`
  *
@@ -122,6 +137,8 @@ export type RouteHandler = (request: Request, url: URL) => Promise<Response | nu
  * - `wwwAuthenticate(publicUrl, error?): string` (value of the 401 header)
  *
  * Request authentication:
+ * - `checkBearer(authorizationHeader, resource): Promise<BearerCheckResult>`
+ *   returns the principal or the log-only failure reason.
  * - `authenticateBearer(authorizationHeader, resource): Promise<Principal | null>`
  *   accepts API tokens and OAuth access tokens.
  * - `hasScope(principal, needed: Scope): boolean`

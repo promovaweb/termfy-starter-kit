@@ -15,6 +15,11 @@ import { controlSpacing } from "./spacing.ts";
  * - choose and palette: ↑/↓, j/k (choose), PgUp/PgDn, Home/End, Enter, Esc;
  *   rows are clickable and the wheel scrolls. The palette filters by the
  *   typed text (subsequence match on the label).
+ * - secret: a one-time value (generated password, new API token) hidden by
+ *   bullets. `c` copies it through OSC 52, `v` shows or hides it, Esc
+ *   closes; Tab, Shift+Tab, ←/→ move between the buttons and Enter runs the
+ *   focused one. The value reaches the frame only after `v` and is wiped
+ *   from the dialog when it closes, by any path.
  * - help: rows with a command are clickable; Esc or ? closes it.
  *
  * Toasts stack at the bottom right, close after a few seconds or on click,
@@ -34,7 +39,7 @@ import {
 import type { Theme } from "./theme.ts";
 import { shortcutBadge, withIcon, type IconName, type IconSet } from "./icons.ts";
 import { clickable } from "./pointer.ts";
-import type { ChooseOptions, ConfirmOptions, NotifyTone, PromptOptions } from "./screen.ts";
+import type { ChooseOptions, ConfirmOptions, NotifyTone, PromptOptions, SecretOptions } from "./screen.ts";
 
 /** One runnable entry of the command palette. */
 export interface PaletteEntry {
@@ -237,14 +242,14 @@ export class Overlays {
   /** A footer line of clickable `[key] label` buttons. */
   private buttons(
     parent: BoxRenderable,
-    items: Array<{ key: string; label: string; danger?: boolean; run: () => void }>,
+    items: Array<{ key: string; label: string | (() => string); danger?: boolean; run: () => void }>,
     focused: () => number,
   ): () => void {
     const row = new BoxRenderable(this.renderer, { flexDirection: "row", gap: controlSpacing.gap, height: 1, marginTop: controlSpacing.modalY });
     const texts = items.map((item, index) => {
       const box = new BoxRenderable(this.renderer, { flexDirection: "row", flexShrink: 0 });
       const keyText = new TextRenderable(this.renderer, { content: t`${this.badge(item.key)}`, fg: item.danger ? this.theme.error : this.theme.accent, attributes: TextAttributes.BOLD, selectable: false });
-      const label = new TextRenderable(this.renderer, { content: ` ${item.label} `, fg: this.theme.text, selectable: false });
+      const label = new TextRenderable(this.renderer, { content: ` ${typeof item.label === "string" ? item.label : item.label()} `, fg: this.theme.text, selectable: false });
       box.add(keyText);
       box.add(label);
       clickable(this.renderer, box, { onClick: item.run, onHover: (inside) => { label.fg = inside ? this.theme.accent : index === focused() ? this.theme.accent : this.theme.text; } });
@@ -255,6 +260,8 @@ export class Overlays {
     const paint = () =>
       texts.forEach((label, index) => {
         const on = index === focused();
+        const item = items[index]!;
+        label.content = ` ${typeof item.label === "string" ? item.label : item.label()} `;
         label.fg = on ? this.theme.accent : this.theme.text;
         label.attributes = on ? TextAttributes.BOLD | TextAttributes.UNDERLINE : TextAttributes.NONE;
       });
@@ -381,6 +388,92 @@ export class Overlays {
               error.visible = false;
               error.content = "";
               render();
+            },
+          };
+        },
+      });
+    });
+  }
+
+  /** Opens the one-time secret dialog. Resolves when it closes. */
+  secret(options: SecretOptions): Promise<void> {
+    return new Promise((resolve) => {
+      // The only reference to the value inside the TUI; emptied on close.
+      let value = options.value;
+      let shown = false;
+      let focus = 0;
+      let wipe = () => {
+        value = "";
+      };
+      this.open({
+        title: options.title,
+        icon: "vault",
+        width: Math.max(52, Math.min(72, Bun.stringWidth(options.value) + 12)),
+        height: 16,
+        cancel: () => {
+          wipe();
+          resolve();
+        },
+        build: (body, close) => {
+          body.add(new TextRenderable(this.renderer, { content: options.message, fg: this.theme.text, wrapMode: "word" }));
+          const field = new BoxRenderable(this.renderer, {
+            flexShrink: 0, flexDirection: "row", paddingLeft: 1, paddingRight: 1, marginTop: controlSpacing.modalY,
+            border: true, borderColor: this.theme.borderActive, backgroundColor: this.theme.background,
+          });
+          const text = new TextRenderable(this.renderer, { content: "", fg: this.theme.textStrong, wrapMode: "char", selectable: false });
+          field.add(text);
+          body.add(field);
+          body.add(new TextRenderable(this.renderer, { content: withIcon(this.icons, "warn", "It is not shown again: copy it or note it now."), fg: this.theme.warn, wrapMode: "word" }));
+          const render = () => {
+            text.content = shown ? value : "•".repeat(20);
+          };
+          wipe = () => {
+            value = "";
+            shown = false;
+            if (!text.isDestroyed) text.content = "";
+          };
+          const finish = () => {
+            wipe();
+            close();
+            resolve();
+          };
+          const copy = () => {
+            let sent = false;
+            try {
+              sent = this.renderer.copyToClipboardOSC52(value);
+            } catch {
+              sent = false;
+            }
+            if (sent) this.toast("Sent to the terminal clipboard (OSC 52). Paste it to make sure it arrived.", "ok");
+            else this.toast("This terminal does not accept clipboard writes (OSC 52). Press v and copy it by hand.", "warn");
+          };
+          const toggle = () => {
+            shown = !shown;
+            render();
+            paint();
+          };
+          const actions = [copy, toggle, finish];
+          const paint = this.buttons(
+            body,
+            [
+              { key: "c", label: "Copy", run: copy },
+              { key: "v", label: () => (shown ? "Hide" : "Show"), run: toggle },
+              { key: "Esc", label: "Close", run: finish },
+            ],
+            () => focus,
+          );
+          render();
+          return {
+            onKey: (key) => {
+              if (key.name === "escape") return finish();
+              if (key.name === "c") return copy();
+              if (key.name === "v") return toggle();
+              if (key.name === "return" || key.name === "enter") return actions[focus]!();
+              if (key.name === "tab" || key.name === "left" || key.name === "right" || key.name === "h" || key.name === "l") {
+                const back = (key.name === "tab" && key.shift) || key.name === "left" || key.name === "h";
+                focus = (focus + (back ? actions.length - 1 : 1)) % actions.length;
+                paint();
+              }
             },
           };
         },

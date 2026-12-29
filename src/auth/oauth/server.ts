@@ -462,14 +462,29 @@ export function oauthRoutes(ctx: OAuthRouteContext): RouteHandler {
 
 // ------------------------------------------------------- bearer and listing
 
-/** Principal of a valid OAuth access token for `resource`, or null. */
-export function matchAccessToken(plain: string, resource: string): Principal | null {
-  if (!plain.startsWith("oat_")) return null;
+/** Checks an OAuth access token for `resource`, returning the principal or why it was refused. */
+export function checkAccessToken(
+  plain: string,
+  resource: string,
+): { principal: Principal; reason: null } | { principal: null; reason: "unknown" | "expired" | "wrong_resource" } {
+  if (!plain.startsWith("oat_")) return { principal: null, reason: "unknown" };
   const hash = sha256(plain);
   const now = Date.now();
   const state = loadAuth();
-  const grant = state.grants.find((g) => g.access.some((a) => a.hash === hash && Date.parse(a.expiresAt) > now));
-  if (!grant || (resource && grant.resource !== normalizeBase(resource))) return null;
+  let grant: StoredGrant | undefined;
+  let access: { hash: string; expiresAt: string } | undefined;
+  for (const g of state.grants) {
+    const found = g.access.find((a) => a.hash === hash);
+    if (found) {
+      grant = g;
+      access = found;
+      break;
+    }
+  }
+  if (!grant || !access) return { principal: null, reason: "unknown" };
+  // The wrong URL comes first: renewing the token would not fix it.
+  if (resource && grant.resource !== normalizeBase(resource)) return { principal: null, reason: "wrong_resource" };
+  if (Date.parse(access.expiresAt) <= now) return { principal: null, reason: "expired" };
   const client = state.clients.find((c) => c.clientId === grant.clientId);
   if (Date.now() - Date.parse(grant.lastUsedAt) > LAST_USED_RESOLUTION_MS) {
     try {
@@ -481,7 +496,15 @@ export function matchAccessToken(plain: string, resource: string): Principal | n
       // Recording the last use never blocks a valid request.
     }
   }
-  return { kind: "oauth", subject: grant.clientId, label: client?.name ?? grant.clientId, scopes: grant.scopes, resource: grant.resource };
+  return {
+    principal: { kind: "oauth", subject: grant.clientId, label: client?.name ?? grant.clientId, scopes: grant.scopes, resource: grant.resource },
+    reason: null,
+  };
+}
+
+/** Principal of a valid OAuth access token for `resource`, or null. */
+export function matchAccessToken(plain: string, resource: string): Principal | null {
+  return checkAccessToken(plain, resource).principal;
 }
 
 /** Lists the OAuth clients with their connection state. */

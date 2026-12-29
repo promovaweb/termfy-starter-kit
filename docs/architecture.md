@@ -39,6 +39,7 @@ src/
     tool-bridge.ts        chama as tools MCP em memória para a API
     web.ts, web-embed.ts  app compilado embutido no binário
     status.ts             estado do servidor para server status e server_status
+    connect.ts            checagens de conectividade pública para server connect
   web/                    app React (Tailwind, Radix, motion) servido por serve
   mcp/
     server.ts             McpServer, stdio e catalog para `mcp --list`
@@ -54,8 +55,9 @@ src/
     icons.ts              conjuntos de ícones nerd, unicode e ascii
     screen.ts             contrato Screen e ScreenContext
     components.ts         panel, table, listPanel, stateView, spinner, link
+    overlays.ts           confirm, prompt, choose, secret, paleta, help, toasts
     screens/              uma aba por arquivo: overview, settings,
-                          credentials, docs, about e server
+                          credentials, docs, about, server e access
   skill/
     index.ts              docs/ embutida + referência gerada do registry
 docs/                     documentação do binário; entra no --skill

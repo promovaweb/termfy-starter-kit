@@ -48,7 +48,8 @@ quem cria o usuário tem acesso ao terminal da máquina.
 Pelo terminal, sem o navegador:
 
 ```bash
-{{bin}} server user set admin     # a senha é digitada sem eco
+{{bin}} server user set admin               # a senha é digitada sem eco
+{{bin}} server user set admin --generate    # gera uma senha forte e imprime uma vez
 printf '%s' "$SENHA" | {{bin}} server user set admin --stdin
 ```
 
@@ -58,20 +59,58 @@ dez caracteres ou mais. A sessão do navegador dura 12 horas, num cookie
 
 ## Conectar o ChatGPT e o claude.ai
 
-Esses clientes chegam ao servidor pela internet e exigem HTTPS. O caminho:
+Esses clientes chegam ao servidor pela internet e exigem HTTPS. Prefira expor
+na porta 443, porque o ChatGPT e outros clientes podem recusar portas
+alternativas.
 
-1. Ponha o servidor atrás de um túnel ou de um proxy com HTTPS (Tailscale
-   Funnel, Cloudflare Tunnel, Caddy, Traefik).
-2. Grave a URL pública: `{{bin}} config set server.public_url https://…`.
-   Atrás de proxy, ligue também `server.trust_proxy` para o log e o
-   limitador usarem o IP real.
-3. No cliente, adicione um conector MCP personalizado com a URL
-   `https://…/mcp`. Não há chave para colar.
-4. O cliente descobre o servidor OAuth sozinho, abre o navegador nesta
-   instância, você faz login e escolhe as permissões.
+### Passo a passo com Tailscale Funnel
+
+1. Confira a porta local configurada (ou escolha uma com `server.port`).
+2. Publique o servidor na porta 443 com Tailscale Funnel:
+
+```bash
+tailscale funnel --bg --https=443 http://127.0.0.1:<porta>
+```
+
+3. Grave a URL pública gerada pelo Funnel e ligue o cabeçalho de proxy:
+
+```bash
+{{bin}} config set server.public_url https://<sua-maquina>.ts.net
+{{bin}} config set server.trust_proxy true
+```
+
+4. Suba o servidor com `{{bin}} serve` e rode o diagnóstico de conexão:
+
+```bash
+{{bin}} server connect
+```
+
+5. Com tudo verde, adicione no ChatGPT ou no claude.ai um conector MCP
+   personalizado com a URL `https://<sua-maquina>.ts.net/mcp`. Não há chave
+   para colar: o cliente descobre o servidor OAuth sozinho, abre o navegador
+   nesta instância, você faz login e escolhe as permissões.
+
+Com Cloudflare Tunnel, Caddy ou Traefik, o fluxo é o mesmo: publique em HTTPS
+na porta 443, configure `server.public_url` e `server.trust_proxy`, rode
+`{{bin}} server connect` e cadastre `https://…/mcp` no cliente.
 
 Depois disso o app aparece em **Connected apps** e em
 `{{bin}} server oauth list`, de onde pode ser desconectado.
+
+### Diagnóstico de 401 no log do servidor
+
+Quando `/mcp` ou `/api/v1` recusa um token, ou recebe uma chamada sem token e
+sem sessão, a linha de acesso do 401 em stderr traz `auth=<motivo>`. Senha
+errada no login também responde 401, sem motivo no log. A linha sai sem nunca registrar o token, o prefixo, o cookie ou a query
+string. A resposta HTTP não muda.
+
+| Motivo no log | Causa | Como resolver |
+| --- | --- | --- |
+| `missing` | Requisição sem header `Authorization` (ou sem cookie de sessão em `/api/v1`). | Envie `Authorization: Bearer <token>`, faça login no navegador ou conclua o fluxo OAuth. |
+| `malformed` | Header `Authorization` não segue o formato `Bearer <token>`. | Corrija o header para `Authorization: Bearer <token>`, sem esquema `Basic` ou espaços extras. |
+| `unknown` | Token inexistente, revogado ou rotacionado. | Crie ou rotacione o token e atualize o cliente com o valor novo. |
+| `expired` | Token de API ou access token OAuth venceu. | Rotacione o token de API. O ChatGPT e o claude.ai renovam o access token sozinhos; se o motivo se repetir, reconecte o cliente. |
+| `wrong_resource` | Access token OAuth emitido para outra URL de `/mcp`, vencido ou não. | Confirme `server.public_url`, rode `{{bin}} server connect` e reconecte o cliente. |
 
 ### Como o OAuth funciona
 
@@ -108,11 +147,15 @@ Para agentes, scripts e automações que chamam `/mcp` ou `/api/v1`:
 {{bin}} server token create n8n                      # read e write
 {{bin}} server token create ci --scope read --expires 90
 {{bin}} server token list
+{{bin}} server token rotate tok_0123456789           # valor novo na mesma gravação
 {{bin}} server token revoke tok_0123456789
 ```
 
-O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação; o
-cofre guarda só o SHA-256. Envie como `Authorization: Bearer <token>`.
+O valor (`{{bin}}_` seguido de 32 caracteres) aparece uma vez, na criação ou
+na rotação; o cofre guarda só o SHA-256. A rotação troca o id e invalida o
+valor antigo na mesma gravação do cofre, mantendo nome, scopes e a regra de
+validade (ou aplicando `--expires <days>`). Envie como
+`Authorization: Bearer <token>`.
 
 Num cliente MCP por HTTP:
 
@@ -192,14 +235,19 @@ executável: o binário final não lê arquivos do disco para servir o app.
 
 ```bash
 {{bin}} server status              # endereço, se está no ar e contagens
+{{bin}} server connect             # confere HTTPS, porta 443, /healthz, OAuth e /mcp
 {{bin}} server user list
 {{bin}} server user remove alice
+{{bin}} server token rotate tok_0123456789
 {{bin}} server oauth list
 {{bin}} server oauth revoke client_abc123
 {{bin}} server reset-auth --yes    # apaga usuários, tokens e conexões OAuth
 ```
 
 Esses commands leem e gravam o cofre e funcionam com o servidor parado. A
-aba **Server** da TUI mostra o mesmo e cria tokens, que vão para a área de
-transferência sem aparecer na tela. A tool MCP `server_status` devolve o
+aba **Access** da TUI faz o mesmo sem sair do terminal: cria usuários com
+senha gerada ou digitada, troca senhas, cria, rotaciona e revoga tokens e
+desconecta clientes OAuth. Senha gerada e token novo aparecem uma única vez,
+escondidos até `v`, com `c` para copiar. A aba **Server** mostra endereço,
+estado, contagens e como conectar. A tool MCP `server_status` devolve o
 estado sem segredos.

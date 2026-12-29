@@ -14,7 +14,7 @@ import { error } from "../app/errors.ts";
 import { normalizeBase, oauthRoutes } from "../auth/index.ts";
 import { defaultServerPort, getPath, readSettings } from "../config/settings.ts";
 import { handleApi } from "./api.ts";
-import { clientAddress, corsHeaders, errorResponse, json, secure, type ServerContext } from "./http.ts";
+import { clientAddress, corsHeaders, errorResponse, getAuthFailure, json, secure, type ServerContext } from "./http.ts";
 import { handleMcp } from "./mcp-http.ts";
 import { sessionUser } from "./principal.ts";
 import { isEmbeddedWeb, serveEmbeddedAsset, serveEmbeddedIndex, type EmbeddedWeb } from "./web.ts";
@@ -26,8 +26,8 @@ export interface ServerOptions {
   publicUrl?: string;
   /** Web app to serve; defaults to `assets.ts` (loaded lazily). */
   web?: EmbeddedWeb | Bun.HTMLBundle | null;
-  /** Write the access log to stderr (default true). */
-  log?: boolean;
+  /** Write the access log to stderr (default true), or pass a custom writer. */
+  log?: boolean | ((line: string) => void);
 }
 
 /** A running server. */
@@ -77,7 +77,7 @@ function isBackendPath(path: string): boolean {
 }
 
 /** Builds the request handler of the backend routes. */
-export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: boolean) {
+export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: boolean | ((line: string) => void)) {
   // A getter, so the routes see the final URL when port 0 picks the port.
   const oauth = oauthRoutes({
     get publicUrl() {
@@ -104,7 +104,12 @@ export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: 
       response = errorResponse(e);
     }
     secure(response);
-    if (log) process.stderr.write(`${new Date().toISOString()} ${request.method} ${url.pathname} ${response.status} ${Math.round(performance.now() - started)}ms\n`);
+    if (log) {
+      const reason = response.status === 401 ? getAuthFailure(request) : undefined;
+      const line = `${new Date().toISOString()} ${request.method} ${url.pathname} ${response.status} ${Math.round(performance.now() - started)}ms${reason ? ` auth=${reason}` : ""}\n`;
+      if (typeof log === "function") log(line);
+      else process.stderr.write(line);
+    }
     return response;
   };
 }

@@ -4,6 +4,24 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+### Adicionado
+
+- `server user set <username> --generate`: gera senha forte de 24 caracteres sem caracteres ambíguos e imprime uma única vez (`--generate` com `--stdin` retorna erro de uso).
+- `server token rotate <id> [--expires <days>]`: troca o valor e o id de um token de API na mesma gravação do cofre, mantendo nome, scopes e regra de validade.
+- `server connect`: verifica URL pública, HTTPS, porta 443, `/healthz`, metadados do recurso, metadados OAuth e resposta 401 com `resource_metadata` em `POST /mcp`, com saída `SERVER` em caso de falha.
+- Log de acesso do modo web inclui `auth=<motivo>` (`missing`, `malformed`, `unknown`, `expired` ou `wrong_resource`) quando `/mcp` ou `/api/v1` recusa um token ou uma chamada sem sessão, sem registrar tokens e sem alterar a resposta HTTP.
+- Passo a passo com Tailscale Funnel na porta 443 e tabela de diagnóstico de 401 em `docs/web.md`.
+- Aba Access na TUI, depois de Server: painéis Users, API tokens e Connections para criar usuários com senha gerada ou digitada duas vezes, trocar senha, remover (com aviso do último usuário), criar tokens com validade de 30, 90 ou 365 dias ou sem vencimento, rotacionar, revogar e desconectar clientes OAuth.
+- Diálogo `ctx.secret` na TUI: mostra senha gerada ou token novo escondido por bolinhas, com `c` para copiar por OSC 52, `v` para mostrar ou esconder e `Esc` para fechar.
+
+### Alterado
+
+- A aba Server fica com endereço, estado, contagens e como conectar. Perde `t`, `x` e `o` e ganha `a` e o botão `manage access`, que levam para a aba Access.
+- `tui.initialTab` e `tui --tab` aceitam todas as abas, inclusive `server` e `access`.
+- Quando nem os nomes das abas cabem na largura, as abas inativas mostram só o número.
+
 ## [1.0.1] - 2026-12-14
 
 ### Corrigido

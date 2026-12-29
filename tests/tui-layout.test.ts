@@ -13,7 +13,9 @@ import { terminalTheme } from "../src/tui/theme.ts";
 import { normalizeMarkdown } from "../src/tui/screens/docs.ts";
 
 const sizes = [[60, 16], [64, 20], [80, 24], [100, 30], [130, 32], [200, 60]] as const;
-const tabs = ["overview", "settings", "credentials", "docs", "about"];
+const tabs = ["overview", "settings", "credentials", "docs", "about", "access"];
+/** Position of each tab in the registry, for the number badge of the active tab. */
+const tabOrder = ["overview", "settings", "credentials", "docs", "about", "server", "access"];
 
 /** Finds actual scroll viewports so assertions include their native visibility. */
 function scrollPanels(node: Renderable): ScrollBoxRenderable[] {
@@ -71,10 +73,11 @@ for (const [width, height] of sizes) {
         expect(lines.slice(0, menu).join("\n")).not.toContain("Bun ");
         expect(lines[menu]!.indexOf("┌")).toBe(lines.find(line => line.includes("▌"))!.indexOf("▌"));
         if (height >= 20) expect(lines[menu - 1]!.trim()).toBe("");
-        expect(lines[menu + 1]).toContain("12345"[tabs.indexOf(tab)] + " ");
+        expect(lines[menu + 1]).toContain(`${tabOrder.indexOf(tab) + 1} `);
         if (width >= 80) {
           expect(lines.at(-2)!.trim()).toBe("");
           const visit = (node: Renderable): void => {
+            if (!node.visible) return;
             if (node instanceof BoxRenderable && node.constructor.name === "Card") {
               const [caption, body] = node.getChildren();
               expect(caption!.y).toBe(body!.y - 1);

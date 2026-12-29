@@ -18,6 +18,9 @@ test("clicking tab 5 opens About and the tab wheel moves in both directions", as
     expect(setup.captureCharFrame()).toContain("ACCESS");
     await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
     await setup.renderOnce();
+    expect(setup.captureCharFrame()).toContain("API TOKENS");
+    await setup.mockMouse.scroll(...framePoint(setup, "1 ⌂ Overview"), "down");
+    await setup.renderOnce();
     expect(setup.captureCharFrame()).toContain("ENVIRONMENT");
   });
 });

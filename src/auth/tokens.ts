@@ -8,7 +8,7 @@
 import { randomBytes } from "node:crypto";
 import { manifest } from "../app/manifest.ts";
 import { error } from "../app/errors.ts";
-import { SCOPES, type ApiTokenInfo, type CreatedApiToken, type Scope } from "./contract.ts";
+import { SCOPES, type ApiTokenInfo, type CreatedApiToken, type RotatedApiToken, type Scope } from "./contract.ts";
 import { randomBase62, sha256 } from "./crypto.ts";
 import { loadAuth, mutateAuth, nowIso, type StoredToken } from "./store.ts";
 
@@ -64,13 +64,59 @@ export function revokeApiToken(id: string): boolean {
   });
 }
 
-/** Finds the valid token whose hash matches `plain`, recording its use. */
-export function matchApiToken(plain: string): StoredToken | null {
-  if (!plain.startsWith(`${TOKEN_PREFIX}_`)) return null;
+/**
+ * Rotates an API token in a single vault write: creates a new token with the
+ * same name and scopes and removes the old one.
+ *
+ * Expiry rules:
+ * - `expiresAt === undefined`: keeps the original rule (no expiry stays null;
+ *   an expiring token gets its original duration counted from now).
+ * - `expiresAt === null`: removes the expiry.
+ * - ISO date string: sets that expiry (must be in the future).
+ */
+export function rotateApiToken(id: string, expiresAt?: string | null): RotatedApiToken {
+  if (typeof expiresAt === "string" && !(Date.parse(expiresAt) > Date.now())) {
+    throw error.usage("The expiry must be a future date.");
+  }
+  const token = `${TOKEN_PREFIX}_${randomBase62(32)}`;
+  return mutateAuth((state) => {
+    const index = state.tokens.findIndex((t) => t.id === id);
+    if (index === -1) throw error.notFound(`Token "${id}" does not exist.`);
+    const old = state.tokens[index]!;
+    const now = Date.now();
+    let nextExpiresAt: string | null;
+    if (expiresAt === undefined) {
+      if (old.expiresAt === null) {
+        nextExpiresAt = null;
+      } else {
+        const duration = Date.parse(old.expiresAt) - Date.parse(old.createdAt);
+        nextExpiresAt = new Date(now + Math.max(duration, 1000)).toISOString();
+      }
+    } else {
+      nextExpiresAt = expiresAt;
+    }
+    const stored: StoredToken = {
+      id: `tok_${randomBytes(5).toString("hex")}`,
+      name: old.name,
+      prefix: token.slice(0, TOKEN_PREFIX.length + 5),
+      hash: sha256(token),
+      scopes: [...old.scopes],
+      createdAt: new Date(now).toISOString(),
+      lastUsedAt: null,
+      expiresAt: nextExpiresAt,
+    };
+    state.tokens.splice(index, 1, stored);
+    return { token, info: info(stored), replaced: old.id };
+  });
+}
+
+/** Checks an API token, returning the token or why it was refused. */
+export function checkApiToken(plain: string): { token: StoredToken; reason: null } | { token: null; reason: "unknown" | "expired" } {
+  if (!plain.startsWith(`${TOKEN_PREFIX}_`)) return { token: null, reason: "unknown" };
   const hash = sha256(plain);
   const token = loadAuth().tokens.find((t) => t.hash === hash);
-  if (!token) return null;
-  if (token.expiresAt && Date.parse(token.expiresAt) <= Date.now()) return null;
+  if (!token) return { token: null, reason: "unknown" };
+  if (token.expiresAt && Date.parse(token.expiresAt) <= Date.now()) return { token: null, reason: "expired" };
   if (!token.lastUsedAt || Date.now() - Date.parse(token.lastUsedAt) > LAST_USED_RESOLUTION_MS) {
     try {
       mutateAuth((state) => {
@@ -81,5 +127,10 @@ export function matchApiToken(plain: string): StoredToken | null {
       // Recording the last use never blocks a valid request.
     }
   }
-  return token;
+  return { token, reason: null };
+}
+
+/** Finds the valid token whose hash matches `plain`, recording its use. */
+export function matchApiToken(plain: string): StoredToken | null {
+  return checkApiToken(plain).token;
 }
