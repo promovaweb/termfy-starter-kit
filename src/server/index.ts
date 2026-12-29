@@ -105,17 +105,20 @@ export function createHandler(ctx: ServerContext, web: EmbeddedWeb | null, log: 
   };
 
   // A getter, so the routes see live updates and the final port when port 0 picks one.
+  const addresses = new WeakMap<Request, string>();
   const oauth = oauthRoutes({
     get publicUrl() {
       return ctx.publicUrl;
     },
     sessionUser: async (request) => sessionUser(request),
+    clientAddress: (request) => addresses.get(request) ?? "unknown",
   });
   return async (request: Request, server: Bun.Server<undefined>): Promise<Response> => {
     syncPublicUrl();
     const started = performance.now();
     const url = new URL(request.url);
     const address = clientAddress(request, ctx, server.requestIP(request)?.address ?? null);
+    addresses.set(request, address);
     let response: Response;
     try {
       response =

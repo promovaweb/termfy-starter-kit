@@ -8,7 +8,7 @@ import { AppWindow, BookOpen, ExternalLink, Gauge, KeyRound, LogOut, Menu, Monit
 import { Button } from "../components/ui/button";
 import { Dialog, SheetContent } from "../components/ui/dialog";
 import { Logo } from "../components/app/logo";
-import { Link, navigate, useRoute } from "../lib/router";
+import { Link, useRoute } from "../lib/router";
 import { useTheme, type ThemeChoice } from "../lib/theme";
 import { api, type AboutResponse } from "../lib/api";
 import { cn } from "../lib/utils";
@@ -123,8 +123,10 @@ export function Shell({ username, about, children }: { username: string; about: 
   const [open, setOpen] = useState(false);
   const logout = async () => {
     await api.logout().catch(() => undefined);
+    // Only the session event: the root sends the browser to /login once the
+    // session reads as signed out. Navigating here bounces back to the page
+    // and refetches its data without the cookie (a 401 in the console).
     window.dispatchEvent(new Event("session-expired"));
-    navigate("/login", true);
   };
   return (
     <div className="flex min-h-dvh bg-background text-foreground">

@@ -97,6 +97,11 @@ Com Cloudflare Tunnel, Caddy ou Traefik, o fluxo é o mesmo: publique em HTTPS
 na porta 443, configure `server.public_url` e `server.trust_proxy`, rode
 `{{bin}} server connect` e cadastre `https://…/mcp` no cliente.
 
+Com `server.trust_proxy` ligado, os limites de tentativas usam o último IP de
+`X-Forwarded-For`, que é o escrito pelo proxy, e só quando a conexão vem desta
+máquina ou de uma rede privada, como a do Docker. Os demais itens da lista são
+ignorados, porque quem faz o pedido pode inventá-los.
+
 Depois disso o app aparece em **Connected apps** e em
 `{{bin}} server oauth list`, de onde pode ser desconectado.
 

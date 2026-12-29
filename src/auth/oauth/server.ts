@@ -41,6 +41,8 @@ export const OAUTH_SCOPES: readonly Scope[] = Object.freeze(["read", "write"]);
 
 const LAST_USED_RESOLUTION_MS = 60_000;
 const MAX_REDIRECT_URIS = 10;
+/** Authorization requests kept in memory while people log in and consent. */
+export const MAX_PENDING_REQUESTS = 1000;
 
 /** Client resolved for one request. */
 interface ResolvedClient {
@@ -89,6 +91,12 @@ const codes = new Map<string, IssuedCode>();
 const cimd = new CimdResolver();
 const tokenLimiter = new RateLimiter(60, 60_000);
 const registerLimiter = new RateLimiter(20, 60_000);
+const authorizeLimiter = new RateLimiter(30, 60_000);
+
+/** Address used by the limits: the server resolves it, never a header read here. */
+function callerOf(request: Request, ctx: OAuthRouteContext): string {
+  return ctx.clientAddress?.(request) ?? "local";
+}
 
 function prune(): void {
   const now = Date.now();
@@ -211,14 +219,10 @@ async function readBody(request: Request): Promise<Record<string, string>> {
   return Object.fromEntries(new URLSearchParams(text));
 }
 
-function clientAddress(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-}
-
 // ------------------------------------------------------------------ register
 
-async function register(request: Request): Promise<Response> {
-  if (registerLimiter.hit(clientAddress(request))) return oauthError(new OAuthError("slow_down", "Too many registrations. Try again in a minute.", 429));
+async function register(request: Request, ctx: OAuthRouteContext): Promise<Response> {
+  if (registerLimiter.hit(callerOf(request, ctx))) return oauthError(new OAuthError("slow_down", "Too many registrations. Try again in a minute.", 429));
   const input = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!input || typeof input !== "object") return oauthError(new OAuthError("invalid_client_metadata", "Send the client metadata as a JSON object."));
   const uris = input.redirect_uris;
@@ -264,6 +268,7 @@ async function register(request: Request): Promise<Response> {
 // ----------------------------------------------------------------- authorize
 
 async function authorizeStart(url: URL, ctx: OAuthRouteContext, request: Request): Promise<Response> {
+  if (authorizeLimiter.hit(callerOf(request, ctx))) return errorPage("Too many requests", "Too many authorization requests. Try again in a minute.", 429);
   prune();
   const q = url.searchParams;
   let client: ResolvedClient;
@@ -285,6 +290,7 @@ async function authorizeStart(url: URL, ctx: OAuthRouteContext, request: Request
   const resource = q.get("resource");
   const expected = mcpResource(ctx.publicUrl);
   if (resource && normalizeBase(resource) !== expected) return fail("invalid_target", `The resource must be ${expected}.`);
+  if (pending.size >= MAX_PENDING_REQUESTS) return errorPage("Too many requests", "Too many pending authorization requests. Try again in a few minutes.", 429);
   const id = randomSecret(18);
   pending.set(id, { id, client, redirectUri: presented, state, codeChallenge: challenge, scopes: parseScopes(q.get("scope")), resource: expected, expiresAt: Date.now() + REQUEST_TTL_MS });
   const user = await ctx.sessionUser(request);
@@ -411,7 +417,7 @@ function refresh(body: Record<string, string>): Response {
 }
 
 async function token(request: Request, ctx: OAuthRouteContext): Promise<Response> {
-  if (tokenLimiter.hit(clientAddress(request))) return oauthError(new OAuthError("slow_down", "Too many token requests. Try again in a minute.", 429));
+  if (tokenLimiter.hit(callerOf(request, ctx))) return oauthError(new OAuthError("slow_down", "Too many token requests. Try again in a minute.", 429));
   const body = await readBody(request);
   try {
     if (body.grant_type === "authorization_code") return exchangeCode(body, ctx);
@@ -451,7 +457,7 @@ export function oauthRoutes(ctx: OAuthRouteContext): RouteHandler {
     if (method === "GET" && (path === "/.well-known/oauth-protected-resource" || path.startsWith("/.well-known/oauth-protected-resource/"))) {
       return json(protectedResourceMetadata(ctx.publicUrl), 200, PUBLIC_CORS);
     }
-    if (path === "/oauth/register" && method === "POST") return register(request);
+    if (path === "/oauth/register" && method === "POST") return register(request, ctx);
     if (path === "/oauth/authorize" && method === "GET") return authorizeStart(url, ctx, request);
     if (path === "/oauth/authorize" && method === "POST") return authorizeDecision(request, ctx);
     if (path === "/oauth/authorize/request" && method === "GET") return authorizeRequestInfo(url, ctx, request);
@@ -534,8 +540,9 @@ export function revokeOAuthClient(clientId: string): boolean {
   });
 }
 
-/** Clears the in-memory requests and codes (tests). */
+/** Clears the in-memory requests, codes and limits (tests). */
 export function resetOAuthMemory(): void {
+  for (const limiter of [tokenLimiter, registerLimiter, authorizeLimiter]) limiter.clear();
   pending.clear();
   codes.clear();
 }

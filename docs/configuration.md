@@ -38,7 +38,7 @@ Keys em notação de ponto. O schema do esqueleto:
 | `server.port` | número | derivada do nome (40000 a 49999) | porta do modo web |
 | `server.public_url` | URL | vazio | URL pública (`http://` ou `https://`, com host, sem usuário/senha, query ou fragmento; barra final removida) usada no OAuth e nas instruções de conexão. Vale sem reiniciar o servidor, salvo quando `serve` sobe com `--public-url`. Vazio usa `http://<host>:<port>`. |
 | `server.allowed_origins` | lista separada por vírgula | vazio | origens extras aceitas pelo CORS; a URL pública sempre entra |
-| `server.trust_proxy` | boolean | `false` | confia em `X-Forwarded-For` e `X-Forwarded-Proto` de um proxy ou túnel |
+| `server.trust_proxy` | boolean | `false` | usa o IP informado em `X-Forwarded-For` por um proxy ou túnel local nos limites de tentativas |
 
 No arquivo, as keys viram tabelas TOML:
 

@@ -158,10 +158,22 @@ export function serializeCookie(name: string, value: string, options: { maxAge: 
   return [`${name}=${encodeURIComponent(value)}`, "Path=/", "HttpOnly", "SameSite=Lax", `Max-Age=${options.maxAge}`, ...(options.secure ? ["Secure"] : [])].join("; ");
 }
 
-/** Address of the caller, honoring `X-Forwarded-For` only behind a trusted proxy. */
+/** True for loopback and private-network addresses, where a reverse proxy lives. */
+function isLocalNetwork(address: string): boolean {
+  const plain = address.replace(/^::ffff:/i, "").toLowerCase();
+  if (plain === "::1" || /^f[cd][0-9a-f]{2}:/.test(plain)) return true;
+  return /^(127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(plain);
+}
+
+/**
+ * Address of the caller, used by the attempt limits. `X-Forwarded-For` counts
+ * only with `server.trust_proxy` and a proxy on this machine or on a private
+ * network, and only its last item: the proxy writes that one, the caller can
+ * invent the others.
+ */
 export function clientAddress(request: Request, ctx: ServerContext, socketAddress: string | null): string {
-  if (ctx.trustProxy) {
-    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (ctx.trustProxy && socketAddress && isLocalNetwork(socketAddress)) {
+    const forwarded = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
     if (forwarded) return forwarded;
   }
   return socketAddress ?? "unknown";

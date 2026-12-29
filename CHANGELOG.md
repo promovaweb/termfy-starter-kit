@@ -4,6 +4,19 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-29
+
+### Segurança
+
+- As rotas OAuth usavam o `X-Forwarded-For` enviado por qualquer pessoa. Trocar o cabeçalho a cada pedido escapava dos limites de tentativas.
+- Com `server.trust_proxy`, vale só o último IP de `X-Forwarded-For`, escrito pelo proxy, e só quando a conexão vem desta máquina ou de uma rede privada.
+- `/oauth/authorize` tem limite de 30 pedidos por minuto por endereço e guarda no máximo 1.000 autorizações em espera.
+
+### Corrigido
+
+- Um endereço de outro site no `next` do login abre a página inicial, sem erro na tela.
+- Sair do app não recarrega mais os dados da página sem sessão.
+
 ## [1.3.3] - 2026-12-29
 
 ### Corrigido

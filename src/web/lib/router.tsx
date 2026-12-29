@@ -13,6 +13,17 @@ function notify(): void {
 
 if (typeof window !== "undefined") window.addEventListener("popstate", notify);
 
+/** Path to open after login: only a path of this app, never another host. */
+export function safeNext(next: string | null): string {
+  if (!next) return "/";
+  try {
+    const url = new URL(next, "http://app.local");
+    return url.origin === "http://app.local" && next.startsWith("/") ? url.pathname + url.search + url.hash : "/";
+  } catch {
+    return "/";
+  }
+}
+
 /** Goes to a path inside the app. */
 export function navigate(to: string, replace = false): void {
   if (replace) history.replaceState(null, "", to);

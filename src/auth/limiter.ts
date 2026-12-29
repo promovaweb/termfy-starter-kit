@@ -30,6 +30,11 @@ export class RateLimiter {
     this.hits.delete(key);
   }
 
+  /** Forgets every key (tests). */
+  clear(): void {
+    this.hits.clear();
+  }
+
   private prune(now: number): void {
     for (const [key, entry] of this.hits) if (entry.resetAt <= now) this.hits.delete(key);
   }

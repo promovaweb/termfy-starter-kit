@@ -118,7 +118,7 @@ export const SETTINGS_SCHEMA: readonly SettingDefinition[] = Object.freeze([
     key: "server.trust_proxy",
     type: "boolean",
     default: false,
-    description: "Trust X-Forwarded-For and X-Forwarded-Proto from a reverse proxy or tunnel in front of the server.",
+    description: "Use the caller IP sent in X-Forwarded-For by a local reverse proxy or tunnel in the attempt limits.",
   },
   {
     key: "telemetry.enabled",

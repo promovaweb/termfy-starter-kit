@@ -103,6 +103,8 @@ export interface OAuthRouteContext {
   publicUrl: string;
   /** Returns the logged-in web user of the request, or null. */
   sessionUser(request: Request): Promise<string | null>;
+  /** Address of the caller for the attempt limits, resolved by the server. */
+  clientAddress?(request: Request): string;
 }
 
 /** A route handler: returns a Response, or null when the path is not its own. */

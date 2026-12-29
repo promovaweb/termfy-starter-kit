@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { api, type AboutResponse, type SessionResponse } from "../lib/api";
-import { navigate, useRoute } from "../lib/router";
+import { navigate, safeNext, useRoute } from "../lib/router";
 import { Shell } from "./shell";
 import { SetupPage } from "../pages/setup";
 import { LoginPage } from "../pages/login";
@@ -52,16 +52,16 @@ export function App() {
     if (!session) return;
     if (session.needsSetup && path !== "/setup") navigate("/setup", true);
     else if (!session.needsSetup && !session.authenticated && path !== "/login") navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`, true);
-    else if (session.authenticated && (path === "/login" || path === "/setup")) navigate(query.get("next") || "/", true);
+    else if (session.authenticated && (path === "/login" || path === "/setup")) navigate(safeNext(query.get("next")), true);
   }, [session, path]);
 
   if (!session) return <Splash />;
   const signedIn = (s: SessionResponse) => {
     setSession(s);
-    const next = query.get("next");
+    const next = safeNext(query.get("next"));
     // OAuth authorize is a server route: a full load continues the flow.
-    if (next?.startsWith("/oauth/authorize")) location.assign(next);
-    else navigate(next && next.startsWith("/") ? next : "/", true);
+    if (next.startsWith("/oauth/authorize")) location.assign(next);
+    else navigate(next, true);
   };
   if (session.needsSetup) return <SetupPage about={about} onDone={signedIn} />;
   if (!session.authenticated) return <LoginPage about={about} onDone={signedIn} />;
