@@ -5,7 +5,6 @@
  * already use. Secrets never appear in an answer, except the plain API
  * token in the answer that creates it.
  */
-import { z } from "zod";
 import { manifest } from "../app/manifest.ts";
 import {
   authSummary,
@@ -19,7 +18,6 @@ import {
   RateLimiter,
   revokeApiToken,
   revokeOAuthClient,
-  SCOPES,
   SESSION_SECONDS,
   verifyLogin,
 } from "../auth/index.ts";
@@ -29,6 +27,7 @@ import { getCredential, listCredentials, mask, removeCredential, setCredential, 
 import { convertValue, definitionOf, getPath, readSettings, setPath, SETTINGS_SCHEMA, writeSettings } from "../config/settings.ts";
 import { describeServer } from "../mcp/server.ts";
 import { skillText } from "../skill/index.ts";
+import { ConfigBody, CredentialBody, LoginBody, SetupBody, TokenBody } from "./bodies.ts";
 import type { AboutResponse, ConfigEntry, CredentialEntry, OverviewResponse, SessionResponse } from "./api-types.ts";
 import { assertSameOrigin, HttpError, json, noContent, readJson, serializeCookie, type ServerContext } from "./http.ts";
 import { openApiDocument } from "./openapi.ts";
@@ -38,11 +37,6 @@ import { callTool, listTools } from "./tool-bridge.ts";
 const loginLimiter = new RateLimiter(10, 15 * 60_000);
 const setupLimiter = new RateLimiter(10, 15 * 60_000);
 
-const LoginBody = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(256) });
-const SetupBody = z.object({ setupCode: z.string().min(1).max(64), username: z.string().min(1).max(64), password: z.string().min(1).max(256) });
-const ConfigBody = z.object({ key: z.string().min(1).max(200), value: z.string().max(10_000) });
-const CredentialBody = z.object({ name: z.string().min(1).max(64), value: z.string().min(1).max(10_000) });
-const TokenBody = z.object({ name: z.string().min(1).max(80), scopes: z.array(z.enum(SCOPES as [string, ...string[]])).min(1), expiresAt: z.string().datetime().nullable() });
 
 /**
  * Doctor checks that matter to a running server: the terminal checks

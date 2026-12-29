@@ -77,6 +77,7 @@ export const api = {
   about: () => request<AboutResponse>("GET", "/api/v1/about"),
   overview: () => request<OverviewResponse>("GET", "/api/v1/overview"),
   docs: () => request<DocsResponse>("GET", "/api/v1/docs"),
+  openapi: () => request<Record<string, unknown>>("GET", "/api/v1/openapi.json"),
   tools: () => request<ToolSummary[]>("GET", "/api/v1/tools"),
   callTool: (name: string, args: Record<string, unknown>) => request<ToolCallResponse>("POST", `/api/v1/tools/${encodeURIComponent(name)}`, args),
   config: () => request<ConfigEntry[]>("GET", "/api/v1/config"),

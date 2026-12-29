@@ -25,7 +25,8 @@ Para mudar a identidade depois do setup, use `termfy-brand`.
 A pasta `brand/` e o cabeçalho do `README.md` (logo e a linha "Um projeto
 da Promovaweb") são a marca do Termfy Starter Kit no GitHub, não do seu
 binário. O setup não mexe neles: troque os dois pela marca do seu projeto ou
-remova-os. Nada no binário nem nos scripts depende de `brand/`, e as três
+remova-os. No app web, o favicon e o logo são os arquivos de
+`src/web/brand/`: troque-os com os mesmos nomes. Nada no binário nem nos scripts depende de `brand/`, e as três
 paletas da TUI continuam em `src/tui/theme.ts` (slots ANSI e cores padrão).
 
 ## O que mudar depois

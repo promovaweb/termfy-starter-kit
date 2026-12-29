@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-label="Termfy">
+  <title>Termfy</title>
+  <desc>Prompt de terminal e menu de TUI com uma opção selecionada em verde-lima.</desc>
+  <rect width="64" height="64" rx="12" fill="#00161E"/><g stroke-linecap="square" stroke-linejoin="miter"><path fill="none" stroke="#C6F4ED" stroke-width="3.8" d="m11 10 7 6-7 6m12 0h8"/><rect x="8" y="30" width="48" height="14" rx="2.2" fill="#A3E635"/><path fill="#00161E" d="m13 33 5 4-5 4z"/><path stroke="#00161E" stroke-width="3" d="M24 37h20"/><path stroke="#C6F4ED" stroke-width="3" d="M24 52h14"/></g>
+</svg>

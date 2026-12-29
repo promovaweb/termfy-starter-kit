@@ -4,6 +4,14 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Adicionado
+
+- **API console** no app web, em `/console`: lista as rotas de `/api/v1` e cada tool, preenche um corpo de exemplo, envia com a sessão ou com um token colado e mostra status, tempo, cabeçalhos e corpo. Copia o curl equivalente sem o token. Só chama o próprio servidor, e todo `DELETE` pede confirmação.
+- Favicon e logo do Termfy no app web: aba do navegador, menu, setup e login. Os arquivos ficam em `src/web/brand/`, para trocar no projeto derivado.
+- O OpenAPI publica o corpo das rotas de escrita, com os mesmos schemas que o servidor valida (`src/server/bodies.ts`).
+
 ## [1.1.3] - 2026-12-29
 
 ### Adicionado

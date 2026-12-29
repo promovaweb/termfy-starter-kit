@@ -207,14 +207,32 @@ só em `/mcp`; a API aceita a sessão do navegador ou um token de API.
 
 O app tem setup, login, **Overview** (contagens, bloco Conectar e saúde),
 **Tools** (filtro e execução com formulário gerado do schema), **API
-tokens**, **Connected apps**, **Settings**, **Credentials**, **Docs** e a
+console**, **API tokens**, **Connected apps**, **Settings**, **Credentials**, **Docs** e a
 tela de consentimento do OAuth. Tema claro, escuro ou do sistema; movimento
 reduzido quando o sistema pede.
 
-O código fica em `src/web/` (React, Tailwind 4, Radix e motion). Em
+O código fica em `src/web/` (React, Tailwind 4, Radix e motion). O
+favicon e o logo do menu e do login são os arquivos de `src/web/brand/`:
+troque-os pelos da sua marca, com os mesmos nomes. Em
 desenvolvimento, `bun run web:dev` serve as fontes com recarga. `bun run
 build` roda `bun run web:build` antes de compilar, e o build entra no
 executável: o binário final não lê arquivos do disco para servir o app.
+
+### Testar a API pelo navegador
+
+O **API console** (`/console`) lê o `openapi.json` do servidor, então toda
+rota descrita ali e toda tool nova aparecem na lista sem código extra.
+
+1. Escolha a operação. O método, o caminho e um corpo de exemplo vêm prontos.
+2. Preencha os parâmetros e edite o corpo.
+3. Em **Sign as**, use a sua sessão, cole um token de API para conferir as
+   permissões dele, ou envie sem identificação.
+4. Envie com o botão ou com Ctrl+Enter e leia status, tempo, cabeçalhos e
+   corpo.
+
+As chamadas são reais e alteram dados reais; `DELETE` pede confirmação. O
+token colado e a lista de recentes ficam só na memória da página. **Copy as
+curl** gera o comando equivalente, que lê o token da variável `API_TOKEN`.
 
 ## Segurança
 

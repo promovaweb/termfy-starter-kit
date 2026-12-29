@@ -4,9 +4,10 @@
  * a top bar with the theme switch and the account menu.
  */
 import { useState, type ReactNode } from "react";
-import { AppWindow, BookOpen, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, Wrench } from "lucide-react";
+import { AppWindow, BookOpen, Gauge, KeyRound, LogOut, Menu, Monitor, Moon, Settings2, Sun, LockKeyhole, SquareTerminal, Wrench } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Dialog, SheetContent } from "../components/ui/dialog";
+import { Logo } from "../components/app/logo";
 import { Link, navigate, useRoute } from "../lib/router";
 import { useTheme, type ThemeChoice } from "../lib/theme";
 import { api, type AboutResponse } from "../lib/api";
@@ -16,6 +17,7 @@ import { cn } from "../lib/utils";
 export const NAV = [
   { href: "/", label: "Overview", icon: Gauge },
   { href: "/tools", label: "Tools", icon: Wrench },
+  { href: "/console", label: "API console", icon: SquareTerminal },
   { href: "/tokens", label: "API tokens", icon: KeyRound },
   { href: "/apps", label: "Connected apps", icon: AppWindow },
   { href: "/settings", label: "Settings", icon: Settings2 },
@@ -52,9 +54,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 function Brand({ about }: { about: AboutResponse | null }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-ring">
-      <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary font-mono text-meta font-semibold text-primary-foreground">
-        {(about?.title ?? "·").slice(0, 2)}
-      </span>
+      <Logo />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-body font-semibold">{about?.title ?? ""}</span>
         <span className="text-meta text-muted-foreground">{about ? `v${about.version}` : ""}</span>

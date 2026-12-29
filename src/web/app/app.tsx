@@ -12,6 +12,7 @@ import { SetupPage } from "../pages/setup";
 import { LoginPage } from "../pages/login";
 import { OverviewPage } from "../pages/overview";
 import { ToolsPage } from "../pages/tools";
+import { ConsolePage } from "../pages/console";
 import { TokensPage } from "../pages/tokens";
 import { AppsPage } from "../pages/apps";
 import { SettingsPage } from "../pages/settings";
@@ -72,6 +73,8 @@ export function App() {
         return <OverviewPage />;
       case "/tools":
         return <ToolsPage />;
+      case "/console":
+        return <ConsolePage />;
       case "/tokens":
         return <TokensPage />;
       case "/apps":
