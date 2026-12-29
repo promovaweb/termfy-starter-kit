@@ -4,6 +4,13 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-29
+
+### Alterado
+
+- O repositório passa a se chamar `promovaweb/termfy-starter-kit-bun`, para conviver com o futuro kit em Go. Links, clones e o botão "Use this template" com o nome antigo seguem redirecionados pelo GitHub.
+- Skills do Termfy atualizadas para a 0.16.2, com a regra de configuração em TOML.
+
 ## [1.1.1] - 2026-12-29
 
 A tag 1.1.0 não gerou release, porque um teste dependia da ordem dos arquivos no

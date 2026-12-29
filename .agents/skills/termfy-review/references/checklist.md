@@ -36,6 +36,9 @@ pendente no `CLISPEC.md` ou seção `## Checklist` nele também são achados.
 
 ## Behavior, Design e fechamento
 
+Confira o caminho e o conteúdo de cada arquivo de configuração próprio do
+binário. Verifique a extensão `.toml` e a leitura do conteúdo como TOML.
+
 Leia o Behavior e confronte cada fluxo, saída em texto e em `--json`,
 mensagem de erro, exit code, tecla e tool com o código e os testes. Leia o
 Design e confira os arquivos criados, a camada de cada função, as funções

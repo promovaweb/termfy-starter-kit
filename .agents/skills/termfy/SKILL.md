@@ -50,6 +50,8 @@ Toda cor da TUI vem da paleta do terminal. Use os 16 slots ANSI ou as cores padr
    o restante.
 7. Relate em cada marco: o que ficou pronto, o que vem a seguir, como a
    pessoa testa agora (um comando).
+8. Exija sintaxe TOML e extensão `.toml` em todos os arquivos de configuração
+   próprios do binário, da spec à revisão da implementação.
 
 ## Setup e manutenção
 

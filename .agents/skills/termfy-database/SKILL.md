@@ -8,8 +8,8 @@ description: Adiciona armazenamento SQLite a um binário Termfy somente quando a
 Use esta skill quando uma spec aberta pedir que o binário guarde dados
 entre execuções: histórico, cache, fila, registros próprios. O esqueleto do
 starter kit não tem banco, e um binário só ganha um quando a pessoa disser
-que precisa. Settings continuam em `settings.json` e segredos no cofre; o
-banco guarda os dados do domínio.
+que precisa. As preferências seguem o formato TOML definido pela skill
+`termfy-config`. O cofre guarda os segredos e o banco guarda os dados do domínio.
 
 O starter kit traz os stubs em `template/db/`: abertura do banco, registro
 de migrations, uma migration de exemplo, um repositório, o command `db` e

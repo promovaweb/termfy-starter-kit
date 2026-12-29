@@ -1,6 +1,6 @@
 ---
 name: termfy-config
-description: Mantém settings.json, o cofre cifrado credentials.json, a chave mestra e as variáveis de ambiente do binário Termfy, incluindo chaves novas no esquema e uso seguro de credenciais em comandos e tools.
+description: Define a configuração do binário Termfy em arquivos .toml e orienta o uso do cofre cifrado, da chave mestra e das variáveis de ambiente.
 ---
 
 # Configuração e credenciais
@@ -25,8 +25,10 @@ credenciais, mudar a política da chave mestra ou depurar a pasta
 
 ## Regras
 
-1. Preferência vai para `settings.json`; segredo vai para `credentials.json`.
-   Nada que dê acesso a um serviço entra em settings.
+1. Use a sintaxe TOML e a extensão `.toml` em todo arquivo de configuração
+   próprio do binário. Guarde as preferências em `settings.toml` e os segredos
+   no cofre cifrado. Ao migrar o legado `settings.json`, teste a leitura dos
+   valores existentes e a gravação em TOML.
 2. Toda chave de configuração nova entra em `SETTINGS_SCHEMA` com tipo,
    padrão e descrição. Sem isso ela é aceita como texto livre e não aparece
    em `config schema`.

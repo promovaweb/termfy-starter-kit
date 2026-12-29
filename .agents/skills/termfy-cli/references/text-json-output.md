@@ -20,7 +20,7 @@ reserva stdout ao protocolo.
 
 ## Quando o JSON é padrão
 
-`output.format = json` em settings.json faz todo comando responder em JSON
+`<bin> config set output.format json` faz os comandos responderem em JSON
 sem a flag. `--json` sempre vence; não existe `--text`, porque a preferência
 de arquivo cobre esse caso. Essa preferência não transforma stdout do
 servidor MCP nem envolve o documento de `--opencli` em outro JSON.

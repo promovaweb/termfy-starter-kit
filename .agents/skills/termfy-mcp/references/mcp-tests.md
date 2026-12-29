@@ -47,7 +47,7 @@ investigação. Não registre credenciais nem todo o ambiente herdado.
 ## Comando do Hub
 
 Na raiz, execute `npm run validar:termfy-mcp`. O script copia receitas para
-uma pasta temporária em `termfy-starter-kit/template/`, compila com o
+uma pasta temporária em `termfy-starter-kit-bun/template/`, compila com o
 TypeScript instalado no kit e executa os testes com Node.js. A pasta é
 removida mesmo após falha. Não instala pacotes nem acessa serviços externos.
 
