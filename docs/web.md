@@ -57,7 +57,8 @@ printf '%s' "$SENHA" | {{bin}} server user set admin --stdin
 
 A senha nunca passa por argumento. Ela é guardada com argon2id e precisa de
 dez caracteres ou mais. A sessão do navegador dura 12 horas, num cookie
-`HttpOnly` assinado; trocar a senha encerra as sessões abertas.
+`HttpOnly` assinado; trocar a senha encerra as sessões abertas. Remover
+o usuário encerra também as conexões OAuth que ele autorizou.
 
 ## Conectar o ChatGPT e o claude.ai
 

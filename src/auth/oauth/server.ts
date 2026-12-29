@@ -371,6 +371,7 @@ function exchangeCode(body: Record<string, string>, ctx: OAuthRouteContext): Res
   if (!isCodeVerifier(body.code_verifier ?? "") || s256(body.code_verifier!) !== issued.codeChallenge) throw new OAuthError("invalid_grant", "The PKCE code_verifier does not match.");
   if (body.resource && normalizeBase(body.resource) !== mcpResource(ctx.publicUrl)) throw new OAuthError("invalid_target", `The resource must be ${mcpResource(ctx.publicUrl)}.`);
   return mutateAuth((state) => {
+    if (!state.users.some((u) => u.username === issued.username)) throw new OAuthError("invalid_grant", "The user who approved this connection no longer exists.");
     const now = nowIso();
     const known = state.clients.find((c) => c.clientId === issued.clientId);
     if (known) known.lastUsedAt = now;

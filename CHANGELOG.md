@@ -4,6 +4,13 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-29
+
+### Segurança
+
+- Remover um usuário encerra também as conexões OAuth que ele autorizou. Antes, um cliente como o ChatGPT seguia com acesso até a conexão ser revogada ou vencer.
+- Um código OAuth de um usuário removido não gera mais tokens.
+
 ## [1.3.1] - 2026-12-29
 
 ### Corrigido

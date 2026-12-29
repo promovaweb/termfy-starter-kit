@@ -87,7 +87,10 @@ export function removeUser(username: string): boolean {
   return mutateAuth((state) => {
     const before = state.users.length;
     state.users = state.users.filter((u) => u.username !== name);
-    return state.users.length !== before;
+    if (state.users.length === before) return false;
+    // Connections approved by this user end with the account.
+    state.grants = state.grants.filter((g) => g.username !== name);
+    return true;
   });
 }
 
