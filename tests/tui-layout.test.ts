@@ -45,6 +45,12 @@ for (const [width, height] of sizes) {
           }
           expect(setup.captureCharFrame()).toContain("Convenções");
         }
+        if (tab === "settings") {
+          // The registered screen keeps its row for the whole process, and the
+          // order of the test files depends on the disk: start from the first row.
+          await setup.renderOnce();
+          for (let row = 0; row < 20; row++) setup.mockInput.pressKey("k");
+        }
         await setup.renderOnce();
         await setup.renderOnce();
         const frame = setup.captureCharFrame();

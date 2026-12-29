@@ -4,7 +4,10 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-29
+## [1.1.1] - 2026-12-29
+
+A tag 1.1.0 não gerou release, porque um teste dependia da ordem dos arquivos no
+disco do GitHub. A 1.1.1 traz o mesmo conteúdo com esse teste corrigido.
 
 ### Adicionado
 
