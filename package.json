@@ -1,6 +1,6 @@
 {
   "name": "termfy-starter-kit-bun",
-  "version": "1.3.7",
+  "version": "1.3.8",
   "description": "CLI, TUI, MCP and web server skeleton in Bun, with the Termfy framework skills installed.",
   "type": "module",
   "private": true,

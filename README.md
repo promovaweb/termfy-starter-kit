@@ -20,6 +20,14 @@
 
 <p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
 
+> **A partir de 2027, o nosso foco é o kit em Go.** Foi muito bom
+> desenvolver em Bun, e este repositório fica para a comunidade, que pode
+> seguir usando e evoluindo o template. Nós estamos concentrando os
+> nossos esforços e tokens no
+> [termfy-starter-kit-go](https://github.com/promovaweb/termfy-starter-kit-go),
+> que tem o mesmo contrato e os mesmos quatro modos (TUI, CLI, MCP e web).
+> Quem for começar um binário novo deve usar o kit em Go.
+
 <!-- markdownlint-disable MD033 -->
 <p align="center">
   <a href="https://cart.staycloud.com/aff?aff=343&to=vps-cloud&utm_source=afiliado&utm_campaign=promovaweb" rel="sponsored noopener"><img alt="StayCloud, patrocinadora do Termfy: feche o notebook, seus agentes continuam no servidor. VPS em São Paulo, com acesso root e disco NVMe." src="brand/sponsors/staycloud.png" width="840"></a>

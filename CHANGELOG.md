@@ -4,6 +4,15 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
 ## [Unreleased]
 
+## [1.3.8] - 2026-12-29
+
+### Alterado
+
+- O README avisa que, a partir de 2027, o foco da Promovaweb é o
+  [termfy-starter-kit-go](https://github.com/promovaweb/termfy-starter-kit-go),
+  que tem o mesmo contrato e os mesmos quatro modos. Este kit fica para a
+  comunidade, que pode seguir usando e evoluindo o template.
+
 ## [1.3.7] - 2026-12-29
 
 ### Corrigido
